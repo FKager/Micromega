@@ -47,9 +47,15 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # Build number: one above the highest uploaded so far.
-LAST=$(asc builds list --app "$APP_ID" --paginate --fields version --output json \
+# A fresh upload can take a long time to show up in App Store Connect, so the
+# build numbers recorded in the release tags ("… (build N)") count as well.
+LAST_ASC=$(asc builds list --app "$APP_ID" --paginate --fields version --output json \
   | python3 -c 'import json,sys; v=[int(b["attributes"]["version"]) for b in json.load(sys.stdin).get("data",[]) if b["attributes"].get("version","").isdigit()]; print(max(v) if v else 0)')
-BUILD=$((LAST + 1))
+LAST_TAG=$(git tag -l 'v*' --format='%(contents)' | grep -oE '\(build [0-9]+\)' | grep -oE '[0-9]+' | sort -n | tail -1)
+BUILD=$(( (LAST_ASC > ${LAST_TAG:-0} ? LAST_ASC : ${LAST_TAG:-0}) + 1 ))
+if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+  fail "Version $VERSION was released already (tag v$VERSION); use a higher version."
+fi
 log "Micromega Control $VERSION ($BUILD), commit $(git rev-parse --short HEAD)"
 
 # Temporary keychain with the distribution identity, searched before login.
