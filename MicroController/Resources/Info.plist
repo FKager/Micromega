@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Required for iOS 14+ local network access -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>MicroController needs access to your local network to discover and connect to your Micromega M-One amplifier.</string>
+
+    <!-- Bonjour service types to browse — required alongside NSLocalNetworkUsageDescription -->
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_http._tcp</string>
+        <string>_fsapi._tcp</string>
+    </array>
+
+    <key>CFBundleName</key>
+    <string>MicroController</string>
+    <key>CFBundleDisplayName</key>
+    <string>MicroController</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.yourname.microcontroller</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>UILaunchScreen</key>
+    <dict/>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UIRequiresFullScreen</key>
+    <false/>
+</dict>
+</plist>
