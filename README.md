@@ -30,6 +30,14 @@ go to the M-One as `http://<server>:9000/music/<id>/download`. The app keeps the
 and preloads the next song with `SetNextAVTransportURI`, so albums continue for one song
 while the app is in the background; after that the app has to be opened again.
 
+Harmony Hub: the M-One's network volume (RenderingControl) is stored but does **not** change the
+loudness. The amplifier's real volume, power and inputs only react to infrared, so the app can send
+them through a Logitech Harmony Hub over its local WebSocket API (no cloud): `POST
+http://<hub>:8088/` with `setup.account?getProvisionInfo` gives the hub id, then
+`ws://<hub>:8088/?domain=svcs.myharmony.com&hubId=<id>` carries `engine?config` (devices and
+their commands) and `engine?holdAction` (press/release). The amplifier must be set up in the
+Harmony app first. Debug builds simulate a hub with `-demo YES -demoHarmony YES`.
+
 Radio: built-in station list (ORF, Deutschlandfunk, …) plus search in radio-browser.info.
 
 ---
@@ -95,7 +103,9 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 ## Features
 
 - **Finds the M-One** on the network, or by typed-in IP address
-- **Volume** (0–100, steps of 2) and **mute**
+- **Volume** and **mute**: through a Harmony Hub (infrared) when one is set up, else the M-One's
+  network volume (which the M-One ignores)
+- **Power and all remote buttons** of the amplifier through the Harmony Hub
 - **Radio**: built-in stations, worldwide search, own favorites ("Meine Sender")
 - **Music library** from the Lyrion Music Server: artists, albums, songs, search; plays whole albums
 - **Now playing** with play/pause (stop for radio), previous/next
@@ -119,6 +129,7 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 
 ```
 UPnPRenderer    — actor: device description, SOAP calls to RenderingControl/AVTransport, DIDL-Lite
+HarmonyHub      — actor: Harmony Hub local WebSocket API (device list, button presses)
 LyrionClient    — actor: Lyrion JSON-RPC (artists, albums, songs, search)
 RadioDirectory  — built-in stations + radio-browser.info search
 NetworkScanner  — unicast SSDP sweep for players, HTTP probe for music servers

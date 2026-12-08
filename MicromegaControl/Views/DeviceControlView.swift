@@ -7,6 +7,7 @@ struct DeviceControlView: View {
     @State private var showRadio    = false
     @State private var showLibrary  = false
     @State private var showSettings = false
+    @State private var showRemote   = false
     @State private var localVolume: Double = 0
     @State private var isDragging = false
     @Environment(\.scenePhase) private var scenePhase
@@ -14,7 +15,7 @@ struct DeviceControlView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AccessibilityFocusState private var focusedTrigger: Trigger?
-    private enum Trigger: Hashable { case radio, library, settings }
+    private enum Trigger: Hashable { case radio, library, settings, remote }
 
     var body: some View {
         ZStack {
@@ -35,11 +36,12 @@ struct DeviceControlView: View {
                     ScrollView {
                         VStack(spacing: 20) {
                             NowPlayingView(vm: vm)
-                            volumeSection
+                            if vm.usesInfraredVolume { infraredVolumeSection } else { volumeSection }
                             if vm.canPlay {
                                 playbackControls
                             }
                             controlButtons
+                            if vm.harmonyDevice != nil { amplifierButtons }
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 20)
@@ -58,6 +60,9 @@ struct DeviceControlView: View {
         }
         .sheet(isPresented: $showLibrary, onDismiss: { restoreFocus(.library) }) {
             LibraryView(vm: vm)
+        }
+        .sheet(isPresented: $showRemote, onDismiss: { restoreFocus(.remote) }) {
+            RemoteView(vm: vm)
         }
         .sheet(isPresented: $showSettings, onDismiss: { restoreFocus(.settings) }) {
             SettingsView(vm: vm, onDisconnect: onDisconnect)
@@ -282,14 +287,27 @@ struct DeviceControlView: View {
 
     private var controlButtons: some View {
         HStack(spacing: 12) {
-            ControlTile(
-                icon: vm.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                label: "Mute",
-                stateText: vm.isMuted ? "On" : "Off",
-                isActive: vm.isMuted,
-                activeColor: .orange,
-                action: { vm.toggleMute() }
-            )
+            if let mute = vm.harmonyDevice?.mute {
+                // Infrared mute: the amplifier does not report its state.
+                ControlTile(
+                    icon: "speaker.slash",
+                    label: "Mute",
+                    isActive: false,
+                    activeColor: .orange,
+                    isToggle: false,
+                    action: { vm.press(mute) }
+                )
+                .accessibilityHint("Mutes or unmutes the amplifier through the Harmony Hub")
+            } else {
+                ControlTile(
+                    icon: vm.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                    label: "Mute",
+                    stateText: vm.isMuted ? "On" : "Off",
+                    isActive: vm.isMuted,
+                    activeColor: .orange,
+                    action: { vm.toggleMute() }
+                )
+            }
             ControlTile(
                 icon: "radio",
                 label: "Radio",
@@ -309,6 +327,83 @@ struct DeviceControlView: View {
             )
             .accessibilityFocused($focusedTrigger, equals: .library)
         }
+    }
+
+    /// Second row, only with a Harmony Hub: power and the full remote.
+    private var amplifierButtons: some View {
+        HStack(spacing: 12) {
+            if vm.canTogglePower {
+                ControlTile(
+                    icon: "power",
+                    label: "Power",
+                    isActive: false,
+                    activeColor: .green,
+                    isToggle: false,
+                    action: { vm.press(vm.harmonyDevice?.powerToggle ?? vm.harmonyDevice?.powerOn) }
+                )
+                .accessibilityHint("Switches the amplifier on or off through the Harmony Hub")
+            }
+            ControlTile(
+                icon: "av.remote",
+                label: "Remote control",
+                isActive: false,
+                activeColor: .orange,
+                isToggle: false,
+                action: { showRemote = true }
+            )
+            .accessibilityFocused($focusedTrigger, equals: .remote)
+        }
+    }
+
+    // MARK: - Infrared volume
+
+    /// Volume through the Harmony Hub: steps only, the level is not known.
+    private var infraredVolumeSection: some View {
+        VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("VOLUME")
+                    .font(.footnote)
+                    .tracking(dynamicTypeSize.isAccessibilitySize ? 0 : 2)
+                    .foregroundColor(Color(white: 0.6))
+                Text("Via Harmony Hub")
+                    .font(.title3)
+                    .foregroundColor(.white)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Volume")
+            .accessibilityValue("Via Harmony Hub")
+            .accessibilityHint("Swipe up or down to change the volume")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: vm.infraredVolume(up: true)
+                case .decrement: vm.infraredVolume(up: false)
+                @unknown default: break
+                }
+            }
+
+            HStack(spacing: 14) {
+                infraredStepButton(up: false)
+                infraredStepButton(up: true)
+            }
+        }
+        .padding(20)
+        .background(Color(white: 0.1))
+        .cornerRadius(18)
+    }
+
+    private func infraredStepButton(up: Bool) -> some View {
+        Button { vm.infraredVolume(up: up) } label: {
+            Label(up ? "Louder" : "Quieter", systemImage: up ? "plus" : "minus")
+                .font(.headline)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color(white: 0.18))
+                .clipShape(Capsule())
+        }
+        .accessibilityLabel(up ? Text("Louder") : Text("Quieter"))
+        .accessibilityInputLabels(up ? [Text("Louder"), Text("Volume up")] : [Text("Quieter"), Text("Volume down")])
+        .buttonRepeatBehavior(.enabled)
     }
 
     // MARK: - Playback

@@ -27,6 +27,8 @@ struct ContentView: View {
             // Development shortcut: launch with `-connect host:port` to connect directly.
             if UserDefaults.standard.bool(forKey: "demo") {
                 MusicServerSetting.address = "\(DemoAmplifier.host):9000"
+                HarmonySetting.host = UserDefaults.standard.bool(forKey: "demoHarmony") ? DemoAmplifier.host : ""
+                HarmonySetting.deviceID = ""
                 select(Device(name: "M-One Demo", location: DemoAmplifier.location))
                 return
             }

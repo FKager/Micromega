@@ -306,7 +306,6 @@ struct MusicServerSetupView: View {
                     .autocorrectionDisabled()
                     .onSubmit(check)
                 Button("Use this address", action: check)
-                    .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty || isSearching)
             }
             if let message {
                 Section { Text(message).foregroundColor(.gray) }
@@ -332,7 +331,7 @@ struct MusicServerSetupView: View {
     }
 
     private func check() {
-        guard let client = LyrionClient(address: typed) else { return }
+        guard !isSearching, let client = LyrionClient(address: typed) else { return }
         isSearching = true
         message = nil
         Task {

@@ -161,6 +161,16 @@
         }
       }
     },
+    "Amplifier in Harmony": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstärker in Harmony"
+          }
+        }
+      }
+    },
     "App": {
       "localizations": {
         "de": {
@@ -231,12 +241,32 @@
         }
       }
     },
+    "Choose the amplifier below": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte unten den Verstärker wählen"
+          }
+        }
+      }
+    },
     "Connect": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Verbinden"
+          }
+        }
+      }
+    },
+    "Connect again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu verbinden"
           }
         }
       }
@@ -411,6 +441,16 @@
         }
       }
     },
+    "Forget Harmony Hub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harmony Hub vergessen"
+          }
+        }
+      }
+    },
     "Forget amplifier": {
       "localizations": {
         "de": {
@@ -437,6 +477,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus radio-browser.info. Es werden nur Sender angezeigt, die der Verstärker abspielen kann."
+          }
+        }
+      }
+    },
+    "Harmony Hub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harmony Hub"
+          }
+        }
+      }
+    },
+    "Harmony Hub found: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harmony Hub gefunden: %@"
+          }
+        }
+      }
+    },
+    "Hub address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse des Hubs"
           }
         }
       }
@@ -573,6 +643,16 @@
         }
       }
     },
+    "Mutes or unmutes the amplifier through the Harmony Hub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltet den Verstärker über den Harmony Hub stumm oder wieder laut"
+          }
+        }
+      }
+    },
     "My stations": {
       "localizations": {
         "de": {
@@ -599,6 +679,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nächster Titel"
+          }
+        }
+      }
+    },
+    "No Harmony Hub answers at this address.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter dieser Adresse antwortet kein Harmony Hub."
+          }
+        }
+      }
+    },
+    "No Harmony Hub found on this network.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Harmony Hub in diesem Netzwerk gefunden."
           }
         }
       }
@@ -653,6 +753,16 @@
         }
       }
     },
+    "None": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keiner"
+          }
+        }
+      }
+    },
     "Not connected": {
       "localizations": {
         "de": {
@@ -669,6 +779,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht erreichbar"
+          }
+        }
+      }
+    },
+    "Not set up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht eingerichtet"
           }
         }
       }
@@ -813,6 +933,16 @@
         }
       }
     },
+    "Power": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein/Aus"
+          }
+        }
+      }
+    },
     "Press Search on the keyboard to find stations.": {
       "localizations": {
         "de": {
@@ -863,6 +993,16 @@
         }
       }
     },
+    "Ready: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit: %@"
+          }
+        }
+      }
+    },
     "Recent amplifiers": {
       "localizations": {
         "de": {
@@ -879,6 +1019,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbinde neu …"
+          }
+        }
+      }
+    },
+    "Remote control": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fernbedienung"
           }
         }
       }
@@ -929,6 +1079,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneut suchen"
+          }
+        }
+      }
+    },
+    "Search for Harmony Hub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Harmony Hub suchen"
           }
         }
       }
@@ -989,6 +1149,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suche läuft …"
+          }
+        }
+      }
+    },
+    "Sends this button to the amplifier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet diese Taste an den Verstärker"
           }
         }
       }
@@ -1095,6 +1265,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gestoppt"
+          }
+        }
+      }
+    },
+    "Swipe up or down to change the volume": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach oben oder unten wischen, um die Lautstärke zu ändern"
+          }
+        }
+      }
+    },
+    "Switches the amplifier on or off through the Harmony Hub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltet den Verstärker über den Harmony Hub ein oder aus"
+          }
+        }
+      }
+    },
+    "The Harmony Hub did not answer in time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Harmony Hub hat nicht rechtzeitig geantwortet."
+          }
+        }
+      }
+    },
+    "The Harmony Hub does not answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Harmony Hub antwortet nicht."
+          }
+        }
+      }
+    },
+    "The Harmony Hub sent an unexpected answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Harmony Hub hat unerwartet geantwortet."
+          }
+        }
+      }
+    },
+    "The M-One's real volume, power and inputs only react to infrared. A Logitech Harmony Hub in front of the amplifier sends them. Set up the amplifier in the Harmony app first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die echte Lautstärke, Ein/Aus und die Eingänge des M-One reagieren nur auf Infrarot. Ein Logitech Harmony Hub vor dem Verstärker sendet sie. Richte den Verstärker zuerst in der Harmony-App ein."
           }
         }
       }
@@ -1215,6 +1445,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "Via Harmony Hub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über Harmony Hub"
           }
         }
       }

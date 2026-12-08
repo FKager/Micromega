@@ -85,6 +85,25 @@ final class AccessibilityUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    func testHarmonyHubTakesOverVolume() {
+        app.launchArguments += ["-demoHarmony", "YES"]
+        launchDemo()
+        waitForValue("Über Harmony Hub", of: volume)
+        XCTAssertTrue(app.buttons["Lauter"].exists)
+        XCTAssertTrue(app.buttons["Leiser"].exists)
+        XCTAssertTrue(app.buttons["Ein/Aus"].exists)
+        XCTAssertTrue(app.buttons["Stumm"].exists)
+        app.buttons["Fernbedienung"].tap()
+        XCTAssertTrue(app.buttons["Input Usb"].waitForExistence(timeout: 5))
+    }
+
+    func testAuditHarmonyControlScreen() throws {
+        app.launchArguments += ["-demoHarmony", "YES"]
+        launchDemo()
+        waitForValue("Über Harmony Hub", of: volume)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+    }
+
     // MARK: - Automated accessibility audits
 
     func testAuditControlScreen() throws {
