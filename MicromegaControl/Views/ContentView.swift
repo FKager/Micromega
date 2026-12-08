@@ -26,12 +26,13 @@ struct ContentView: View {
             #if DEBUG
             // Development shortcut: launch with `-connect host:port` to connect directly.
             if UserDefaults.standard.bool(forKey: "demo") {
-                select(Device(name: "M-One Demo", host: DemoFSAPIProtocol.host))
+                MusicServerSetting.address = "\(DemoAmplifier.host):9000"
+                select(Device(name: "M-One Demo", location: DemoAmplifier.location))
                 return
             }
             if let target = UserDefaults.standard.string(forKey: "connect") {
                 discoveryVM.manualIP = target
-                if let device = discoveryVM.buildManualDevice() { select(device) }
+                if let device = await discoveryVM.checkManualAddress() { select(device) }
                 return
             }
             #endif
@@ -43,7 +44,7 @@ struct ContentView: View {
 
     private func select(_ device: Device) {
         #if DEBUG
-        if device.host != DemoFSAPIProtocol.host { discoveryVM.saveDevice(device) }
+        if device.host != DemoAmplifier.host { discoveryVM.saveDevice(device) }
         #else
         discoveryVM.saveDevice(device)
         #endif

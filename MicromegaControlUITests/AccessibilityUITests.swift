@@ -21,32 +21,32 @@ final class AccessibilityUITests: XCTestCase {
 
     func testControlScreenSpeaksStateInGerman() {
         launchDemo()
-        waitForValue("12 von 32", of: volume)
-
-        let power = app.switches["Ein/Aus"]
-        XCTAssertTrue(power.exists)
-        XCTAssertEqual(power.value as? String, "Ein")
+        waitForValue("30 von 100", of: volume)
         XCTAssertEqual(app.switches["Stumm"].value as? String, "Aus")
-        XCTAssertEqual(app.buttons["Eingang"].value as? String, "AirPlay")
+        XCTAssertTrue(app.buttons["Radio"].exists)
+        XCTAssertTrue(app.buttons["Musiksammlung"].exists)
         XCTAssertTrue(app.buttons["Lauter"].exists)
         XCTAssertTrue(app.buttons["Leiser"].exists)
         XCTAssertTrue(app.buttons["Einstellungen"].exists)
+        XCTAssertEqual(nowPlaying.value as? String, "Radio oder Musik wählen")
     }
 
-    func testLouderAndQuieterChangeSpokenValueByOneStep() {
+    func testLouderAndQuieterChangeSpokenValueByTwo() {
         launchDemo()
-        waitForValue("12 von 32", of: volume)
+        waitForValue("30 von 100", of: volume)
         app.buttons["Lauter"].tap()
-        waitForValue("13 von 32", of: volume)
+        waitForValue("32 von 100", of: volume)
         app.buttons["Leiser"].tap()
         app.buttons["Leiser"].tap()
-        waitForValue("11 von 32", of: volume)
+        waitForValue("28 von 100", of: volume)
     }
 
     private func waitForValue(_ value: String, of element: XCUIElement, timeout: TimeInterval = 5) {
         expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: element)
         waitForExpectations(timeout: timeout)
     }
+
+    private var nowPlaying: XCUIElement { app.descendants(matching: .any)["nowPlaying"].firstMatch }
 
     func testMuteIsSpokenInVolumeValue() {
         launchDemo()
@@ -57,15 +57,31 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertEqual(app.switches["Stumm"].value as? String, "Ein")
     }
 
-    func testInputSelectionMarksSelectedRow() {
+    func testPlayRadioStation() {
         launchDemo()
-        app.buttons["Eingang"].tap()
-        let spotify = app.buttons["Spotify"]
-        XCTAssertTrue(spotify.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["AirPlay"].isSelected)
-        spotify.tap()
-        let value = NSPredicate(format: "value == 'Spotify'")
-        expectation(for: value, evaluatedWith: app.buttons["Eingang"])
+        app.buttons["Radio"].tap()
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1'")).firstMatch
+        XCTAssertTrue(station.waitForExistence(timeout: 5))
+        station.tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'Ö1'"), evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 5)
+        // Live radio is stopped, not paused.
+        XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
+    }
+
+    func testPlayAlbumFromLibraryAndSkip() {
+        launchDemo()
+        app.buttons["Musiksammlung"].tap()
+        app.buttons["Alben"].tap()
+        app.buttons["Kind of Blue, Miles Davis"].tap()
+        let playAlbum = app.buttons["Album abspielen"]
+        XCTAssertTrue(playAlbum.waitForExistence(timeout: 5))
+        playAlbum.tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'So What' AND value ENDSWITH 'Titel 1 von 3'"),
+                    evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 5)
+        app.buttons["Nächster Titel"].tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'Freddie Freeloader'"), evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 5)
     }
 
@@ -76,10 +92,19 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
-    func testAuditInputSheet() throws {
+    func testAuditRadioSheet() throws {
         launchDemo()
-        app.buttons["Eingang"].tap()
-        XCTAssertTrue(app.buttons["Spotify"].waitForExistence(timeout: 5))
+        app.buttons["Radio"].tap()
+        XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+    }
+
+    func testAuditAlbumScreen() throws {
+        launchDemo()
+        app.buttons["Musiksammlung"].tap()
+        app.buttons["Alben"].tap()
+        app.buttons["Kind of Blue, Miles Davis"].tap()
+        XCTAssertTrue(app.buttons["Album abspielen"].waitForExistence(timeout: 5))
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
@@ -112,6 +137,8 @@ final class AccessibilityUITests: XCTestCase {
         print("AUDIT-ISSUE type=\(issue.auditType.rawValue) label=\(issue.element?.label ?? "nil") desc=\(issue.compactDescription)")
         if [.dynamicType, .textClipped].contains(issue.auditType), let frame = issue.element?.frame {
             if !app.windows.firstMatch.frame.contains(frame) { return true }
+            // The system search field truncates its placeholder by design.
+            if issue.element?.elementType == .searchField { return true }
             let list = app.collectionViews.firstMatch
             if issue.auditType == .dynamicType, list.exists, list.frame.contains(frame) { return true }
         }

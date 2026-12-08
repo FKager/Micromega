@@ -29,8 +29,8 @@ targets:
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
-        NSLocalNetworkUsageDescription: Micromega Control needs access to your local network to discover and connect to your Micromega M-One amplifier.
-        NSBonjourServices: [_http._tcp, _fsapi._tcp]
+        NSLocalNetworkUsageDescription: Micromega Control needs access to your local network to find and control your Micromega M-One and your music server.
+        NSBonjourServices: [_http._tcp, _raop._tcp]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSAllowsArbitraryLoads: true

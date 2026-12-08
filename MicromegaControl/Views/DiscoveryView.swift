@@ -252,31 +252,30 @@ struct ManualEntrySheet: View {
             ZStack {
                 Color.black.ignoresSafeArea()
                 Form {
-                    Section("Device") {
+                    Section {
                         TextField("IP address", text: $vm.manualIP, prompt: Text(verbatim: "192.168.1.42"))
                             .keyboardType(.numbersAndPunctuation)
                             .autocorrectionDisabled()
-                        TextField("Port", text: $vm.manualPort, prompt: Text(verbatim: "80"))
-                            .keyboardType(.numberPad)
-                    }
-                    .listRowBackground(Color(white: 0.1))
-
-                    Section {
-                        TextField("PIN", text: $vm.pin, prompt: Text(verbatim: "1234"))
-                            .keyboardType(.numberPad)
+                            .onSubmit(connect)
                     } header: {
-                        Text("Access")
+                        Text("Amplifier")
                     } footer: {
-                        Text("The default PIN is 1234.")
+                        Text("The address of the M-One in your network.")
                     }
                     .listRowBackground(Color(white: 0.1))
 
                     Section {
-                        Button("Connect") {
-                            if let d = vm.buildManualDevice() { onConnect(d) }
+                        Button(action: connect) {
+                            HStack(spacing: 10) {
+                                if vm.isCheckingManual { ProgressView().accessibilityHidden(true) }
+                                Text(vm.isCheckingManual ? "Checking…" : "Connect")
+                            }
                         }
                         .foregroundColor(.orange)
-                        .disabled(vm.manualIP.isEmpty)
+                        .disabled(vm.manualIP.isEmpty || vm.isCheckingManual)
+                        if let error = vm.manualError {
+                            Text(error).foregroundColor(.gray)
+                        }
                     }
                     .listRowBackground(Color(white: 0.1))
                 }
@@ -290,5 +289,9 @@ struct ManualEntrySheet: View {
                 }
             }
         }
+    }
+
+    private func connect() {
+        Task { if let d = await vm.checkManualAddress() { onConnect(d) } }
     }
 }

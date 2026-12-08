@@ -1,13 +1,5 @@
 import Foundation
-import Combine
 import SwiftUI
-
-enum PlayAction: Int {
-    case play     = 1
-    case pause    = 2
-    case next     = 3
-    case previous = 4
-}
 
 @MainActor
 final class DeviceViewModel: ObservableObject {
@@ -19,41 +11,38 @@ final class DeviceViewModel: ObservableObject {
     }
 
     @Published private(set) var device: Device
-    let client: FSAPIClient
+    let renderer: UPnPRenderer
 
     @Published var connection: ConnectionState = .connecting
-    @Published var isPoweredOn   = false
-    @Published var volume: Int   = 0
-    @Published var maxVolume: Int = 32
-    @Published var isMuted       = false
-    @Published var currentMode   = 0
-    @Published var modes: [InputMode] = []
-    @Published var nowPlayingName    = ""
-    @Published var nowPlayingText    = ""
-    @Published var nowPlayingArtist  = ""
-    @Published var nowPlayingAlbum   = ""
-    @Published var nowPlayingArtwork = ""
-    @Published var playStatus: Int   = 0
-    @Published var eqPreset: Int     = 0
-    @Published var eqPresets: [FSListItem] = []
-    @Published var firmwareVersion   = ""
-    @Published var sleepRemaining    = 0   // seconds
-    @Published var errorMessage: String? = nil
+    @Published var volume = 0
+    let maxVolume = 100
+    let volumeStep = 2
+    @Published var isMuted = false
+    @Published var transport: TransportState = .stopped
+    @Published var track = TrackInfo()
+    @Published private(set) var queue: [PlayItem] = []
+    @Published private(set) var queueIndex = 0
+    @Published var errorMessage: String?
 
     /// Called when the device reports its real name so it can be persisted.
     var onDeviceUpdated: ((Device) -> Void)?
 
     private var pollTask: Task<Void, Never>?
     private var consecutiveFailures = 0
-    /// Ignore polled values for a node shortly after the user changed it, so the
-    /// UI does not snap back to a stale value that was in flight.
+    /// Ignore polled values shortly after the user changed them, so the UI
+    /// does not snap back to a stale value that was in flight.
     private var userEditedAt: [String: Date] = [:]
     private let editHold: TimeInterval = 2.5
     private var volumeSendTask: Task<Void, Never>?
+    /// Set when this app stops or pauses playback, so a stop is not mistaken
+    /// for the end of a song.
+    private var userStopped = false
+    private var lastPolledState: TransportState = .stopped
+    private var lastPolledTrack = TrackInfo()
 
     init(device: Device) {
         self.device = device
-        self.client = FSAPIClient(device: device)
+        self.renderer = UPnPRenderer(location: device.location)
     }
 
     var isConnected: Bool { connection == .connected || connection == .lost }
@@ -63,10 +52,15 @@ final class DeviceViewModel: ObservableObject {
     func connect() async {
         connection = .connecting
         do {
-            try await client.createSession()
+            try await renderer.load()
+            let name = await renderer.friendlyName
+            if !name.isEmpty, name != device.name {
+                device.name = name
+                onDeviceUpdated?(device)
+            }
             connection = .connected
             consecutiveFailures = 0
-            await loadInitialState()
+            await poll()
             startPolling()
         } catch {
             connection = .failed(error.localizedDescription)
@@ -76,7 +70,6 @@ final class DeviceViewModel: ObservableObject {
     func disconnect() {
         pollTask?.cancel()
         pollTask = nil
-        Task { await client.invalidateSession() }
     }
 
     /// Pause polling while the app is in the background.
@@ -85,40 +78,29 @@ final class DeviceViewModel: ObservableObject {
         if active { startPolling() } else { pollTask?.cancel(); pollTask = nil }
     }
 
-    // MARK: - State Loading
-
-    private func loadInitialState() async {
-        async let a = refreshPower()
-        async let b: Void = refreshVolumeSteps()
-        async let c: Void = loadModes()
-        async let d: Void = loadDeviceInfo()
-        async let e: Void = loadEQPresets()
-        _ = await (a, b, c, d, e)
-        await regularPoll()
-    }
-
     private func startPolling() {
         pollTask?.cancel()
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                guard let self else { break }
-                await self.regularPoll()
                 try? await Task.sleep(for: .seconds(2))
+                guard let self, !Task.isCancelled else { break }
+                await self.poll()
             }
         }
     }
 
-    private func regularPoll() async {
-        let ok = await refreshPower()
-        guard !Task.isCancelled else { return }
-        if ok {
-            consecutiveFailures = 0
-            if connection == .lost {
-                connection = .connected
-                announce(String(localized: "Connection restored"))
-                if modes.isEmpty { await loadModes() }
-            }
-        } else {
+    // MARK: - Polling
+
+    private func held(_ key: String) -> Bool {
+        guard let t = userEditedAt[key] else { return false }
+        return Date().timeIntervalSince(t) < editHold
+    }
+
+    private func markEdited(_ key: String) { userEditedAt[key] = Date() }
+
+    private func poll() async {
+        // The transport state doubles as the connectivity heartbeat.
+        guard let state = try? await renderer.transportState() else {
             consecutiveFailures += 1
             if consecutiveFailures >= 2, connection != .lost {
                 connection = .lost
@@ -126,154 +108,158 @@ final class DeviceViewModel: ObservableObject {
             }
             return
         }
-        async let v: Void = refreshVolume()
-        async let m: Void = refreshMute()
-        async let md: Void = refreshMode()
-        async let np: Void = refreshNowPlaying()
-        async let sl: Void = refreshSleep()
-        _ = await (v, m, md, np, sl)
+        consecutiveFailures = 0
+        if connection == .lost {
+            connection = .connected
+            announce(String(localized: "Connection restored"))
+        }
+        if !held("transport") { transport = state }
+
+        async let v = try? renderer.volume()
+        async let m = try? renderer.isMuted()
+        async let t = try? renderer.trackInfo()
+        let (vol, mute, info) = await (v, m, t)
+        if let vol, !held("volume") { volume = vol }
+        if let mute, !held("mute") { isMuted = mute }
+        if let info { track = info }
+
+        await followQueue(state: state, info: info ?? track)
+        lastPolledState = state
+        lastPolledTrack = info ?? track
     }
 
-    // MARK: - Refresh Helpers
-
-    private func held(_ node: String) -> Bool {
-        guard let t = userEditedAt[node] else { return false }
-        return Date().timeIntervalSince(t) < editHold
+    /// Keeps the play queue in step with the amplifier: notices when it moved
+    /// on to the preloaded next song, and starts the next song itself when the
+    /// amplifier stopped at the end of one.
+    private func followQueue(state: TransportState, info: TrackInfo) async {
+        guard !queue.isEmpty, queueIndex < queue.count else { return }
+        let next = queueIndex + 1
+        if next < queue.count, info.uri == queue[next].url.absoluteString {
+            queueIndex = next
+            try? await renderer.loadNext(queueIndex + 1 < queue.count ? queue[queueIndex + 1] : nil)
+            return
+        }
+        let endedByItself = state == .stopped && lastPolledState == .playing && !userStopped
+            && !queue[queueIndex].isRadio
+            && (lastPolledTrack.uri.isEmpty || lastPolledTrack.uri == queue[queueIndex].url.absoluteString)
+        if endedByItself, next < queue.count {
+            queueIndex = next
+            await startCurrent()
+        }
     }
 
-    private func markEdited(_ node: String) { userEditedAt[node] = Date() }
+    // MARK: - Playback
 
-    /// Returns whether the device answered (used as the connectivity heartbeat).
-    @discardableResult
-    private func refreshPower() async -> Bool {
+    var currentItem: PlayItem? { queue.indices.contains(queueIndex) ? queue[queueIndex] : nil }
+    var hasNext: Bool { queueIndex + 1 < queue.count }
+    var hasPrevious: Bool { queueIndex > 0 }
+    var isPlaying: Bool { transport == .playing || transport == .transitioning }
+    var canPlay: Bool { currentItem != nil || !track.uri.isEmpty }
+
+    /// Plays a list of songs (or one station) starting at `index`.
+    func play(_ items: [PlayItem], startAt index: Int = 0) {
+        guard items.indices.contains(index) else { return }
+        queue = items
+        queueIndex = index
+        Task {
+            await startCurrent()
+            announce(String(localized: "Playing \(items[index].title)"))
+        }
+    }
+
+    private func startCurrent() async {
+        guard let item = currentItem else { return }
+        userStopped = false
+        transport = .transitioning
+        markEdited("transport")
+        track = TrackInfo(title: item.title, artist: item.artist, album: item.album,
+                          artworkURL: item.artworkURL, uri: item.url.absoluteString, duration: item.duration)
         do {
-            let v = try await client.get(FSNode.power)
-            if !held(FSNode.power) { isPoweredOn = (v.int ?? 0) == 1 }
-            return true
-        } catch FSAPIError.nodeNotFound {
-            return true
+            try await renderer.load(item)
+            try await renderer.play()
+            if hasNext { try? await renderer.loadNext(queue[queueIndex + 1]) }
         } catch {
-            return false
+            transport = .stopped
+            errorMessage = error.localizedDescription
         }
     }
-    private func refreshVolumeSteps() async {
-        // volumeSteps is the number of steps, so the max value is steps - 1.
-        if let v = try? await client.get(FSNode.volumeSteps), let steps = v.int, steps > 1 {
-            maxVolume = steps - 1
-        }
-    }
-    private func refreshVolume() async {
-        if let v = try? await client.get(FSNode.volume), !held(FSNode.volume) { volume = v.int ?? 0 }
-    }
-    private func refreshMute() async {
-        if let v = try? await client.get(FSNode.mute), !held(FSNode.mute) { isMuted = (v.int ?? 0) == 1 }
-    }
-    private func refreshMode() async {
-        if let v = try? await client.get(FSNode.mode), !held(FSNode.mode) { currentMode = v.int ?? 0 }
-    }
-    private func refreshSleep() async {
-        if let v = try? await client.get(FSNode.sleep) { sleepRemaining = v.int ?? 0 }
-    }
-    private func loadModes() async {
-        if let items = try? await client.list(FSNode.validModes) {
-            modes = items.map { InputMode(id: $0.id, label: $0.label, isSelectable: $0.isSelectable) }
-        }
-    }
-    private func loadDeviceInfo() async {
-        if let v = try? await client.get(FSNode.version) { firmwareVersion = v.string ?? "" }
-        if let v = try? await client.get(FSNode.friendlyName), let name = v.string, !name.isEmpty, name != device.name {
-            device.name = name
-            onDeviceUpdated?(device)
-        }
-    }
-    private func loadEQPresets() async {
-        if let items = try? await client.list(FSNode.eqPresets) { eqPresets = items }
-        if let v = try? await client.get(FSNode.eqPreset) { eqPreset = v.int ?? 0 }
+
+    func togglePlayPause() {
+        if isPlaying { pause() } else { resume() }
     }
 
-    private func refreshNowPlaying() async {
-        async let n = try? client.get(FSNode.playInfoName)
-        async let t = try? client.get(FSNode.playInfoText)
-        async let a = try? client.get(FSNode.playInfoArtist)
-        async let al = try? client.get(FSNode.playInfoAlbum)
-        async let g = try? client.get(FSNode.playInfoGraphic)
-        async let st = try? client.get(FSNode.playStatus)
-
-        let (name, text, artist, album, graphic, status) = await (n, t, a, al, g, st)
-        nowPlayingName    = name?.string   ?? ""
-        nowPlayingText    = text?.string   ?? ""
-        nowPlayingArtist  = artist?.string ?? ""
-        nowPlayingAlbum   = album?.string  ?? ""
-        nowPlayingArtwork = graphic?.string ?? ""
-        playStatus        = status?.int ?? 0
-    }
-
-    // MARK: - Controls
-
-    private func send(_ node: String, _ value: Int, revert: (() -> Void)? = nil) {
-        markEdited(node)
+    func pause() {
+        userStopped = true
+        transport = currentItem?.isRadio == true ? .stopped : .paused
+        markEdited("transport")
         Task {
             do {
-                try await client.set(node, value: "\(value)")
-                markEdited(node)
-            } catch {
-                revert?()
-                errorMessage = error.localizedDescription
-            }
+                // Live radio cannot be paused on most renderers: stop it instead.
+                if currentItem?.isRadio == true { try await renderer.stop() } else { try await renderer.pause() }
+            } catch { errorMessage = error.localizedDescription }
         }
     }
 
-    func togglePower() {
-        let old = isPoweredOn
-        isPoweredOn.toggle()
-        send(FSNode.power, isPoweredOn ? 1 : 0) { [weak self] in self?.isPoweredOn = old }
+    func resume() {
+        userStopped = false
+        transport = .playing
+        markEdited("transport")
+        Task {
+            do { try await renderer.play() } catch { errorMessage = error.localizedDescription }
+        }
     }
+
+    func stop() {
+        userStopped = true
+        transport = .stopped
+        markEdited("transport")
+        Task { try? await renderer.stop() }
+    }
+
+    func next() {
+        guard hasNext else { return }
+        queueIndex += 1
+        Task { await startCurrent() }
+    }
+
+    /// Restarts the song when more than five seconds have played, else goes back one.
+    func previous() {
+        if track.position > 5 || !hasPrevious {
+            Task { await startCurrent() }
+        } else {
+            queueIndex -= 1
+            Task { await startCurrent() }
+        }
+    }
+
+    // MARK: - Volume
 
     /// Updates the UI immediately and sends the newest value to the device,
     /// coalescing rapid changes (slider drags, repeated taps).
     func setVolume(_ value: Int) {
         let clamped = max(0, min(value, maxVolume))
         volume = clamped
-        markEdited(FSNode.volume)
+        markEdited("volume")
         volumeSendTask?.cancel()
         volumeSendTask = Task {
             try? await Task.sleep(for: .milliseconds(80))
             guard !Task.isCancelled else { return }
-            try? await client.set(FSNode.volume, value: "\(clamped)")
-            markEdited(FSNode.volume)
+            do { try await renderer.setVolume(clamped) } catch { errorMessage = error.localizedDescription }
+            markEdited("volume")
         }
     }
 
     func toggleMute() {
         let old = isMuted
         isMuted.toggle()
-        send(FSNode.mute, isMuted ? 1 : 0) { [weak self] in self?.isMuted = old }
-    }
-
-    func selectMode(_ id: Int) {
-        let old = currentMode
-        currentMode = id
-        nowPlayingName = ""; nowPlayingArtist = ""; nowPlayingAlbum = ""
-        nowPlayingText = ""; nowPlayingArtwork = ""
-        send(FSNode.mode, id) { [weak self] in self?.currentMode = old }
-    }
-
-    func playControl(_ action: PlayAction) {
+        markEdited("mute")
+        let muted = isMuted
         Task {
-            do { try await client.set(FSNode.playControl, value: "\(action.rawValue)") }
-            catch { errorMessage = error.localizedDescription }
+            do { try await renderer.setMuted(muted); markEdited("mute") } catch {
+                isMuted = old
+                errorMessage = error.localizedDescription
+            }
         }
-    }
-
-    func setEQPreset(_ preset: Int) {
-        let old = eqPreset
-        eqPreset = preset
-        send(FSNode.eqPreset, preset) { [weak self] in self?.eqPreset = old }
-    }
-
-    func setSleepTimer(minutes: Int) {
-        sleepRemaining = minutes * 60
-        send(FSNode.sleep, minutes * 60)
     }
 
     private func announce(_ text: String) {
@@ -282,13 +268,43 @@ final class DeviceViewModel: ObservableObject {
         AccessibilityNotification.Announcement(message).post()
     }
 
-    // MARK: - Computed
+    // MARK: - Display
+
+    /// Title shown and spoken for what is playing. For radio the amplifier
+    /// usually reports the station name or the current song as title.
+    var displayTitle: String {
+        if let item = currentItem, item.isRadio {
+            return track.title.isEmpty || track.title == item.title ? item.title : track.title
+        }
+        return track.title.isEmpty ? (currentItem?.title ?? "") : track.title
+    }
+
+    var displaySubtitle: String {
+        if let item = currentItem, item.isRadio {
+            return displayTitle == item.title ? item.artist : item.title
+        }
+        return track.artist.isEmpty ? (currentItem?.artist ?? "") : track.artist
+    }
+
+    var displayAlbum: String {
+        if currentItem?.isRadio == true { return "" }
+        return track.album.isEmpty ? (currentItem?.album ?? "") : track.album
+    }
+
+    var artworkURL: URL? { track.artworkURL ?? currentItem?.artworkURL }
 
     /// Spoken summary of what is playing, e.g. "So What, Miles Davis, Kind of Blue".
     var nowPlayingSummary: String {
-        [nowPlayingName, nowPlayingArtist.isEmpty ? nowPlayingText : nowPlayingArtist, nowPlayingAlbum]
-            .filter { !$0.isEmpty }
-            .joined(separator: ", ")
+        [displayTitle, displaySubtitle, displayAlbum].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    var transportDescription: String {
+        switch transport {
+        case .playing: return String(localized: "Playing")
+        case .paused: return String(localized: "Paused")
+        case .transitioning: return String(localized: "Loading")
+        case .stopped, .noMedia, .unknown: return String(localized: "Stopped")
+        }
     }
 
     var volumeDescription: String {
@@ -296,14 +312,9 @@ final class DeviceViewModel: ObservableObject {
                 : String(localized: "\(volume) of \(maxVolume)")
     }
 
-    var currentModeName: String {
-        modes.first(where: { $0.id == currentMode })?.label ?? "—"
+    /// "Song 2 of 9" for albums, empty for radio and single songs.
+    var queuePosition: String {
+        guard queue.count > 1 else { return "" }
+        return String(localized: "Song \(queueIndex + 1) of \(queue.count)")
     }
-
-    var currentModeIcon: String {
-        modes.first(where: { $0.id == currentMode })?.icon ?? "hifispeaker"
-    }
-
-    var isPlaying: Bool { playStatus == 2 }
-    var hasNowPlayingInfo: Bool { !nowPlayingName.isEmpty || !nowPlayingArtist.isEmpty }
 }

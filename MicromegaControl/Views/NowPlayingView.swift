@@ -17,24 +17,29 @@ struct NowPlayingView: View {
                     .foregroundColor(.white)
                     .lineLimit(lines)
 
-                if !secondaryLine.isEmpty {
-                    Text(secondaryLine)
+                if vm.displayTitle.isEmpty {
+                    Text("Choose radio or music library")
+                        .font(.subheadline)
+                        .foregroundColor(Color(white: 0.65))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !secondaryLine.isEmpty {
+                    Text(verbatim: secondaryLine)
                         .font(.subheadline)
                         .foregroundColor(Color(white: 0.65))
                         .lineLimit(lines)
                 }
 
-                if !vm.nowPlayingAlbum.isEmpty {
-                    Text(vm.nowPlayingAlbum)
+                if !vm.displayAlbum.isEmpty {
+                    Text(verbatim: vm.displayAlbum)
                         .font(.caption)
                         .foregroundColor(Color(white: 0.65))
                         .lineLimit(lines)
                 }
             }
+            .layoutPriority(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 0)
-
-            if vm.playStatus > 0 {
+            if vm.canPlay {
                 playStatusDot
             }
         }
@@ -43,23 +48,29 @@ struct NowPlayingView: View {
         .cornerRadius(18)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityTitle)
-        .accessibilityValue(vm.nowPlayingSummary.isEmpty ? vm.currentModeName : vm.nowPlayingSummary)
+        .accessibilityValue(accessibilityValue)
+        .accessibilityIdentifier("nowPlaying")
     }
 
     private var accessibilityTitle: Text {
-        switch vm.playStatus {
-        case 2: return Text("Now playing")
-        case 3: return Text("Paused")
-        case 1: return Text("Loading")
-        default: return Text("Source")
+        switch vm.transport {
+        case .playing: return Text("Now playing")
+        case .paused: return Text("Paused")
+        case .transitioning: return Text("Loading")
+        default: return Text("Stopped")
         }
+    }
+
+    private var accessibilityValue: String {
+        guard !vm.nowPlayingSummary.isEmpty else { return String(localized: "Choose radio or music library") }
+        return [vm.nowPlayingSummary, vm.queuePosition].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     // MARK: -
 
     @ViewBuilder
     private var artworkView: some View {
-        if !vm.nowPlayingArtwork.isEmpty, let url = URL(string: vm.nowPlayingArtwork) {
+        if let url = vm.artworkURL {
             AsyncImage(url: url) { phase in
                 switch phase {
                 case .success(let img):
@@ -76,21 +87,18 @@ struct NowPlayingView: View {
     private var placeholderArt: some View {
         ZStack {
             Color(white: 0.15)
-            Image(systemName: vm.currentModeIcon)
+            Image(systemName: vm.currentItem?.isRadio == true ? "radio" : "music.note")
                 .font(.title3)
                 .foregroundColor(Color(white: 0.3))
         }
     }
 
     private var primaryLine: Text {
-        let name = vm.nowPlayingName
-        if !name.isEmpty { return Text(verbatim: name) }
-        return Text(verbatim: vm.currentModeName)
+        vm.displayTitle.isEmpty ? Text("Nothing playing") : Text(verbatim: vm.displayTitle)
     }
 
     private var secondaryLine: String {
-        if !vm.nowPlayingArtist.isEmpty { return vm.nowPlayingArtist }
-        return vm.nowPlayingText
+        [vm.displaySubtitle, vm.queuePosition].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var playStatusDot: some View {

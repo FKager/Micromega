@@ -1,0 +1,83 @@
+import XCTest
+@testable import MicromegaControl
+
+final class UPnPTests: XCTestCase {
+
+    /// Shortened copy of the real M-One description (amr.xml).
+    func testParsesDeviceDescription() throws {
+        let xml = """
+        <?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>
+        <friendlyName>Micromega M-One</friendlyName><serviceList>
+        <service><serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType>
+        <SCPDURL>/upnp/rendercontrolSCPD.xml</SCPDURL><controlURL>/upnp/control/RenderingControl</controlURL></service>
+        <service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType>
+        <controlURL>upnp/control/AVTransport</controlURL></service>
+        </serviceList></device></root>
+        """
+        let d = try DeviceDescription.parse(Data(xml.utf8), base: URL(string: "http://192.168.31.125:49152/amr.xml")!)
+        XCTAssertEqual(d.friendlyName, "Micromega M-One")
+        XCTAssertEqual(d.controlURLs["RenderingControl"]?.absoluteString, "http://192.168.31.125:49152/upnp/control/RenderingControl")
+        XCTAssertEqual(d.controlURLs["AVTransport"]?.absoluteString, "http://192.168.31.125:49152/upnp/control/AVTransport")
+    }
+
+    /// Real GetVolume answer of the M-One.
+    func testParsesSOAPResponse() {
+        let xml = """
+        <?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>
+        <u:GetVolumeResponse xmlns:u="urn:schemas-upnp-org:service:RenderingControl:1">
+        <CurrentVolume>100</CurrentVolume></u:GetVolumeResponse></s:Body></s:Envelope>
+        """
+        XCTAssertEqual(LeafXMLParser.parse(Data(xml.utf8))["CurrentVolume"], "100")
+    }
+
+    func testParsesFault() {
+        let xml = """
+        <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault>
+        <faultcode>s:Client</faultcode><faultstring>UPnPError</faultstring><detail>
+        <UPnPError xmlns="urn:schemas-upnp-org:control-1-0"><errorCode>501</errorCode>
+        <errorDescription>Action Failed</errorDescription></UPnPError></detail></s:Fault></s:Body></s:Envelope>
+        """
+        XCTAssertEqual(LeafXMLParser.parse(Data(xml.utf8))["errorDescription"], "Action Failed")
+    }
+
+    func testMetadataRoundTrip() {
+        let item = PlayItem(id: "lms-1", title: "So What & more", artist: "Miles Davis", album: "Kind of Blue",
+                            url: URL(string: "http://nuc:9000/music/1/download")!, mimeType: "audio/flac", duration: 562)
+        let didl = DIDL.metadata(for: item)
+        XCTAssertTrue(didl.contains("protocolInfo=\"http-get:*:audio/flac:*\""))
+        XCTAssertTrue(didl.contains("duration=\"0:09:22.000\""))
+        XCTAssertTrue(didl.contains("So What &amp; more"))
+        let parsed = DIDL.parse(didl)
+        XCTAssertEqual(parsed.title, "So What & more")
+        XCTAssertEqual(parsed.artist, "Miles Davis")
+        XCTAssertEqual(parsed.album, "Kind of Blue")
+    }
+
+    func testTimeParsing() {
+        XCTAssertEqual(UPnPRenderer.seconds("0:03:25"), 205)
+        XCTAssertEqual(UPnPRenderer.seconds("01:00:00.500"), 3600.5)
+        XCTAssertEqual(UPnPRenderer.seconds("NOT_IMPLEMENTED"), 0)
+        XCTAssertEqual(UPnPRenderer.seconds(nil), 0)
+    }
+
+    func testLyrionTypesMapToMIME() {
+        XCTAssertEqual(LyrionClient.mimeType("flc"), "audio/flac")
+        XCTAssertEqual(LyrionClient.mimeType("mp3"), "audio/mpeg")
+        XCTAssertEqual(LyrionClient.mimeType("alc"), "audio/mp4")
+    }
+
+    func testMusicServerAddressParsing() async {
+        let a = LyrionClient(address: "http://192.168.31.80:9000/")
+        XCTAssertEqual(a?.host, "192.168.31.80")
+        XCTAssertEqual(a?.port, 9000)
+        XCTAssertEqual(LyrionClient(address: "nuc")?.port, 9000)
+        XCTAssertNil(LyrionClient(address: "  "))
+    }
+
+    func testBuiltInStationsArePlainHTTP() {
+        for s in RadioDirectory.builtIn {
+            XCTAssertEqual(s.url.scheme, "http", s.title)
+            XCTAssertTrue(s.isRadio)
+        }
+    }
+}

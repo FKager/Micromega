@@ -4,8 +4,9 @@ struct DeviceControlView: View {
     @ObservedObject var vm: DeviceViewModel
     let onDisconnect: () -> Void
 
-    @State private var showInputSelector = false
-    @State private var showSettings      = false
+    @State private var showRadio    = false
+    @State private var showLibrary  = false
+    @State private var showSettings = false
     @State private var localVolume: Double = 0
     @State private var isDragging = false
     @Environment(\.scenePhase) private var scenePhase
@@ -13,7 +14,7 @@ struct DeviceControlView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AccessibilityFocusState private var focusedTrigger: Trigger?
-    private enum Trigger: Hashable { case inputs, settings }
+    private enum Trigger: Hashable { case radio, library, settings }
 
     var body: some View {
         ZStack {
@@ -35,10 +36,10 @@ struct DeviceControlView: View {
                         VStack(spacing: 20) {
                             NowPlayingView(vm: vm)
                             volumeSection
-                            controlButtons
-                            if vm.playStatus > 0 {
+                            if vm.canPlay {
                                 playbackControls
                             }
+                            controlButtons
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 20)
@@ -52,8 +53,11 @@ struct DeviceControlView: View {
                 }
             }
         }
-        .sheet(isPresented: $showInputSelector, onDismiss: { restoreFocus(.inputs) }) {
-            InputSelectorView(vm: vm)
+        .sheet(isPresented: $showRadio, onDismiss: { restoreFocus(.radio) }) {
+            RadioView(vm: vm)
+        }
+        .sheet(isPresented: $showLibrary, onDismiss: { restoreFocus(.library) }) {
+            LibraryView(vm: vm)
         }
         .sheet(isPresented: $showSettings, onDismiss: { restoreFocus(.settings) }) {
             SettingsView(vm: vm, onDisconnect: onDisconnect)
@@ -94,12 +98,8 @@ struct DeviceControlView: View {
                     Circle()
                         .fill(vm.connection == .connected ? Color.green : Color.orange)
                         .frame(width: 6, height: 6)
-                    if vm.isConnected && !vm.isPoweredOn {
-                        Text("Standby")
-                    } else if vm.isConnected {
-                        Image(systemName: vm.currentModeIcon)
-                            .font(.caption2)
-                        Text(vm.currentModeName)
+                    if vm.isConnected {
+                        Text(vm.transportDescription)
                     } else {
                         Text("Connecting…")
                     }
@@ -114,21 +114,12 @@ struct DeviceControlView: View {
 
             Spacer()
 
-            HStack(spacing: 8) {
-                Button { showInputSelector = true } label: {
-                    Image(systemName: "rectangle.on.rectangle.angled")
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel("Inputs")
-                .accessibilityFocused($focusedTrigger, equals: .inputs)
-                .disabled(!vm.isConnected)
-                Button { showSettings = true } label: {
-                    Image(systemName: "gearshape")
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel("Settings")
-                .accessibilityFocused($focusedTrigger, equals: .settings)
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape")
+                    .frame(minWidth: 44, minHeight: 44)
             }
+            .accessibilityLabel("Settings")
+            .accessibilityFocused($focusedTrigger, equals: .settings)
             .foregroundColor(.white)
         }
         .padding(.leading, 20)
@@ -142,8 +133,7 @@ struct DeviceControlView: View {
         case .connecting: return String(localized: "Connecting…")
         case .failed:     return String(localized: "Not connected")
         case .lost:       return String(localized: "Connection lost")
-        case .connected:
-            return vm.isPoweredOn ? vm.currentModeName : String(localized: "Standby")
+        case .connected:  return vm.transportDescription
         }
     }
 
@@ -241,8 +231,8 @@ struct DeviceControlView: View {
             .accessibilityValue(vm.volumeDescription)
             .accessibilityAdjustableAction { direction in
                 switch direction {
-                case .increment: vm.setVolume(vm.volume + 1)
-                case .decrement: vm.setVolume(vm.volume - 1)
+                case .increment: vm.setVolume(vm.volume + vm.volumeStep)
+                case .decrement: vm.setVolume(vm.volume - vm.volumeStep)
                 @unknown default: break
                 }
                 localVolume = Double(vm.volume)
@@ -250,7 +240,7 @@ struct DeviceControlView: View {
             .accessibilityAction(named: vm.isMuted ? Text("Unmute") : Text("Mute")) { vm.toggleMute() }
 
             HStack(spacing: 14) {
-                volumeStepButton(icon: "minus", step: -1)
+                volumeStepButton(icon: "minus", step: -vm.volumeStep)
 
                 Slider(value: $localVolume, in: 0...Double(max(vm.maxVolume, 1)), step: 1) { editing in
                     isDragging = editing
@@ -263,7 +253,7 @@ struct DeviceControlView: View {
                 // The adjustable element above replaces the slider for VoiceOver.
                 .accessibilityHidden(true)
 
-                volumeStepButton(icon: "plus", step: 1)
+                volumeStepButton(icon: "plus", step: vm.volumeStep)
             }
         }
         .padding(20)
@@ -293,14 +283,6 @@ struct DeviceControlView: View {
     private var controlButtons: some View {
         HStack(spacing: 12) {
             ControlTile(
-                icon: "power",
-                label: "Power",
-                stateText: vm.isPoweredOn ? "On" : "Standby",
-                isActive: vm.isPoweredOn,
-                activeColor: .green,
-                action: { vm.togglePower() }
-            )
-            ControlTile(
                 icon: vm.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
                 label: "Mute",
                 stateText: vm.isMuted ? "On" : "Off",
@@ -309,14 +291,23 @@ struct DeviceControlView: View {
                 action: { vm.toggleMute() }
             )
             ControlTile(
-                icon: "rectangle.on.rectangle.angled",
-                label: "Input",
-                stateText: LocalizedStringKey(vm.currentModeName),
+                icon: "radio",
+                label: "Radio",
                 isActive: false,
-                activeColor: .blue,
+                activeColor: .orange,
                 isToggle: false,
-                action: { showInputSelector = true }
+                action: { showRadio = true }
             )
+            .accessibilityFocused($focusedTrigger, equals: .radio)
+            ControlTile(
+                icon: "music.note.list",
+                label: "Music library",
+                isActive: false,
+                activeColor: .orange,
+                isToggle: false,
+                action: { showLibrary = true }
+            )
+            .accessibilityFocused($focusedTrigger, equals: .library)
         }
     }
 
@@ -324,16 +315,14 @@ struct DeviceControlView: View {
 
     private var playbackControls: some View {
         HStack(spacing: 32) {
-            playbackButton(icon: "backward.fill", size: 22, label: "Previous") {
-                vm.playControl(.previous)
+            playbackButton(icon: "backward.fill", size: 22, label: "Previous",
+                           enabled: vm.currentItem != nil && vm.currentItem?.isRadio != true) { vm.previous() }
+            playbackButton(icon: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "stop.fill" : "pause.fill") : "play.fill",
+                           size: 44,
+                           label: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "Stop" : "Pause") : "Play") {
+                vm.togglePlayPause()
             }
-            playbackButton(icon: vm.isPlaying ? "pause.fill" : "play.fill", size: 44,
-                           label: vm.isPlaying ? "Pause" : "Play") {
-                vm.playControl(vm.isPlaying ? .pause : .play)
-            }
-            playbackButton(icon: "forward.fill", size: 22, label: "Next") {
-                vm.playControl(.next)
-            }
+            playbackButton(icon: "forward.fill", size: 22, label: "Next", enabled: vm.hasNext) { vm.next() }
         }
         .frame(maxWidth: .infinity)
         .padding(20)
@@ -341,14 +330,16 @@ struct DeviceControlView: View {
         .cornerRadius(18)
     }
 
-    private func playbackButton(icon: String, size: CGFloat, label: LocalizedStringKey,
+    private func playbackButton(icon: String, size: CGFloat, label: LocalizedStringKey, enabled: Bool = true,
                                 action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: size))
                 .foregroundColor(size > 30 ? .orange : .white)
+                .opacity(enabled ? 1 : 0.35)
                 .frame(minWidth: 44, minHeight: 44)
         }
+        .disabled(!enabled)
         .accessibilityLabel(label)
     }
 }
@@ -358,7 +349,7 @@ struct DeviceControlView: View {
 struct ControlTile: View {
     let icon: String
     let label: LocalizedStringKey
-    let stateText: LocalizedStringKey
+    var stateText: LocalizedStringKey? = nil
     let isActive: Bool
     let activeColor: Color
     var isToggle = true
@@ -387,7 +378,7 @@ struct ControlTile: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-        .accessibilityValue(stateText)
+        .accessibilityValue(stateText.map { Text($0) } ?? Text(verbatim: ""))
         .accessibilityAddTraits(isToggle ? [.isButton, .isToggle] : .isButton)
     }
 }

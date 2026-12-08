@@ -1,0 +1,145 @@
+import Foundation
+
+struct LibraryArtist: Identifiable, Hashable { let id: Int; let name: String }
+struct LibraryAlbum: Identifiable, Hashable { let id: Int; let title: String; let artist: String; let year: Int }
+
+enum LyrionError: LocalizedError {
+    case unreachable
+    case badResponse
+
+    var errorDescription: String? {
+        switch self {
+        case .unreachable: return String(localized: "The music server does not answer.")
+        case .badResponse: return String(localized: "The music server sent an unexpected answer.")
+        }
+    }
+}
+
+/// Reads the music library of a Lyrion Music Server (formerly Logitech Media
+/// Server) through its JSON-RPC interface. Songs are streamed from the server
+/// straight to the amplifier; the phone only tells the amplifier what to fetch.
+actor LyrionClient {
+    nonisolated let host: String
+    nonisolated let port: Int
+    private let session: URLSession
+
+    init(host: String, port: Int = 9000) {
+        self.host = host
+        self.port = port
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 8
+        #if DEBUG
+        if host == DemoAmplifier.host { config.protocolClasses = [DemoAmplifier.self] }
+        #endif
+        session = URLSession(configuration: config)
+    }
+
+    /// "192.168.31.80:9000" or "nuc" -> client.
+    init?(address: String) {
+        let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "http://", with: "").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !trimmed.isEmpty else { return nil }
+        if let colon = trimmed.lastIndex(of: ":"), let port = Int(trimmed[trimmed.index(after: colon)...]) {
+            self.init(host: String(trimmed[..<colon]), port: port)
+        } else {
+            self.init(host: trimmed)
+        }
+    }
+
+    private var base: String { "http://\(host):\(port)" }
+
+    // MARK: - Library
+
+    /// Server name and song count; also used to check the address.
+    func serverStatus() async throws -> (version: String, songs: Int) {
+        let r = try await query(["serverstatus", "0", "0"])
+        guard let version = r["version"] as? String else { throw LyrionError.badResponse }
+        return (version, Self.int(r["info total songs"]))
+    }
+
+    func artists() async throws -> [LibraryArtist] {
+        try await loop(["artists", "0", "5000"], key: "artists_loop").compactMap {
+            guard let id = Self.optionalInt($0["id"]), let name = $0["artist"] as? String else { return nil }
+            return LibraryArtist(id: id, name: name)
+        }
+    }
+
+    func albums(artistID: Int? = nil, search: String? = nil) async throws -> [LibraryAlbum] {
+        var params = ["albums", "0", "5000", "tags:lay", "sort:album"]
+        if let artistID { params.append("artist_id:\(artistID)") }
+        if let search, !search.isEmpty { params.append("search:\(search)") }
+        return try await loop(params, key: "albums_loop").compactMap {
+            guard let id = Self.optionalInt($0["id"]) else { return nil }
+            return LibraryAlbum(id: id, title: $0["album"] as? String ?? "", artist: $0["artist"] as? String ?? "",
+                                year: Self.int($0["year"]))
+        }
+    }
+
+    func tracks(albumID: Int) async throws -> [PlayItem] {
+        try await tracks(["titles", "0", "1000", "album_id:\(albumID)", "sort:tracknum", "tags:altdoJ"])
+    }
+
+    func searchTracks(_ text: String) async throws -> [PlayItem] {
+        try await tracks(["titles", "0", "200", "search:\(text)", "tags:altdoJ"])
+    }
+
+    private func tracks(_ params: [String]) async throws -> [PlayItem] {
+        try await loop(params, key: "titles_loop").compactMap { t in
+            guard let id = Self.optionalInt(t["id"]),
+                  let url = URL(string: "\(base)/music/\(id)/download") else { return nil }
+            let artwork = (t["artwork_track_id"] as? String).flatMap { URL(string: "\(base)/music/\($0)/cover_300x300") }
+            return PlayItem(id: "lms-\(id)", title: t["title"] as? String ?? "",
+                            artist: t["artist"] as? String ?? "", album: t["album"] as? String ?? "",
+                            url: url, mimeType: Self.mimeType(t["type"] as? String), artworkURL: artwork,
+                            duration: Self.double(t["duration"]))
+        }
+    }
+
+    /// Lyrion's short file types -> MIME types the M-One lists in GetProtocolInfo.
+    static func mimeType(_ type: String?) -> String {
+        switch type?.lowercased() {
+        case "flc", "flac": return "audio/flac"
+        case "mp3": return "audio/mpeg"
+        case "alc", "mp4", "aac", "m4a", "mp4x": return "audio/mp4"
+        case "wav": return "audio/wav"
+        case "aif", "aiff": return "audio/aiff"
+        case "dsf": return "audio/dsf"
+        case "dff": return "audio/dff"
+        default: return "audio/mpeg"
+        }
+    }
+
+    // MARK: - JSON-RPC
+
+    private func loop(_ params: [String], key: String) async throws -> [[String: Any]] {
+        try await query(params)[key] as? [[String: Any]] ?? []
+    }
+
+    private func query(_ params: [String]) async throws -> [String: Any] {
+        guard let url = URL(string: "\(base)/jsonrpc.js") else { throw LyrionError.unreachable }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "id": 1, "method": "slim.request", "params": ["", params],
+        ] as [String: Any])
+        let data: Data
+        do { (data, _) = try await session.data(for: request) } catch { throw LyrionError.unreachable }
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let result = json["result"] as? [String: Any] else { throw LyrionError.badResponse }
+        return result
+    }
+
+    private static func optionalInt(_ v: Any?) -> Int? {
+        if let i = v as? Int { return i }
+        if let s = v as? String { return Int(s) }
+        if let d = v as? Double { return Int(d) }
+        return nil
+    }
+    private static func int(_ v: Any?) -> Int { optionalInt(v) ?? 0 }
+    private static func double(_ v: Any?) -> Double {
+        if let d = v as? Double { return d }
+        if let s = v as? String { return Double(s) ?? 0 }
+        return Double(int(v))
+    }
+}

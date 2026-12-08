@@ -1,6 +1,22 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%lld albums and %lld songs found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Alben und %2$lld Titel gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld albums and %2$lld songs found"
+          }
+        }
+      }
+    },
     "%lld amplifiers found": {
       "localizations": {
         "de": {
@@ -29,46 +45,6 @@
         }
       }
     },
-    "%lld minutes": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Minute"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Minuten"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld minute"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld minutes"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld of %lld": {
       "localizations": {
         "de": {
@@ -85,22 +61,62 @@
         }
       }
     },
-    "Access": {
+    "%lld stations found": {
       "localizations": {
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugang"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Sender gefunden"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Sender gefunden"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld station found"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld stations found"
+                }
+              }
+            }
           }
         }
       }
     },
-    "Access denied. Check the PIN.": {
+    "Add to my stations": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zugriff verweigert. Prüfe die PIN."
+            "value": "Zu meinen Sendern hinzufügen"
+          }
+        }
+      }
+    },
+    "Added to my stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu meinen Sendern hinzugefügt"
           }
         }
       }
@@ -111,6 +127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse"
+          }
+        }
+      }
+    },
+    "Albums": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alben"
           }
         }
       }
@@ -145,6 +171,26 @@
         }
       }
     },
+    "Artist, album or song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interpret, Album oder Titel"
+          }
+        }
+      }
+    },
+    "Artists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interpreten"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "de": {
@@ -165,12 +211,22 @@
         }
       }
     },
-    "Cancel sleep timer": {
+    "Checking…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlaftimer beenden"
+            "value": "Wird geprüft …"
+          }
+        }
+      }
+    },
+    "Choose radio or music library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio oder Musik wählen"
           }
         }
       }
@@ -295,16 +351,6 @@
         }
       }
     },
-    "Device": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerät"
-          }
-        }
-      }
-    },
     "Disconnect": {
       "localizations": {
         "de": {
@@ -325,16 +371,6 @@
         }
       }
     },
-    "Enter address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse eingeben"
-          }
-        }
-      }
-    },
     "Enter IP address": {
       "localizations": {
         "de": {
@@ -345,12 +381,12 @@
         }
       }
     },
-    "Equalizer": {
+    "Enter address": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Equalizer"
+            "value": "Adresse eingeben"
           }
         }
       }
@@ -375,16 +411,6 @@
         }
       }
     },
-    "Firmware": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Firmware"
-          }
-        }
-      }
-    },
     "Forget amplifier": {
       "localizations": {
         "de": {
@@ -395,32 +421,22 @@
         }
       }
     },
-    "Input": {
+    "Forget music server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eingang"
+            "value": "Musikserver vergessen"
           }
         }
       }
     },
-    "Inputs": {
+    "From radio-browser.info. Only stations the amplifier can play are shown.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eingänge"
-          }
-        }
-      }
-    },
-    "Invalid device address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ungültige Geräteadresse"
+            "value": "Aus radio-browser.info. Es werden nur Sender angezeigt, die der Verstärker abspielen kann."
           }
         }
       }
@@ -435,6 +451,16 @@
         }
       }
     },
+    "In my stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In meinen Sendern"
+          }
+        }
+      }
+    },
     "Loading": {
       "localizations": {
         "de": {
@@ -445,12 +471,12 @@
         }
       }
     },
-    "Loading inputs…": {
+    "Looks for a Lyrion Music Server (formerly Logitech Media Server) on your network.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lade Eingänge …"
+            "value": "Sucht in deinem Netzwerk nach einem Lyrion Music Server (früher Logitech Media Server)."
           }
         }
       }
@@ -465,22 +491,18 @@
         }
       }
     },
-    "Maximum volume": {
+    "Lyrion %@, %lld songs": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maximale Lautstärke"
+            "value": "Lyrion %1$@, %2$lld Titel"
           }
-        }
-      }
-    },
-    "Mute": {
-      "localizations": {
-        "de": {
+        },
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stumm"
+            "value": "Lyrion %1$@, %2$lld songs"
           }
         }
       }
@@ -491,6 +513,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "STUMM"
+          }
+        }
+      }
+    },
+    "Music library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiksammlung"
+          }
+        }
+      }
+    },
+    "Music server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musikserver"
+          }
+        }
+      }
+    },
+    "Music server found: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musikserver gefunden: %@"
+          }
+        }
+      }
+    },
+    "Mute": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stumm"
           }
         }
       }
@@ -507,6 +569,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Muted, %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "My stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Sender"
           }
         }
       }
@@ -541,12 +613,82 @@
         }
       }
     },
+    "No music server answers at this address.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter dieser Adresse antwortet kein Musikserver."
+          }
+        }
+      }
+    },
+    "No music server found on this network.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Musikserver in diesem Netzwerk gefunden."
+          }
+        }
+      }
+    },
+    "No network player answers at %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter %@ antwortet kein Netzwerk-Player."
+          }
+        }
+      }
+    },
+    "No stations found.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Sender gefunden."
+          }
+        }
+      }
+    },
     "Not connected": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nicht verbunden"
+          }
+        }
+      }
+    },
+    "Not reachable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erreichbar"
+          }
+        }
+      }
+    },
+    "Nothing found.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts gefunden."
+          }
+        }
+      }
+    },
+    "Nothing playing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Wiedergabe"
           }
         }
       }
@@ -561,16 +703,6 @@
         }
       }
     },
-    "Off": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus"
-          }
-        }
-      }
-    },
     "OK": {
       "localizations": {
         "de": {
@@ -581,12 +713,32 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        }
+      }
+    },
     "On": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ein"
+          }
+        }
+      }
+    },
+    "Or enter the address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder Adresse eingeben"
           }
         }
       }
@@ -611,16 +763,6 @@
         }
       }
     },
-    "PIN": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "PIN"
-          }
-        }
-      }
-    },
     "Play": {
       "localizations": {
         "de": {
@@ -631,22 +773,52 @@
         }
       }
     },
-    "Port": {
+    "Play album": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Port"
+            "value": "Album abspielen"
           }
         }
       }
     },
-    "Power": {
+    "Playing": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein/Aus"
+            "value": "Spielt"
+          }
+        }
+      }
+    },
+    "Playing %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt %@"
+          }
+        }
+      }
+    },
+    "Plays this station on the amplifier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt diesen Sender am Verstärker"
+          }
+        }
+      }
+    },
+    "Press Search on the keyboard to find stations.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf der Tastatur auf Suchen, um Sender zu finden."
           }
         }
       }
@@ -681,6 +853,16 @@
         }
       }
     },
+    "Radio": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radio"
+          }
+        }
+      }
+    },
     "Recent amplifiers": {
       "localizations": {
         "de": {
@@ -701,22 +883,32 @@
         }
       }
     },
-    "Remaining": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbleibend"
-          }
-        }
-      }
-    },
     "Remote control for the Micromega M-One": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Fernbedienung für den Micromega M-One"
+          }
+        }
+      }
+    },
+    "Remove from my stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus meinen Sendern entfernen"
+          }
+        }
+      }
+    },
+    "Removed from my stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus meinen Sendern entfernt"
           }
         }
       }
@@ -741,12 +933,42 @@
         }
       }
     },
+    "Search for music server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Musikserver suchen"
+          }
+        }
+      }
+    },
     "Search network": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Netzwerk durchsuchen"
+          }
+        }
+      }
+    },
+    "Search results": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suchergebnisse"
+          }
+        }
+      }
+    },
+    "Search stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender suchen"
           }
         }
       }
@@ -761,22 +983,32 @@
         }
       }
     },
-    "Select Input": {
+    "Searching…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eingang wählen"
+            "value": "Suche läuft …"
           }
         }
       }
     },
-    "Session expired, reconnecting": {
+    "Server address": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sitzung abgelaufen, verbinde neu"
+            "value": "Serveradresse"
+          }
+        }
+      }
+    },
+    "Set up music server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musikserver einrichten"
           }
         }
       }
@@ -791,42 +1023,48 @@
         }
       }
     },
-    "Sleep timer": {
+    "Song %lld of %lld": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlaftimer"
+            "value": "Titel %1$lld von %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song %1$lld of %2$lld"
           }
         }
       }
     },
-    "Source": {
+    "Songs": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quelle"
+            "value": "Titel"
           }
         }
       }
     },
-    "Standby": {
+    "Songs are streamed from the music server straight to the amplifier.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Standby"
+            "value": "Die Musik kommt direkt vom Musikserver zum Verstärker."
           }
         }
       }
     },
-    "Start sleep timer": {
+    "Stations": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlaftimer starten"
+            "value": "Sender"
           }
         }
       }
@@ -841,42 +1079,92 @@
         }
       }
     },
-    "The amplifier is busy": {
+    "Stop": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Verstärker ist beschäftigt"
+            "value": "Stopp"
           }
         }
       }
     },
-    "The amplifier switches to standby when the timer ends.": {
+    "Stopped": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Verstärker schaltet nach Ablauf in den Standby."
+            "value": "Gestoppt"
           }
         }
       }
     },
-    "The default PIN is 1234.": {
+    "The address of the M-One in your network.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Standard-PIN ist 1234."
+            "value": "Die Adresse des M-One in deinem Netzwerk."
           }
         }
       }
     },
-    "This amplifier doesn't support this function": {
+    "The amplifier answered with error %lld.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Verstärker unterstützt diese Funktion nicht"
+            "value": "Der Verstärker meldet Fehler %lld."
+          }
+        }
+      }
+    },
+    "The amplifier sent an unexpected answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Verstärker hat unerwartet geantwortet."
+          }
+        }
+      }
+    },
+    "The music server does not answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Musikserver antwortet nicht."
+          }
+        }
+      }
+    },
+    "The music server sent an unexpected answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Musikserver hat unerwartet geantwortet."
+          }
+        }
+      }
+    },
+    "The station directory does not answer. Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Senderverzeichnis antwortet nicht. Bitte später noch einmal versuchen."
+          }
+        }
+      }
+    },
+    "This device is not a network player.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät ist kein Netzwerk-Player."
           }
         }
       }
@@ -891,16 +1179,6 @@
         }
       }
     },
-    "Unexpected response from the amplifier": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unerwartete Antwort vom Verstärker"
-          }
-        }
-      }
-    },
     "Unmute": {
       "localizations": {
         "de": {
@@ -911,12 +1189,12 @@
         }
       }
     },
-    "Version": {
+    "Use this address": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version"
+            "value": "Diese Adresse verwenden"
           }
         }
       }
@@ -927,6 +1205,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "LAUTSTÄRKE"
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
           }
         }
       }

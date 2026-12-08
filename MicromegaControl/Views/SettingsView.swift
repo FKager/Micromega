@@ -6,14 +6,14 @@ struct SettingsView: View {
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("autoConnect") private var autoConnect = true
-    @State private var sleepMinutes = 30
+    @AppStorage(MusicServerSetting.key) private var serverAddress = ""
+    @State private var serverStatus: String?
 
     var body: some View {
         NavigationStack {
             Form {
                 deviceSection
-                if !vm.eqPresets.isEmpty { eqSection }
-                sleepSection
+                musicServerSection
                 appSection
                 disconnectSection
             }
@@ -26,6 +26,7 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }.tint(.white)
                 }
             }
+            .task(id: serverAddress) { await checkServer() }
         }
     }
 
@@ -36,8 +37,6 @@ struct SettingsView: View {
             LabeledContent("Name", value: vm.device.name)
             LabeledContent("Address", value: vm.device.address)
             LabeledContent("Status", value: statusText)
-            LabeledContent("Maximum volume", value: "\(vm.maxVolume)")
-            LabeledContent("Firmware", value: vm.firmwareVersion.isEmpty ? "–" : vm.firmwareVersion)
         }
         .listRowBackground(Color(white: 0.1))
     }
@@ -51,52 +50,34 @@ struct SettingsView: View {
         }
     }
 
-    private var eqSection: some View {
-        Section("Equalizer") {
-            ForEach(vm.eqPresets) { preset in
-                Button {
-                    vm.setEQPreset(preset.id)
-                } label: {
-                    HStack {
-                        Text(verbatim: preset.label)
-                            .foregroundColor(.white)
-                        Spacer()
-                        if vm.eqPreset == preset.id {
-                            Image(systemName: "checkmark")
-                                .foregroundColor(.orange)
-                                .accessibilityHidden(true)
-                        }
-                    }
+    private var musicServerSection: some View {
+        Section {
+            if serverAddress.isEmpty {
+                NavigationLink("Set up music server") {
+                    MusicServerSetupView(onDone: {})
+                        .navigationTitle("Music server")
                 }
-                .accessibilityAddTraits(vm.eqPreset == preset.id ? .isSelected : [])
+            } else {
+                LabeledContent("Address", value: serverAddress)
+                LabeledContent("Status", value: serverStatus ?? String(localized: "Checking…"))
+                Button("Forget music server", role: .destructive) { serverAddress = "" }
             }
+        } header: {
+            Text("Music server")
+        } footer: {
+            Text("Songs are streamed from the music server straight to the amplifier.")
         }
         .listRowBackground(Color(white: 0.1))
     }
 
-    private var sleepSection: some View {
-        Section {
-            if vm.sleepRemaining > 0 {
-                LabeledContent("Remaining", value: Duration.seconds(vm.sleepRemaining)
-                    .formatted(.units(allowed: [.hours, .minutes], width: .wide)))
-            }
-            Stepper(value: $sleepMinutes, in: 15...180, step: 15) {
-                Text("\(sleepMinutes) minutes")
-            }
-            Button("Start sleep timer") {
-                vm.setSleepTimer(minutes: sleepMinutes)
-            }
-            if vm.sleepRemaining > 0 {
-                Button("Cancel sleep timer", role: .destructive) {
-                    vm.setSleepTimer(minutes: 0)
-                }
-            }
-        } header: {
-            Text("Sleep timer")
-        } footer: {
-            Text("The amplifier switches to standby when the timer ends.")
+    private func checkServer() async {
+        guard let client = LyrionClient(address: serverAddress) else { serverStatus = nil; return }
+        serverStatus = nil
+        if let status = try? await client.serverStatus() {
+            serverStatus = String(localized: "Lyrion \(status.version), \(status.songs) songs")
+        } else {
+            serverStatus = String(localized: "Not reachable")
         }
-        .listRowBackground(Color(white: 0.1))
     }
 
     private var appSection: some View {

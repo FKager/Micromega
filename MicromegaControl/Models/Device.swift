@@ -1,63 +1,54 @@
 import Foundation
 
+/// A UPnP media renderer (the M-One's network module), identified by the URL
+/// of its device description, e.g. http://192.168.31.125:49152/amr.xml.
 struct Device: Identifiable, Codable, Hashable {
     var id: UUID
     var name: String
-    var host: String
-    var port: Int
-    var pin: String
+    var location: URL
 
-    init(id: UUID = UUID(), name: String = "Micromega M-One", host: String, port: Int = 80, pin: String = "1234") {
+    init(id: UUID = UUID(), name: String = "Micromega M-One", location: URL) {
         self.id = id
         self.name = name
-        self.host = host
-        self.port = port
-        self.pin = pin
+        self.location = location
     }
 
-    var baseURL: URL? {
-        var c = URLComponents()
-        c.scheme = "http"
-        c.host = host
-        c.port = port
-        return c.url
-    }
-
-    var address: String { port == 80 ? host : "\(host):\(port)" }
+    var host: String { location.host ?? "" }
+    var address: String { host }
 }
 
-struct InputMode: Identifiable, Equatable {
-    let id: Int
-    let label: String
-    let isSelectable: Bool
+/// One playable item: a song from the music server or a radio station.
+struct PlayItem: Identifiable, Hashable, Codable {
+    var id: String
+    var title: String
+    var artist: String = ""
+    var album: String = ""
+    var url: URL
+    var mimeType: String = "audio/mpeg"
+    var artworkURL: URL? = nil
+    var duration: Double = 0
+    var isRadio = false
 
-    var icon: String {
-        let lower = label.lowercased()
-        if lower.contains("bluetooth") { return "wave.3.right" }
-        if lower.contains("airplay") || lower.contains("airdream") { return "airplay.audio" }
-        if lower.contains("spotify") { return "music.note" }
-        if lower.contains("radio") || lower == "ir" || lower.hasPrefix("internet") { return "radio" }
-        if lower.contains("phono") { return "record.circle" }
-        if lower.contains("dab") || lower.contains("fm") { return "antenna.radiowaves.left.and.right" }
-        if lower.contains("line") || lower.contains("aux") || lower.contains("analog") { return "cable.connector" }
-        if lower.contains("optical") || lower.contains("toslink") { return "fiberchannel" }
-        if lower.contains("usb") { return "externaldrive" }
-        if lower.contains("cd") { return "opticaldisc" }
-        if lower.contains("dlna") || lower.contains("upnp") || lower.contains("server") { return "server.rack" }
-        if lower.contains("tidal") || lower.contains("qobuz") { return "music.quarternote.3" }
-        if lower.contains("coax") || lower.contains("digital") { return "waveform" }
-        return "hifispeaker"
+    /// What VoiceOver says for the item, e.g. "So What, Miles Davis".
+    var spokenSummary: String {
+        [title, artist, album].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
 extension UserDefaults {
     var savedDevices: [Device] {
         get {
-            guard let data = data(forKey: "savedDevices") else { return [] }
+            guard let data = data(forKey: "savedRenderers") else { return [] }
             return (try? JSONDecoder().decode([Device].self, from: data)) ?? []
         }
-        set {
-            set(try? JSONEncoder().encode(newValue), forKey: "savedDevices")
+        set { set(try? JSONEncoder().encode(newValue), forKey: "savedRenderers") }
+    }
+
+    var favoriteStations: [PlayItem] {
+        get {
+            guard let data = data(forKey: "favoriteStations") else { return [] }
+            return (try? JSONDecoder().decode([PlayItem].self, from: data)) ?? []
         }
+        set { set(try? JSONEncoder().encode(newValue), forKey: "favoriteStations") }
     }
 }

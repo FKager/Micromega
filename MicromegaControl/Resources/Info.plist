@@ -41,10 +41,10 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp</string>
-		<string>_fsapi._tcp</string>
+		<string>_raop._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Micromega Control needs access to your local network to discover and connect to your Micromega M-One amplifier.</string>
+	<string>Micromega Control needs access to your local network to find and control your Micromega M-One and your music server.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

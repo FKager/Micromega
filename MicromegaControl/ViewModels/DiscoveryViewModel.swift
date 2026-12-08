@@ -11,9 +11,9 @@ class DiscoveryViewModel: ObservableObject {
     }
 
     @Published var state: ScanState = .idle
-    @Published var manualIP   = ""
-    @Published var manualPort = "80"
-    @Published var pin        = "1234"
+    @Published var manualIP = ""
+    @Published var isCheckingManual = false
+    @Published var manualError: String?
 
     private var scanTask: Task<Void, Never>?
 
@@ -26,49 +26,27 @@ class DiscoveryViewModel: ObservableObject {
         state = .scanning
         scanTask?.cancel()
         scanTask = Task { [weak self] in
-            guard let self else { return }
-
-            var hostSet = Set<String>()
-
-            // Phase 1: SSDP multicast (fast, works if device responds)
-            let ssdpHosts = await SSDPDiscovery.search(timeout: 3.0)
-            hostSet.formUnion(ssdpHosts)
-
-            if Task.isCancelled { return }
-
-            // Phase 2: IP scan fallback if SSDP finds nothing. On iOS, sending
-            // multicast needs a restricted entitlement, so this is the common path.
-            if hostSet.isEmpty {
-                let scanned = await NetworkScanner.scan(pin: self.pin)
-                hostSet.formUnion(scanned)
+            // Look for a music server at the same time, if none is set yet.
+            async let servers: Void = Self.findMusicServerIfNeeded()
+            let renderers = await NetworkScanner.findRenderers()
+            _ = await servers
+            guard let self, !Task.isCancelled else { return }
+            let devices = renderers.map { r in
+                // Keep the id of a known player so it stays one entry in "Recent".
+                let known = self.savedDevices.first { $0.location == r.location }
+                return Device(id: known?.id ?? UUID(), name: r.name, location: r.location)
             }
-
-            if Task.isCancelled { return }
-
-            // Probe each host in parallel to get the friendly name and confirm the port.
-            let pin = self.pin
-            let devices: [Device] = await withTaskGroup(of: Device?.self) { group in
-                for host in hostSet {
-                    group.addTask {
-                        for port in [80, 2244] {
-                            if let name = await FSAPIClient.probeFriendlyName(host: host, port: port, pin: pin) {
-                                return Device(name: name.isEmpty ? "Micromega M-One" : name,
-                                              host: host, port: port, pin: pin)
-                            }
-                        }
-                        return nil
-                    }
-                }
-                var out: [Device] = []
-                for await d in group { if let d { out.append(d) } }
-                return out.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            }
-
-            if Task.isCancelled { return }
             self.state = devices.isEmpty ? .error(String(localized: "No amplifier found on this network.")) : .done(devices)
             AccessibilityNotification.Announcement(devices.isEmpty
                 ? String(localized: "No amplifier found on this network.")
                 : String(localized: "\(devices.count) amplifiers found")).post()
+        }
+    }
+
+    private static func findMusicServerIfNeeded() async {
+        guard MusicServerSetting.address.isEmpty else { return }
+        if let first = await NetworkScanner.findMusicServers().first {
+            MusicServerSetting.address = first
         }
     }
 
@@ -77,26 +55,29 @@ class DiscoveryViewModel: ObservableObject {
         state = .idle
     }
 
-    func buildManualDevice() -> Device? {
+    /// Checks a typed-in address and returns the player found there.
+    func checkManualAddress() async -> Device? {
         var host = manualIP.trimmingCharacters(in: .whitespacesAndNewlines)
         for prefix in ["http://", "https://"] where host.lowercased().hasPrefix(prefix) {
             host = String(host.dropFirst(prefix.count))
         }
         host = host.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        var port = Int(manualPort.trimmingCharacters(in: .whitespaces)) ?? 80
-        // Allow "host:port" in the address field.
-        if let colon = host.lastIndex(of: ":"), let p = Int(host[host.index(after: colon)...]) {
-            port = p
-            host = String(host[..<colon])
+        if let colon = host.firstIndex(of: ":") { host = String(host[..<colon]) }
+        guard !host.isEmpty else { return nil }
+        manualError = nil
+        isCheckingManual = true
+        defer { isCheckingManual = false }
+        guard let r = await NetworkScanner.findRenderer(host: host) else {
+            manualError = String(localized: "No network player answers at \(host).")
+            AccessibilityNotification.Announcement(manualError!).post()
+            return nil
         }
-        guard !host.isEmpty, (1...65535).contains(port) else { return nil }
-        let d = Device(host: host, port: port, pin: pin.isEmpty ? "1234" : pin)
-        return d.baseURL == nil ? nil : d
+        return Device(name: r.name, location: r.location)
     }
 
     func updateDevice(_ device: Device) {
         var list = savedDevices
-        guard let i = list.firstIndex(where: { $0.host == device.host && $0.port == device.port }) else { return }
+        guard let i = list.firstIndex(where: { $0.id == device.id }) else { return }
         list[i].name = device.name
         savedDevices = list
         objectWillChange.send()
@@ -104,7 +85,7 @@ class DiscoveryViewModel: ObservableObject {
 
     func saveDevice(_ device: Device) {
         var list = savedDevices
-        list.removeAll { $0.host == device.host && $0.port == device.port }
+        list.removeAll { $0.id == device.id || $0.location == device.location }
         list.insert(device, at: 0)
         savedDevices = Array(list.prefix(5))
         objectWillChange.send()
@@ -113,5 +94,14 @@ class DiscoveryViewModel: ObservableObject {
     func removeDevice(_ device: Device) {
         savedDevices = savedDevices.filter { $0.id != device.id }
         objectWillChange.send()
+    }
+}
+
+/// Address of the Lyrion Music Server, e.g. "192.168.31.80:9000".
+enum MusicServerSetting {
+    static let key = "musicServer"
+    static var address: String {
+        get { UserDefaults.standard.string(forKey: key) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
     }
 }

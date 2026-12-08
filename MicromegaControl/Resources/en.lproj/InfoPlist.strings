@@ -1,2 +1,2 @@
 /* Permission prompt for local network access */
-"NSLocalNetworkUsageDescription" = "Micromega Control needs access to your local network to find and control your Micromega M-One amplifier.";
+"NSLocalNetworkUsageDescription" = "Micromega Control needs access to your local network to find and control your Micromega M-One and your music server.";

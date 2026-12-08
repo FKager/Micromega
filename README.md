@@ -7,54 +7,30 @@ Replaces the outdated official app (last updated 2019).
 
 ## Protocol
 
-The M-100/M-150 runs a **Frontier Silicon FSAPI** server on port 80 (sometimes 2244).
-All control uses plain HTTP GET requests; responses are XML.
+The M-One's network module (Linux, "Portable SDK for UPnP devices", plus AirPlay) is a
+**UPnP/DLNA media renderer**. It does *not* speak Frontier Silicon FSAPI, so power, input
+selection, EQ and sleep timer cannot be controlled over the network.
 
-```
-# Create session
-GET http://<device-ip>/fsapi/CREATE_SESSION?pin=1234
+| What | Where |
+|---|---|
+| Device description | `http://<ip>:49152/amr.xml` |
+| RenderingControl:1 | `/upnp/control/RenderingControl`: Get/SetVolume (0–100), Get/SetMute |
+| AVTransport:1 | `/upnp/control/AVTransport`: SetAVTransportURI, SetNextAVTransportURI, Play, Pause, Stop, GetPositionInfo |
+| Formats (GetProtocolInfo) | MP3, AAC/M4A, FLAC, WAV, AIFF, DSF/DFF over `http-get` |
+| Port 80 | firmware update page only |
 
-# Get a value
-GET http://<device-ip>/fsapi/GET/netRemote.sys.audio.volume?pin=1234&sid=<sid>
+The module's clock is never set (year 2000), so **https streams fail**; radio stations are
+plain `http`.
 
-# Set a value
-GET http://<device-ip>/fsapi/SET/netRemote.sys.audio.volume?pin=1234&sid=<sid>&value=15
+Discovery: an SSDP `M-SEARCH` is sent by **unicast** to every address of the subnet
+(multicast needs a restricted iOS entitlement and does not cross the FRITZ!Repeater).
 
-# List items (modes, presets, EQ)
-GET http://<device-ip>/fsapi/LIST_GET_NEXT/netRemote.sys.caps.validModes/-1?pin=1234&sid=<sid>&maxItems=50
-```
+Music library: a **Lyrion Music Server** (JSON-RPC on port 9000) is browsed by the app; songs
+go to the M-One as `http://<server>:9000/music/<id>/download`. The app keeps the play queue
+and preloads the next song with `SetNextAVTransportURI`, so albums continue for one song
+while the app is in the background; after that the app has to be opened again.
 
-Default PIN is **1234**.
-
-### Key API nodes
-
-| Node | Description |
-|------|-------------|
-| `netRemote.sys.power` | Power on (1) / standby (0) |
-| `netRemote.sys.audio.volume` | Volume level (0–max) |
-| `netRemote.sys.caps.volumeSteps` | Maximum volume steps |
-| `netRemote.sys.audio.mute` | Mute on/off |
-| `netRemote.sys.mode` | Active input (index) |
-| `netRemote.sys.caps.validModes` | List all available inputs |
-| `netRemote.play.info.name` | Now-playing track/station name |
-| `netRemote.play.info.artist` | Artist name |
-| `netRemote.play.info.album` | Album name |
-| `netRemote.play.info.graphicUri` | Artwork URL |
-| `netRemote.play.status` | 1=buffering, 2=playing, 3=paused |
-| `netRemote.play.control` | 1=play, 2=pause, 3=next, 4=prev |
-| `netRemote.sys.audio.eqPreset` | Active EQ preset |
-| `netRemote.sys.caps.eqPresets` | List EQ presets |
-| `netRemote.sys.sleep` | Sleep timer (seconds, 0=off) |
-| `netRemote.sys.info.friendlyName` | Device name |
-| `netRemote.sys.info.version` | Firmware version |
-
----
-
-## Device Discovery
-
-The app uses two discovery methods:
-1. **SSDP multicast** — sends `M-SEARCH` to `239.255.255.250:1900` targeting `urn:schemas-frontier-silicon-com:fs_reference:fsapi:1`
-2. **Network scan fallback** — scans `192.168.x.1-254` on ports 80 and 2244 and probes for FSAPI responses
+Radio: built-in station list (ORF, Deutschlandfunk, …) plus search in radio-browser.info.
 
 ---
 
@@ -81,9 +57,9 @@ xcodebuild test -project MicromegaControl.xcodeproj -scheme MicromegaControl \
 
 ### Development without the amplifier
 
-Debug builds accept `-demo YES` (an in-app simulated amplifier, used by the UI tests) and a `-connect host:port` launch argument (Edit Scheme → Run → Arguments)
-that connects straight to that address, e.g. `-connect 127.0.0.1:8080` against a local FSAPI mock.
-The simulator shares the Mac's network, so a mock on the Mac is reachable at `127.0.0.1`.
+Debug builds accept `-demo YES` (an in-app simulated amplifier and music server, used by the UI
+tests) and `-connect <ip>` (Edit Scheme → Run → Arguments), which connects straight to the player
+at that address. The simulator shares the Mac's network, so it can reach the real M-One.
 
 ### TestFlight
 
@@ -118,21 +94,14 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 
 ## Features
 
-- **Auto-discovery** via SSDP multicast + fallback IP scan
-- **Manual IP entry** for static IP setups
-- **Volume control** — large slider + step buttons, live numeric display
-- **Power on/off** toggle
-- **Mute** toggle
-- **Input selector** — dynamically loaded from device, with icons
-- **Now playing** — track name, artist, album, album art (for streaming/DLNA modes)
-- **Playback transport** (play/pause/skip) — shown only when streaming
-- **EQ preset** selection
-- **Sleep timer** (15–180 min)
-- **Recent devices** — remembers last 5 connections
-- **Dark premium UI** with orange accents
-- **VoiceOver first**: volume adjustable by swiping up/down one step at a time, states spoken
-  ("Stumm, Aus"), connection loss announced; Dynamic Type up to the largest sizes; German and English
-- **Auto-connect** to the last amplifier at launch (can be turned off in Settings)
+- **Finds the M-One** on the network, or by typed-in IP address
+- **Volume** (0–100, steps of 2) and **mute**
+- **Radio**: built-in stations, worldwide search, own favorites ("Meine Sender")
+- **Music library** from the Lyrion Music Server: artists, albums, songs, search; plays whole albums
+- **Now playing** with play/pause (stop for radio), previous/next
+- **Recent devices**, **auto-connect** to the last amplifier at launch
+- **VoiceOver first**: volume adjustable by swiping, states and track changes spoken, Dynamic
+  Type up to the largest sizes; German and English
 
 ---
 
@@ -140,24 +109,22 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 
 | Problem | Fix |
 |---------|-----|
-| App can't find device | Ensure phone and M-One are on the same Wi-Fi subnet. Try entering the IP manually (check router DHCP table or M-One web interface). |
-| "Access denied — check PIN" | Default PIN is `1234`. Some units may have been changed. Access `http://<device-ip>/` in a browser to check. |
-| Wrong port | Try port `2244` instead of `80` in manual entry. |
-| Volume range wrong | The app queries `netRemote.sys.caps.volumeSteps` on connect to get the correct max. |
-| Modes list is empty | The device may still be booting. Wait 30 s and reconnect. |
+| App can't find device | Phone and M-One must be in the same subnet. Enter the IP manually (router's device list). |
+| Radio station does not play | Only plain `http` streams work (see Protocol). |
+| Album stops after two songs | The app was in the background; open it again to continue the queue. |
 
 ---
 
 ## Architecture
 
 ```
-FSAPIClient     — actor: HTTP + XML, single shared session (coalesced CREATE_SESSION,
-                  automatic re-creation on HTTP 404 / FS_TIMEOUT), all FSAPI calls
-SSDPDiscovery   — UDP multicast M-SEARCH, parses responses
-NetworkScanner  — concurrent TCP probe of local subnet
-DeviceViewModel — @Published state, 2-second polling loop, optimistic updates,
-                  connection-loss detection, pauses polling in background
-DiscoveryViewModel — SSDP + scan orchestration, UserDefaults persistence
+UPnPRenderer    — actor: device description, SOAP calls to RenderingControl/AVTransport, DIDL-Lite
+LyrionClient    — actor: Lyrion JSON-RPC (artists, albums, songs, search)
+RadioDirectory  — built-in stations + radio-browser.info search
+NetworkScanner  — unicast SSDP sweep for players, HTTP probe for music servers
+DemoAmplifier   — DEBUG URLProtocol simulating player + server for UI tests
+DeviceViewModel — @Published state, 2-second polling, play queue, connection-loss detection
+DiscoveryViewModel — scan orchestration, saved players
 Views           — SwiftUI, dark theme, orange accents
 ```
 
