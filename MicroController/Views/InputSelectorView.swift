@@ -6,35 +6,28 @@ struct InputSelectorView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
-
+            Group {
                 if vm.modes.isEmpty {
                     ProgressView("Loading inputs…")
                         .tint(.orange)
-                        .foregroundColor(.gray)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    ScrollView {
-                        LazyVStack(spacing: 2) {
-                            ForEach(vm.modes.filter { $0.isSelectable }) { mode in
-                                InputModeRow(
-                                    mode: mode,
-                                    isSelected: vm.currentMode == mode.id
-                                ) {
-                                    vm.selectMode(mode.id)
-                                    dismiss()
-                                }
-                            }
+                    List(vm.modes.filter(\.isSelectable)) { mode in
+                        InputModeRow(mode: mode, isSelected: vm.currentMode == mode.id) {
+                            vm.selectMode(mode.id)
+                            dismiss()
                         }
-                        .padding(.vertical, 8)
+                        .listRowBackground(vm.currentMode == mode.id ? Color(white: 0.14) : Color(white: 0.08))
                     }
+                    .scrollContentBackground(.hidden)
                 }
             }
+            .background(Color.black.ignoresSafeArea())
             .navigationTitle("Select Input")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.foregroundColor(.orange)
+                    Button("Done") { dismiss() }.tint(.white)
                 }
             }
         }
@@ -51,14 +44,15 @@ struct InputModeRow: View {
             HStack(spacing: 16) {
                 ZStack {
                     Circle()
-                        .fill(isSelected ? Color.orange : Color(white: 0.15))
+                        .fill(isSelected ? Color.orange : Color(white: 0.18))
                         .frame(width: 40, height: 40)
                     Image(systemName: mode.icon)
                         .font(.system(size: 16))
-                        .foregroundColor(isSelected ? .black : Color(white: 0.5))
+                        .foregroundColor(isSelected ? .black : Color(white: 0.75))
                 }
+                .accessibilityHidden(true)
 
-                Text(mode.label)
+                Text(verbatim: mode.label)
                     .foregroundColor(.white)
                     .fontWeight(isSelected ? .semibold : .regular)
 
@@ -68,12 +62,13 @@ struct InputModeRow: View {
                     Image(systemName: "checkmark")
                         .foregroundColor(.orange)
                         .fontWeight(.bold)
+                        .accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(isSelected ? Color(white: 0.12) : Color.clear)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

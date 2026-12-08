@@ -14,13 +14,13 @@ enum FSAPIError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidURL:        return "Invalid device URL"
-        case .invalidResponse:   return "Invalid response from device"
-        case .sessionExpired:    return "Session expired — reconnecting"
-        case .nodeNotFound:      return "Feature not supported by this device"
-        case .forbidden:         return "Access denied — check PIN"
-        case .deviceBusy:        return "Device is busy"
-        case .deviceError(let s): return "Device error: \(s)"
+        case .invalidURL:        return String(localized: "Invalid device address")
+        case .invalidResponse:   return String(localized: "Unexpected response from the amplifier")
+        case .sessionExpired:    return String(localized: "Session expired, reconnecting")
+        case .nodeNotFound:      return String(localized: "This amplifier doesn't support this function")
+        case .forbidden:         return String(localized: "Access denied. Check the PIN.")
+        case .deviceBusy:        return String(localized: "The amplifier is busy")
+        case .deviceError(let s): return String(localized: "Amplifier error: \(s)")
         case .networkError(let e): return e.localizedDescription
         }
     }
@@ -168,6 +168,9 @@ actor FSAPIClient {
         // The embedded web server handles requests poorly in parallel.
         config.httpMaximumConnectionsPerHost = 2
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        #if DEBUG
+        if device.host == DemoFSAPIProtocol.host { config.protocolClasses = [DemoFSAPIProtocol.self] }
+        #endif
         self.httpSession = URLSession(configuration: config)
     }
 

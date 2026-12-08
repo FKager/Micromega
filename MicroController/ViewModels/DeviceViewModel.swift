@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import SwiftUI
 
 enum PlayAction: Int {
     case play     = 1
@@ -114,11 +115,15 @@ final class DeviceViewModel: ObservableObject {
             consecutiveFailures = 0
             if connection == .lost {
                 connection = .connected
+                announce(String(localized: "Connection restored"))
                 if modes.isEmpty { await loadModes() }
             }
         } else {
             consecutiveFailures += 1
-            if consecutiveFailures >= 2 { connection = .lost }
+            if consecutiveFailures >= 2, connection != .lost {
+                connection = .lost
+                announce(String(localized: "Connection to the amplifier lost"))
+            }
             return
         }
         async let v: Void = refreshVolume()
@@ -271,7 +276,25 @@ final class DeviceViewModel: ObservableObject {
         send(FSNode.sleep, minutes * 60)
     }
 
+    private func announce(_ text: String) {
+        var message = AttributedString(text)
+        message.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(message).post()
+    }
+
     // MARK: - Computed
+
+    /// Spoken summary of what is playing, e.g. "So What, Miles Davis, Kind of Blue".
+    var nowPlayingSummary: String {
+        [nowPlayingName, nowPlayingArtist.isEmpty ? nowPlayingText : nowPlayingArtist, nowPlayingAlbum]
+            .filter { !$0.isEmpty }
+            .joined(separator: ", ")
+    }
+
+    var volumeDescription: String {
+        isMuted ? String(localized: "Muted, \(volume) of \(maxVolume)")
+                : String(localized: "\(volume) of \(maxVolume)")
+    }
 
     var currentModeName: String {
         modes.first(where: { $0.id == currentMode })?.label ?? "—"

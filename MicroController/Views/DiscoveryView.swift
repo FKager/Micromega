@@ -5,39 +5,49 @@ struct DiscoveryView: View {
     let onSelect: (Device) -> Void
 
     @State private var showManualEntry = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .title) private var titleSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 56
 
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    headerSection
+                        .padding(.top, 60)
+                        .padding(.bottom, 40)
 
-            VStack(spacing: 0) {
-                headerSection
-                    .padding(.top, 60)
-                    .padding(.bottom, 40)
-
-                Group {
-                    switch vm.state {
-                    case .idle:    idleContent
-                    case .scanning: scanningContent
-                    case .done(let list): foundContent(list)
-                    case .error(let msg): errorContent(msg)
+                    Group {
+                        switch vm.state {
+                        case .idle:    idleContent
+                        case .scanning: scanningContent
+                        case .done(let list): foundContent(list)
+                        case .error(let msg): errorContent(msg)
+                        }
                     }
-                }
-                .transition(.opacity.combined(with: .move(edge: .bottom)))
-                .animation(.easeInOut(duration: 0.3), value: stateID)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: stateID)
 
-                Spacer()
+                    Spacer(minLength: 32)
 
-                Button {
-                    showManualEntry = true
-                } label: {
-                    Label("Enter IP address manually", systemImage: "network")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
+                    Button {
+                        showManualEntry = true
+                    } label: {
+                        Label("Enter IP address", systemImage: "network")
+                            .font(.subheadline)
+                            .foregroundColor(Color(white: 0.75))
+                            .frame(minHeight: 44)
+                            .padding(.horizontal, 12)
+                            .contentShape(Rectangle())
+                    }
+                    .padding(.bottom, 32)
                 }
-                .padding(.bottom, 32)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
         }
+        .background(Color.black.ignoresSafeArea())
         .sheet(isPresented: $showManualEntry) {
             ManualEntrySheet(vm: vm) { device in
                 showManualEntry = false
@@ -51,17 +61,22 @@ struct DiscoveryView: View {
     private var headerSection: some View {
         VStack(spacing: 10) {
             Image(systemName: "hifispeaker.fill")
-                .font(.system(size: 56))
+                .font(.system(size: logoSize))
                 .foregroundStyle(.orange)
-            Text("MICROMEGA")
-                .font(.system(size: 22, weight: .ultraLight))
-                .tracking(10)
+                .accessibilityHidden(true)
+            Text(verbatim: "MICROMEGA")
+                .font(.system(size: titleSize, weight: .ultraLight))
+                .tracking(dynamicTypeSize > .large ? 2 : 10)
                 .foregroundColor(.white)
-            Text("M-ONE CONTROLLER")
-                .font(.system(size: 10, weight: .medium))
-                .tracking(5)
-                .foregroundColor(Color(white: 0.45))
+            Text(verbatim: "M-ONE CONTROLLER")
+                .font(.footnote.weight(.medium))
+                .tracking(dynamicTypeSize > .large ? 0 : 4)
+                .foregroundColor(Color(white: 0.6))
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "MicroController"))
+        .accessibilityHint("Remote control for the Micromega M-One")
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var idleContent: some View {
@@ -82,11 +97,13 @@ struct DiscoveryView: View {
         Button { vm.startScan() } label: {
             HStack(spacing: 10) {
                 Image(systemName: "wifi.circle.fill")
-                Text("Scan Network")
+                    .accessibilityHidden(true)
+                Text("Search network")
             }
             .font(.headline)
             .foregroundColor(.black)
-            .frame(width: 220, height: 52)
+            .frame(minWidth: 220, minHeight: 52)
+            .padding(.horizontal, 8)
             .background(Color.orange)
             .clipShape(Capsule())
         }
@@ -96,17 +113,20 @@ struct DiscoveryView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("RECENT")
                 .font(.caption2)
-                .tracking(3)
-                .foregroundColor(Color(white: 0.4))
+                .tracking(dynamicTypeSize.isAccessibilitySize ? 0 : 3)
+                .foregroundColor(Color(white: 0.6))
                 .padding(.horizontal, 24)
+                .accessibilityLabel("Recent amplifiers")
+                .accessibilityAddTraits(.isHeader)
 
             ForEach(vm.savedDevices) { device in
                 DeviceRow(device: device) { onSelect(device) }
                     .contextMenu {
-                        Button("Forget Device", systemImage: "trash", role: .destructive) {
+                        Button("Forget amplifier", systemImage: "trash", role: .destructive) {
                             vm.removeDevice(device)
                         }
                     }
+                    .accessibilityAction(named: "Forget amplifier") { vm.removeDevice(device) }
             }
         }
     }
@@ -121,7 +141,8 @@ struct DiscoveryView: View {
                     .scaleEffect(1.4)
                     .tint(.orange)
             }
-            Text("Scanning local network…")
+            .accessibilityHidden(true)
+            Text("Searching the network…")
                 .foregroundColor(.gray)
             Button("Cancel") { vm.cancelScan() }
                 .foregroundColor(.orange)
@@ -131,17 +152,18 @@ struct DiscoveryView: View {
 
     private func foundContent(_ devices: [Device]) -> some View {
         VStack(spacing: 16) {
-            Text("\(devices.count) device\(devices.count == 1 ? "" : "s") found")
+            Text("\(devices.count) amplifiers found")
                 .font(.caption)
                 .tracking(2)
                 .foregroundColor(.gray)
+                .accessibilityAddTraits(.isHeader)
 
             ForEach(devices) { device in
                 DeviceRow(device: device) { onSelect(device) }
             }
 
             Button { vm.startScan() } label: {
-                Label("Scan again", systemImage: "arrow.clockwise")
+                Label("Search again", systemImage: "arrow.clockwise")
                     .font(.subheadline)
                     .foregroundColor(.orange)
             }
@@ -153,7 +175,8 @@ struct DiscoveryView: View {
         VStack(spacing: 16) {
             Image(systemName: "wifi.slash")
                 .font(.system(size: 44))
-                .foregroundColor(Color(white: 0.3))
+                .foregroundColor(Color(white: 0.4))
+                .accessibilityHidden(true)
             Text(message)
                 .foregroundColor(.gray)
                 .multilineTextAlignment(.center)
@@ -188,21 +211,23 @@ struct DeviceRow: View {
                     .font(.title3)
                     .foregroundColor(.orange)
                     .frame(width: 32)
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(device.name)
+                    Text(verbatim: device.name)
                         .foregroundColor(.white)
                         .fontWeight(.medium)
-                    Text(device.address)
+                    Text(verbatim: device.address)
                         .font(.caption)
-                        .foregroundColor(Color(white: 0.45))
+                        .foregroundColor(Color(white: 0.6))
                 }
 
                 Spacer()
 
                 Image(systemName: "chevron.right")
                     .font(.caption)
-                    .foregroundColor(Color(white: 0.3))
+                    .foregroundColor(Color(white: 0.4))
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 14)
@@ -210,6 +235,8 @@ struct DeviceRow: View {
             .cornerRadius(14)
             .padding(.horizontal, 20)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Connects to this amplifier")
     }
 }
 
@@ -226,22 +253,21 @@ struct ManualEntrySheet: View {
                 Color.black.ignoresSafeArea()
                 Form {
                     Section("Device") {
-                        TextField("IP Address (e.g. 192.168.1.42)", text: $vm.manualIP)
+                        TextField("IP address", text: $vm.manualIP, prompt: Text(verbatim: "192.168.1.42"))
                             .keyboardType(.numbersAndPunctuation)
                             .autocorrectionDisabled()
-                        TextField("Port", text: $vm.manualPort)
+                        TextField("Port", text: $vm.manualPort, prompt: Text(verbatim: "80"))
                             .keyboardType(.numberPad)
                     }
                     .listRowBackground(Color(white: 0.1))
 
-                    Section("Authentication") {
-                        HStack {
-                            Text("PIN")
-                                .foregroundColor(.gray)
-                            TextField("1234", text: $vm.pin)
-                                .keyboardType(.numberPad)
-                                .multilineTextAlignment(.trailing)
-                        }
+                    Section {
+                        TextField("PIN", text: $vm.pin, prompt: Text(verbatim: "1234"))
+                            .keyboardType(.numberPad)
+                    } header: {
+                        Text("Access")
+                    } footer: {
+                        Text("The default PIN is 1234.")
                     }
                     .listRowBackground(Color(white: 0.1))
 
@@ -256,11 +282,11 @@ struct ManualEntrySheet: View {
                 }
                 .scrollContentBackground(.hidden)
             }
-            .navigationTitle("Manual Connection")
+            .navigationTitle("Enter address")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.foregroundColor(.orange)
+                    Button("Cancel") { dismiss() }.tint(.white)
                 }
             }
         }

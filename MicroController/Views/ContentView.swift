@@ -3,6 +3,8 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var discoveryVM = DiscoveryViewModel()
     @State private var deviceVM: DeviceViewModel?
+    @State private var didAutoConnect = false
+    @AppStorage("autoConnect") private var autoConnect = true
 
     var body: some View {
         Group {
@@ -16,18 +18,35 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
-        #if DEBUG
-        // Development shortcut: launch with `-connect host:port` to connect directly.
+        .tint(.orange)
         .task {
-            guard deviceVM == nil, let target = UserDefaults.standard.string(forKey: "connect") else { return }
-            discoveryVM.manualIP = target
-            if let device = discoveryVM.buildManualDevice() { select(device) }
+            // Only once per launch: after an explicit disconnect the user stays on the device list.
+            guard !didAutoConnect, deviceVM == nil else { return }
+            didAutoConnect = true
+            #if DEBUG
+            // Development shortcut: launch with `-connect host:port` to connect directly.
+            if UserDefaults.standard.bool(forKey: "demo") {
+                select(Device(name: "M-One Demo", host: DemoFSAPIProtocol.host))
+                return
+            }
+            if let target = UserDefaults.standard.string(forKey: "connect") {
+                discoveryVM.manualIP = target
+                if let device = discoveryVM.buildManualDevice() { select(device) }
+                return
+            }
+            #endif
+            if autoConnect, let last = discoveryVM.savedDevices.first {
+                select(last)
+            }
         }
-        #endif
     }
 
     private func select(_ device: Device) {
+        #if DEBUG
+        if device.host != DemoFSAPIProtocol.host { discoveryVM.saveDevice(device) }
+        #else
         discoveryVM.saveDevice(device)
+        #endif
         let vm = DeviceViewModel(device: device)
         vm.onDeviceUpdated = { d in discoveryVM.updateDevice(d) }
         deviceVM = vm

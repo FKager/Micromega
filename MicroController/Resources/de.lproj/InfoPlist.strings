@@ -1,0 +1,2 @@
+/* Permission prompt for local network access */
+"NSLocalNetworkUsageDescription" = "MicroController braucht Zugriff auf dein lokales Netzwerk, um deinen Micromega M-One Verstärker zu finden und zu steuern.";

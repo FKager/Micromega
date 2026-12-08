@@ -9,6 +9,11 @@ struct DeviceControlView: View {
     @State private var localVolume: Double = 0
     @State private var isDragging = false
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .largeTitle) private var volumeFontSize: CGFloat = 48
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    @AccessibilityFocusState private var focusedTrigger: Trigger?
+    private enum Trigger: Hashable { case inputs, settings }
 
     var body: some View {
         ZStack {
@@ -29,17 +34,16 @@ struct DeviceControlView: View {
                     ScrollView {
                         VStack(spacing: 20) {
                             NowPlayingView(vm: vm)
-                                .padding(.horizontal)
                             volumeSection
-                                .padding(.horizontal)
                             controlButtons
-                                .padding(.horizontal)
                             if vm.playStatus > 0 {
                                 playbackControls
-                                    .padding(.horizontal)
                             }
                         }
+                        .padding(.horizontal)
                         .padding(.vertical, 20)
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
                     }
                 } else if case .failed(let message) = vm.connection {
                     failedView(message)
@@ -48,10 +52,10 @@ struct DeviceControlView: View {
                 }
             }
         }
-        .sheet(isPresented: $showInputSelector) {
+        .sheet(isPresented: $showInputSelector, onDismiss: { restoreFocus(.inputs) }) {
             InputSelectorView(vm: vm)
         }
-        .sheet(isPresented: $showSettings) {
+        .sheet(isPresented: $showSettings, onDismiss: { restoreFocus(.settings) }) {
             SettingsView(vm: vm, onDisconnect: onDisconnect)
         }
         .onAppear { localVolume = Double(vm.volume) }
@@ -71,6 +75,13 @@ struct DeviceControlView: View {
         }
     }
 
+    private func restoreFocus(_ trigger: Trigger) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(150))
+            focusedTrigger = trigger
+        }
+    }
+
     // MARK: - Header
 
     private var headerBar: some View {
@@ -85,57 +96,74 @@ struct DeviceControlView: View {
                         .frame(width: 6, height: 6)
                     if vm.isConnected && !vm.isPoweredOn {
                         Text("Standby")
-                            .font(.caption)
-                            .foregroundColor(.gray)
                     } else if vm.isConnected {
                         Image(systemName: vm.currentModeIcon)
                             .font(.caption2)
-                            .foregroundColor(.gray)
                         Text(vm.currentModeName)
-                            .font(.caption)
-                            .foregroundColor(.gray)
                     } else {
                         Text("Connecting…")
-                            .font(.caption)
-                            .foregroundColor(.gray)
                     }
                 }
+                .font(.caption)
+                .foregroundColor(.gray)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(vm.device.name)
+            .accessibilityValue(headerStatus)
+            .accessibilityAddTraits(.isHeader)
 
             Spacer()
 
-            HStack(spacing: 20) {
+            HStack(spacing: 8) {
                 Button { showInputSelector = true } label: {
                     Image(systemName: "rectangle.on.rectangle.angled")
-                        .foregroundColor(.white)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("Inputs")
+                .accessibilityFocused($focusedTrigger, equals: .inputs)
                 .disabled(!vm.isConnected)
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
-                        .foregroundColor(.white)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel("Settings")
+                .accessibilityFocused($focusedTrigger, equals: .settings)
             }
+            .foregroundColor(.white)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.leading, 20)
+        .padding(.trailing, 10)
+        .padding(.vertical, 8)
         .background(Color(white: 0.08))
     }
 
-    // MARK: - Connecting
+    private var headerStatus: String {
+        switch vm.connection {
+        case .connecting: return String(localized: "Connecting…")
+        case .failed:     return String(localized: "Not connected")
+        case .lost:       return String(localized: "Connection lost")
+        case .connected:
+            return vm.isPoweredOn ? vm.currentModeName : String(localized: "Standby")
+        }
+    }
+
+    // MARK: - Connection states
 
     private var connectingView: some View {
         VStack(spacing: 20) {
             Spacer()
-            ProgressView().scaleEffect(1.5).tint(.orange)
+            ProgressView()
+                .scaleEffect(1.5)
+                .tint(.orange)
+                .accessibilityHidden(true)
             Text("Connecting to \(vm.device.address)…")
-                .foregroundColor(Color(white: 0.4))
+                .foregroundColor(Color(white: 0.6))
             Button("Cancel", action: onDisconnect)
                 .foregroundColor(.orange)
                 .padding(.top, 8)
             Spacer()
         }
+        .padding(.horizontal, 32)
     }
 
     private func failedView(_ message: String) -> some View {
@@ -144,14 +172,17 @@ struct DeviceControlView: View {
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 44))
                 .foregroundColor(.orange)
-            Text("Couldn't connect to \(vm.device.address)")
-                .font(.headline)
-                .foregroundColor(.white)
-            Text(message)
-                .font(.subheadline)
-                .foregroundColor(.gray)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
+                .accessibilityHidden(true)
+            VStack(spacing: 8) {
+                Text("Couldn't connect to \(vm.device.address)")
+                    .font(.headline)
+                    .foregroundColor(.white)
+                Text(message)
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
+            }
+            .multilineTextAlignment(.center)
+            .accessibilityElement(children: .combine)
             HStack(spacing: 16) {
                 Button("Back", action: onDisconnect)
                     .buttonStyle(.bordered)
@@ -164,46 +195,64 @@ struct DeviceControlView: View {
             .padding(.top, 8)
             Spacer()
         }
+        .padding(.horizontal, 32)
     }
 
     private var lostBanner: some View {
         HStack(spacing: 8) {
             ProgressView().tint(.black).scaleEffect(0.8)
-            Text("Connection lost — reconnecting…")
+                .accessibilityHidden(true)
+            Text("Connection lost, reconnecting…")
                 .font(.footnote.weight(.medium))
         }
         .foregroundColor(.black)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
         .background(Color.orange)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Volume
 
     private var volumeSection: some View {
         VStack(spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("VOLUME")
-                        .font(.caption2)
-                        .tracking(3)
-                        .foregroundColor(Color(white: 0.4))
-                    Text(vm.isMuted ? "MUTED" : "\(vm.volume)")
-                        .font(.system(size: 48, weight: .thin, design: .rounded))
-                        .foregroundColor(vm.isMuted ? .orange : .white)
-                        .contentTransition(.numericText())
-                        .animation(.easeInOut(duration: 0.1), value: vm.volume)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("VOLUME")
+                    .font(.footnote)
+                    .tracking(dynamicTypeSize.isAccessibilitySize ? 0 : 2)
+                    .foregroundColor(Color(white: 0.6))
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Group {
+                        if vm.isMuted { Text("MUTED") } else { Text(verbatim: "\(vm.volume)") }
+                    }
+                    .font(.system(size: volumeFontSize, weight: .thin, design: .rounded))
+                    .foregroundColor(vm.isMuted ? .orange : .white)
+                    .contentTransition(.numericText())
+                    .animation(.easeInOut(duration: 0.1), value: vm.volume)
+                    Text(verbatim: "/ \(vm.maxVolume)")
+                        .font(.callout)
+                        .foregroundColor(Color(white: 0.7))
                 }
-                Spacer()
-                Text("/ \(vm.maxVolume)")
-                    .font(.caption)
-                    .foregroundColor(Color(white: 0.3))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // One adjustable element for VoiceOver: swipe up/down = one step.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Volume")
+            .accessibilityValue(vm.volumeDescription)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: vm.setVolume(vm.volume + 1)
+                case .decrement: vm.setVolume(vm.volume - 1)
+                @unknown default: break
+                }
+                localVolume = Double(vm.volume)
+            }
+            .accessibilityAction(named: vm.isMuted ? Text("Unmute") : Text("Mute")) { vm.toggleMute() }
 
             HStack(spacing: 14) {
                 volumeStepButton(icon: "minus", step: -1)
 
-                Slider(value: $localVolume, in: 0...Double(vm.maxVolume), step: 1) { editing in
+                Slider(value: $localVolume, in: 0...Double(max(vm.maxVolume, 1)), step: 1) { editing in
                     isDragging = editing
                     if !editing { vm.setVolume(Int(localVolume)) }
                 }
@@ -211,8 +260,8 @@ struct DeviceControlView: View {
                 .onChange(of: localVolume) { _, v in
                     if isDragging { vm.setVolume(Int(v)) }
                 }
-                .accessibilityLabel("Volume")
-                .accessibilityValue("\(vm.volume) of \(vm.maxVolume)")
+                // The adjustable element above replaces the slider for VoiceOver.
+                .accessibilityHidden(true)
 
                 volumeStepButton(icon: "plus", step: 1)
             }
@@ -228,13 +277,14 @@ struct DeviceControlView: View {
             localVolume = Double(vm.volume)
         } label: {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.body.weight(.semibold))
                 .foregroundColor(.white)
-                .frame(width: 44, height: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .background(Color(white: 0.18))
                 .clipShape(Circle())
         }
-        .accessibilityLabel(step > 0 ? "Volume up" : "Volume down")
+        .accessibilityLabel(step > 0 ? Text("Louder") : Text("Quieter"))
+        .accessibilityInputLabels(step > 0 ? [Text("Louder"), Text("Volume up")] : [Text("Quieter"), Text("Volume down")])
         .buttonRepeatBehavior(.enabled)
     }
 
@@ -245,22 +295,26 @@ struct DeviceControlView: View {
             ControlTile(
                 icon: "power",
                 label: "Power",
+                stateText: vm.isPoweredOn ? "On" : "Standby",
                 isActive: vm.isPoweredOn,
                 activeColor: .green,
                 action: { vm.togglePower() }
             )
             ControlTile(
                 icon: vm.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                label: vm.isMuted ? "Unmute" : "Mute",
+                label: "Mute",
+                stateText: vm.isMuted ? "On" : "Off",
                 isActive: vm.isMuted,
                 activeColor: .orange,
                 action: { vm.toggleMute() }
             )
             ControlTile(
                 icon: "rectangle.on.rectangle.angled",
-                label: "Inputs",
+                label: "Input",
+                stateText: LocalizedStringKey(vm.currentModeName),
                 isActive: false,
                 activeColor: .blue,
+                isToggle: false,
                 action: { showInputSelector = true }
             )
         }
@@ -270,18 +324,16 @@ struct DeviceControlView: View {
 
     private var playbackControls: some View {
         HStack(spacing: 32) {
-            playbackButton(icon: "backward.fill", size: 22) {
+            playbackButton(icon: "backward.fill", size: 22, label: "Previous") {
                 vm.playControl(.previous)
             }
-            .accessibilityLabel("Previous")
-            playbackButton(icon: vm.isPlaying ? "pause.fill" : "play.fill", size: 44) {
+            playbackButton(icon: vm.isPlaying ? "pause.fill" : "play.fill", size: 44,
+                           label: vm.isPlaying ? "Pause" : "Play") {
                 vm.playControl(vm.isPlaying ? .pause : .play)
             }
-            .accessibilityLabel(vm.isPlaying ? "Pause" : "Play")
-            playbackButton(icon: "forward.fill", size: 22) {
+            playbackButton(icon: "forward.fill", size: 22, label: "Next") {
                 vm.playControl(.next)
             }
-            .accessibilityLabel("Next")
         }
         .frame(maxWidth: .infinity)
         .padding(20)
@@ -289,12 +341,15 @@ struct DeviceControlView: View {
         .cornerRadius(18)
     }
 
-    private func playbackButton(icon: String, size: CGFloat, action: @escaping () -> Void) -> some View {
+    private func playbackButton(icon: String, size: CGFloat, label: LocalizedStringKey,
+                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: size))
                 .foregroundColor(size > 30 ? .orange : .white)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        .accessibilityLabel(label)
     }
 }
 
@@ -302,9 +357,11 @@ struct DeviceControlView: View {
 
 struct ControlTile: View {
     let icon: String
-    let label: String
+    let label: LocalizedStringKey
+    let stateText: LocalizedStringKey
     let isActive: Bool
     let activeColor: Color
+    var isToggle = true
     let action: () -> Void
 
     var body: some View {
@@ -312,20 +369,25 @@ struct ControlTile: View {
             VStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.title2)
-                    .foregroundColor(isActive ? activeColor : Color(white: 0.6))
+                    .foregroundColor(isActive ? activeColor : Color(white: 0.7))
                 Text(label)
-                    .font(.caption2)
-                    .foregroundColor(Color(white: 0.4))
+                    .font(.caption)
+                    .foregroundColor(Color(white: 0.7))
+                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 76)
+            .frame(minHeight: 76)
+            .padding(.vertical, 4)
             .background(Color(white: 0.1))
             .cornerRadius(14)
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(isActive ? activeColor.opacity(0.4) : Color.clear, lineWidth: 1)
+                    .strokeBorder(isActive ? activeColor.opacity(0.5) : Color.clear, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityValue(stateText)
+        .accessibilityAddTraits(isToggle ? [.isButton, .isToggle] : .isButton)
     }
 }

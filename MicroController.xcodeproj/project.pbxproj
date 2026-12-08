@@ -8,12 +8,17 @@
 
 /* Begin PBXBuildFile section */
 		05B4CBEC499E6FF5AD26D82C /* InputSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A86F4C621A3D7D040287FC3A /* InputSelectorView.swift */; };
+		08197BD54FACDDF56304CE40 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DB444E5FFE741963AF5B85B5 /* PrivacyInfo.xcprivacy */; };
+		1CD401C105E31FE66E77D219 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B1BC5B7AC0F853145DBC7F82 /* InfoPlist.strings */; };
 		217641A4A0C9F5AA1BD1B31F /* DeviceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA2ABDEE67A49C11642A071 /* DeviceViewModel.swift */; };
 		418F97267B09EA59373B2238 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED60E44D7F477059FD41E28 /* ContentView.swift */; };
 		44C2AE20749D0F2364B17E87 /* FSAPIParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 573E7DD7B4011E8804E97879 /* FSAPIParserTests.swift */; };
 		5260E7E45DAADA1D9E508CBF /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A94761DA08A9954A2F92086 /* Device.swift */; };
 		5E5804509C8E52E7C310264D /* DeviceControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BD42786F468E03A0EB2896 /* DeviceControlView.swift */; };
+		6B9D92AD1D507E13A0CDE5FE /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 253AFA1DBA8657F0C575794B /* AccessibilityUITests.swift */; };
 		741DC84E2A888335596B27AA /* FSAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C317AB332F6CEADE5DB091 /* FSAPIClient.swift */; };
+		788AE5DE0324FA080A7FD867 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7A00613992AA7F265BE8FB12 /* Localizable.xcstrings */; };
+		8596CFFAABB8D39ADF9BDB13 /* DemoFSAPIProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C245EE58BCDAE25B80C6C32 /* DemoFSAPIProtocol.swift */; };
 		96DEF7E9104A930A9F4BB3CF /* SSDPDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C5D1F438912F6C605F4B1A /* SSDPDiscovery.swift */; };
 		AC847ABE6C1697B9F2B1308B /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248375A4C6A7E465F7B02AF8 /* NowPlayingView.swift */; };
 		ACE5F3AAD5F9BE372A511988 /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28A843E8EA649C2B9F2C1E4D /* DiscoveryView.swift */; };
@@ -32,26 +37,40 @@
 			remoteGlobalIDString = EEC697B365130A6204AE58E1;
 			remoteInfo = MicroController;
 		};
+		D01961B8D30CC14E80218A6C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5E7CD71DDE5A1429257281EC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EEC697B365130A6204AE58E1;
+			remoteInfo = MicroController;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		08E36956647210FA180DEC1E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		0A6A735D5DE89219D22299AB /* DiscoveryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryViewModel.swift; sourceTree = "<group>"; };
 		2110E7FB0430588CC1A3282B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		22405CF8742EC3AB17881793 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		248375A4C6A7E465F7B02AF8 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
+		253AFA1DBA8657F0C575794B /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
 		28A843E8EA649C2B9F2C1E4D /* DiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryView.swift; sourceTree = "<group>"; };
 		2ED9728DAEECC60AC76D7B6E /* MicroControllerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicroControllerApp.swift; sourceTree = "<group>"; };
+		3C245EE58BCDAE25B80C6C32 /* DemoFSAPIProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoFSAPIProtocol.swift; sourceTree = "<group>"; };
 		40EC0E5AF2AD0A21016835B1 /* MicroControllerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicroControllerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		425D5F2DA08304FB0AFF88D9 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		447E695B1EC920C95FA2E870 /* MicroControllerUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicroControllerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		48C317AB332F6CEADE5DB091 /* FSAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSAPIClient.swift; sourceTree = "<group>"; };
 		573E7DD7B4011E8804E97879 /* FSAPIParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSAPIParserTests.swift; sourceTree = "<group>"; };
 		5ED60E44D7F477059FD41E28 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		65B1139FA5D707544BE6D100 /* MicroController.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MicroController.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A00613992AA7F265BE8FB12 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		8A94761DA08A9954A2F92086 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
 		A86F4C621A3D7D040287FC3A /* InputSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputSelectorView.swift; sourceTree = "<group>"; };
 		AFA2ABDEE67A49C11642A071 /* DeviceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceViewModel.swift; sourceTree = "<group>"; };
 		B5D25B8D0287F5DCD100216D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		CFD240951AE62DD444C1D01F /* NetworkScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkScanner.swift; sourceTree = "<group>"; };
 		D5BD42786F468E03A0EB2896 /* DeviceControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceControlView.swift; sourceTree = "<group>"; };
+		DB444E5FFE741963AF5B85B5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F6C5D1F438912F6C605F4B1A /* SSDPDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSDPDiscovery.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -61,6 +80,9 @@
 			children = (
 				B5D25B8D0287F5DCD100216D /* Assets.xcassets */,
 				2110E7FB0430588CC1A3282B /* Info.plist */,
+				7A00613992AA7F265BE8FB12 /* Localizable.xcstrings */,
+				DB444E5FFE741963AF5B85B5 /* PrivacyInfo.xcprivacy */,
+				B1BC5B7AC0F853145DBC7F82 /* InfoPlist.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -70,6 +92,7 @@
 			children = (
 				A4199F272F7F000DE1F626AB /* MicroController */,
 				6B409B765E71E9A8D24C1279 /* MicroControllerTests */,
+				886E9226F1CCDC566D0EE255 /* MicroControllerUITests */,
 				EAB69C7369FA05DD38450EC2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -80,6 +103,14 @@
 				573E7DD7B4011E8804E97879 /* FSAPIParserTests.swift */,
 			);
 			path = MicroControllerTests;
+			sourceTree = "<group>";
+		};
+		886E9226F1CCDC566D0EE255 /* MicroControllerUITests */ = {
+			isa = PBXGroup;
+			children = (
+				253AFA1DBA8657F0C575794B /* AccessibilityUITests.swift */,
+			);
+			path = MicroControllerUITests;
 			sourceTree = "<group>";
 		};
 		A4199F272F7F000DE1F626AB /* MicroController */ = {
@@ -120,6 +151,7 @@
 		E2120F0707014650A846BE51 /* Network */ = {
 			isa = PBXGroup;
 			children = (
+				3C245EE58BCDAE25B80C6C32 /* DemoFSAPIProtocol.swift */,
 				48C317AB332F6CEADE5DB091 /* FSAPIClient.swift */,
 				CFD240951AE62DD444C1D01F /* NetworkScanner.swift */,
 				F6C5D1F438912F6C605F4B1A /* SSDPDiscovery.swift */,
@@ -148,6 +180,7 @@
 			children = (
 				65B1139FA5D707544BE6D100 /* MicroController.app */,
 				40EC0E5AF2AD0A21016835B1 /* MicroControllerTests.xctest */,
+				447E695B1EC920C95FA2E870 /* MicroControllerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -155,6 +188,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0378EB82D5F558EE6D23CC81 /* MicroControllerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D45ED02F793F262824F49141 /* Build configuration list for PBXNativeTarget "MicroControllerUITests" */;
+			buildPhases = (
+				F062A7CB1EBC531D6B8059BD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				489906648EA49BBB1D761D41 /* PBXTargetDependency */,
+			);
+			name = MicroControllerUITests;
+			packageProductDependencies = (
+			);
+			productName = MicroControllerUITests;
+			productReference = 447E695B1EC920C95FA2E870 /* MicroControllerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		5E813015B07305B586D183F4 /* MicroControllerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 427036CF00FC85E15B1FE686 /* Build configuration list for PBXNativeTarget "MicroControllerTests" */;
@@ -200,7 +251,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					0378EB82D5F558EE6D23CC81 = {
+						TestTargetID = EEC697B365130A6204AE58E1;
+					};
 					EEC697B365130A6204AE58E1 = {
+						DevelopmentTeam = 5Q57Y9YT8J;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -210,6 +265,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				de,
 				en,
 			);
 			mainGroup = 2C63EA492A39A7530AEDD267;
@@ -221,6 +277,7 @@
 			targets = (
 				EEC697B365130A6204AE58E1 /* MicroController */,
 				5E813015B07305B586D183F4 /* MicroControllerTests */,
+				0378EB82D5F558EE6D23CC81 /* MicroControllerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -231,6 +288,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				F74F6E76095B23979D7369FE /* Assets.xcassets in Resources */,
+				1CD401C105E31FE66E77D219 /* InfoPlist.strings in Resources */,
+				788AE5DE0324FA080A7FD867 /* Localizable.xcstrings in Resources */,
+				08197BD54FACDDF56304CE40 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,6 +310,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				418F97267B09EA59373B2238 /* ContentView.swift in Sources */,
+				8596CFFAABB8D39ADF9BDB13 /* DemoFSAPIProtocol.swift in Sources */,
 				5260E7E45DAADA1D9E508CBF /* Device.swift in Sources */,
 				5E5804509C8E52E7C310264D /* DeviceControlView.swift in Sources */,
 				217641A4A0C9F5AA1BD1B31F /* DeviceViewModel.swift in Sources */,
@@ -265,15 +326,40 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F062A7CB1EBC531D6B8059BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B9D92AD1D507E13A0CDE5FE /* AccessibilityUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		489906648EA49BBB1D761D41 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EEC697B365130A6204AE58E1 /* MicroController */;
+			targetProxy = D01961B8D30CC14E80218A6C /* PBXContainerItemProxy */;
+		};
 		FFCDC4DAA73629DBF8C80468 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EEC697B365130A6204AE58E1 /* MicroController */;
 			targetProxy = B06B7C534490CFC2C98B17F7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		B1BC5B7AC0F853145DBC7F82 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				425D5F2DA08304FB0AFF88D9 /* de */,
+				22405CF8742EC3AB17881793 /* en */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		1FF3141011A25F024E623E21 /* Debug */ = {
@@ -283,6 +369,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5Q57Y9YT8J;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MicroController/Resources/Info.plist;
@@ -290,8 +377,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.kager.microcontroller;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController;
 				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -371,7 +460,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.kager.microcontroller.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MicroController.app/MicroController";
@@ -385,6 +474,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5Q57Y9YT8J;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MicroController/Resources/Info.plist;
@@ -392,8 +482,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.kager.microcontroller;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController;
 				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -408,10 +500,27 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = net.kager.microcontroller.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.tests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MicroController.app/MicroController";
+			};
+			name = Debug;
+		};
+		9D65A0D016CED65119009524 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MicroController;
 			};
 			name = Debug;
 		};
@@ -473,6 +582,23 @@
 			};
 			name = Release;
 		};
+		FB63640FF56B3D61591EF061 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MicroController;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -490,6 +616,15 @@
 			buildConfigurations = (
 				7840CC698CBCC8606D9C1BA2 /* Debug */,
 				39CB60DBABBE5C86BCE35B0E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D45ED02F793F262824F49141 /* Build configuration list for PBXNativeTarget "MicroControllerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9D65A0D016CED65119009524 /* Debug */,
+				FB63640FF56B3D61591EF061 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

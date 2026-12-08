@@ -2,6 +2,8 @@ import SwiftUI
 
 struct NowPlayingView: View {
     @ObservedObject var vm: DeviceViewModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private var lines: Int { dynamicTypeSize.isAccessibilitySize ? 3 : 1 }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -13,20 +15,20 @@ struct NowPlayingView: View {
                 primaryLine
                     .font(.headline)
                     .foregroundColor(.white)
-                    .lineLimit(1)
+                    .lineLimit(lines)
 
                 if !secondaryLine.isEmpty {
                     Text(secondaryLine)
                         .font(.subheadline)
-                        .foregroundColor(Color(white: 0.5))
-                        .lineLimit(1)
+                        .foregroundColor(Color(white: 0.65))
+                        .lineLimit(lines)
                 }
 
                 if !vm.nowPlayingAlbum.isEmpty {
                     Text(vm.nowPlayingAlbum)
                         .font(.caption)
-                        .foregroundColor(Color(white: 0.35))
-                        .lineLimit(1)
+                        .foregroundColor(Color(white: 0.65))
+                        .lineLimit(lines)
                 }
             }
 
@@ -39,6 +41,18 @@ struct NowPlayingView: View {
         .padding(14)
         .background(Color(white: 0.1))
         .cornerRadius(18)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityValue(vm.nowPlayingSummary.isEmpty ? vm.currentModeName : vm.nowPlayingSummary)
+    }
+
+    private var accessibilityTitle: Text {
+        switch vm.playStatus {
+        case 2: return Text("Now playing")
+        case 3: return Text("Paused")
+        case 1: return Text("Loading")
+        default: return Text("Source")
+        }
     }
 
     // MARK: -
@@ -70,8 +84,8 @@ struct NowPlayingView: View {
 
     private var primaryLine: Text {
         let name = vm.nowPlayingName
-        if !name.isEmpty { return Text(name) }
-        return Text(vm.currentModeName)
+        if !name.isEmpty { return Text(verbatim: name) }
+        return Text(verbatim: vm.currentModeName)
     }
 
     private var secondaryLine: String {

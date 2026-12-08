@@ -5,28 +5,25 @@ struct SettingsView: View {
     let onDisconnect: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showSleepTimer = false
-    @State private var sleepMinutes  = 30
+    @AppStorage("autoConnect") private var autoConnect = true
+    @State private var sleepMinutes = 30
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
-                Form {
-                    deviceSection
-                    volumeSection
-                    if !vm.eqPresets.isEmpty { eqSection }
-                    sleepSection
-                    aboutSection
-                    disconnectSection
-                }
-                .scrollContentBackground(.hidden)
+            Form {
+                deviceSection
+                if !vm.eqPresets.isEmpty { eqSection }
+                sleepSection
+                appSection
+                disconnectSection
             }
+            .scrollContentBackground(.hidden)
+            .background(Color.black.ignoresSafeArea())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.foregroundColor(.orange)
+                    Button("Done") { dismiss() }.tint(.white)
                 }
             }
         }
@@ -35,22 +32,23 @@ struct SettingsView: View {
     // MARK: - Sections
 
     private var deviceSection: some View {
-        Section("Device") {
-            InfoRow("Name",    vm.device.name)
-            InfoRow("Address", vm.device.address)
-            InfoRow("Status",  vm.connection == .connected ? "Connected" : vm.isConnected ? "Reconnecting…" : "Disconnected")
-            if !vm.firmwareVersion.isEmpty {
-                InfoRow("Firmware", vm.firmwareVersion)
-            }
+        Section("Amplifier") {
+            LabeledContent("Name", value: vm.device.name)
+            LabeledContent("Address", value: vm.device.address)
+            LabeledContent("Status", value: statusText)
+            LabeledContent("Maximum volume", value: "\(vm.maxVolume)")
+            LabeledContent("Firmware", value: vm.firmwareVersion.isEmpty ? "–" : vm.firmwareVersion)
         }
         .listRowBackground(Color(white: 0.1))
     }
 
-    private var volumeSection: some View {
-        Section("Volume") {
-            InfoRow("Device Max", "\(vm.maxVolume)")
+    private var statusText: String {
+        switch vm.connection {
+        case .connected:  return String(localized: "Connected")
+        case .lost:       return String(localized: "Reconnecting…")
+        case .connecting: return String(localized: "Connecting…")
+        case .failed:     return String(localized: "Not connected")
         }
-        .listRowBackground(Color(white: 0.1))
     }
 
     private var eqSection: some View {
@@ -60,82 +58,73 @@ struct SettingsView: View {
                     vm.setEQPreset(preset.id)
                 } label: {
                     HStack {
-                        Text(preset.label)
+                        Text(verbatim: preset.label)
                             .foregroundColor(.white)
                         Spacer()
                         if vm.eqPreset == preset.id {
                             Image(systemName: "checkmark")
                                 .foregroundColor(.orange)
+                                .accessibilityHidden(true)
                         }
                     }
                 }
+                .accessibilityAddTraits(vm.eqPreset == preset.id ? .isSelected : [])
             }
         }
         .listRowBackground(Color(white: 0.1))
     }
 
     private var sleepSection: some View {
-        Section("Sleep Timer") {
+        Section {
             if vm.sleepRemaining > 0 {
-                InfoRow("Remaining", Duration.seconds(vm.sleepRemaining)
-                    .formatted(.time(pattern: .hourMinuteSecond)))
+                LabeledContent("Remaining", value: Duration.seconds(vm.sleepRemaining)
+                    .formatted(.units(allowed: [.hours, .minutes], width: .wide)))
             }
             Stepper(value: $sleepMinutes, in: 15...180, step: 15) {
                 Text("\(sleepMinutes) minutes")
-                    .foregroundColor(.white)
             }
-            Button("Set Sleep Timer") {
+            Button("Start sleep timer") {
                 vm.setSleepTimer(minutes: sleepMinutes)
             }
-            .foregroundColor(.orange)
             if vm.sleepRemaining > 0 {
-                Button("Cancel Sleep Timer") {
+                Button("Cancel sleep timer", role: .destructive) {
                     vm.setSleepTimer(minutes: 0)
                 }
-                .foregroundColor(.gray)
             }
+        } header: {
+            Text("Sleep timer")
+        } footer: {
+            Text("The amplifier switches to standby when the timer ends.")
         }
         .listRowBackground(Color(white: 0.1))
     }
 
-    private var aboutSection: some View {
-        Section("About") {
-            InfoRow("Protocol", "Frontier Silicon FSAPI")
-            InfoRow("App", "MicroController v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
+    private var appSection: some View {
+        Section {
+            Toggle("Connect automatically", isOn: $autoConnect)
+            LabeledContent("Version", value: appVersion)
+        } header: {
+            Text("App")
+        } footer: {
+            Text("Connects to the last used amplifier when the app starts.")
         }
         .listRowBackground(Color(white: 0.1))
+    }
+
+    private var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = info?["CFBundleVersion"] as? String ?? "1"
+        return "\(version) (\(build))"
     }
 
     private var disconnectSection: some View {
         Section {
-            Button("Disconnect") {
-                onDisconnect()
+            Button("Disconnect", role: .destructive) {
                 dismiss()
+                onDisconnect()
             }
-            .foregroundColor(.red)
         }
         .listRowBackground(Color(white: 0.1))
-    }
-}
-
-// MARK: - Info Row
-
-struct InfoRow: View {
-    let label: String
-    let value: String
-
-    init(_ label: String, _ value: String) {
-        self.label = label
-        self.value = value
-    }
-
-    var body: some View {
-        HStack {
-            Text(label)
-                .foregroundColor(Color(white: 0.5))
-            Spacer()
-            Text(value)
-                .foregroundColor(.white)
-        }
     }
 }

@@ -36,6 +36,20 @@
                ReferencedContainer = "container:MicroController.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0378EB82D5F558EE6D23CC81"
+               BuildableName = "MicroControllerUITests.xctest"
+               BlueprintName = "MicroControllerUITests"
+               ReferencedContainer = "container:MicroController.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -62,6 +76,17 @@
                BlueprintIdentifier = "5E813015B07305B586D183F4"
                BuildableName = "MicroControllerTests.xctest"
                BlueprintName = "MicroControllerTests"
+               ReferencedContainer = "container:MicroController.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0378EB82D5F558EE6D23CC81"
+               BuildableName = "MicroControllerUITests.xctest"
+               BlueprintName = "MicroControllerUITests"
                ReferencedContainer = "container:MicroController.xcodeproj">
             </BuildableReference>
          </TestableReference>

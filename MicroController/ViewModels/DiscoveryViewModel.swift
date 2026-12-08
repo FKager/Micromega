@@ -65,7 +65,10 @@ class DiscoveryViewModel: ObservableObject {
             }
 
             if Task.isCancelled { return }
-            self.state = devices.isEmpty ? .error("No M-One devices found on the network") : .done(devices)
+            self.state = devices.isEmpty ? .error(String(localized: "No amplifier found on this network.")) : .done(devices)
+            AccessibilityNotification.Announcement(devices.isEmpty
+                ? String(localized: "No amplifier found on this network.")
+                : String(localized: "\(devices.count) amplifiers found")).post()
         }
     }
 
