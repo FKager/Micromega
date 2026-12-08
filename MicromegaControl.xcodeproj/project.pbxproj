@@ -1,0 +1,644 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		175B40CAF162E3F350933840 /* SSDPDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 579E330D9F75EAE2F45173FD /* SSDPDiscovery.swift */; };
+		183C86C67A6D930361B01108 /* FSAPIParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE3D6347F80619BF9B995C40 /* FSAPIParserTests.swift */; };
+		209ED8D671BF0E8AB138E3EA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7863D724A7E907F7306B404D /* ContentView.swift */; };
+		2759D25781D71697F7372EF3 /* DemoFSAPIProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAB7DC8EE30F945807F12F0A /* DemoFSAPIProtocol.swift */; };
+		3031D9754B6B05E9FEACCFBA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0F6CB19B9B4B31D3A5B9A0B /* Assets.xcassets */; };
+		4F6CC36CAA1552AD6CA4BC4E /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */; };
+		4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1A7FDE801E7513FB16651A /* SettingsView.swift */; };
+		5D335EB48117B77DB47EB7CB /* DeviceControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */; };
+		6D9E9C0EBC5F13E7AF1E2AD0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DFD54EDCE7FE71DB5F534459 /* PrivacyInfo.xcprivacy */; };
+		6F6AC4F504DD64B7DE3DCEB7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 53B013115C86B76C59831A0E /* Localizable.xcstrings */; };
+		7BB58D4CFC228CDA67D6832D /* FSAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84D0093A5FFBDFEAFBA79F27 /* FSAPIClient.swift */; };
+		83054CF2992761F79507D83E /* MicromegaControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */; };
+		83B9D58370BA50E5BB2CE409 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = BC14C2974902461A59CF57A3 /* InfoPlist.strings */; };
+		8817F838AC7273B87D09B4E8 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E80E173285432DC6697A92 /* Device.swift */; };
+		9293FBC05FF5496D4F814F00 /* InputSelectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6977B062C79FFA20ED31D84 /* InputSelectorView.swift */; };
+		A3F86222B5FE25EE35B238CD /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */; };
+		C6DFAD2537C6E7D4DB83ED10 /* DiscoveryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */; };
+		D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379BD8E9B2174244AE240E8A /* NetworkScanner.swift */; };
+		DA5B47D35599AA3A9096EBF1 /* DeviceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7389B0016B4220E1041F425 /* DeviceViewModel.swift */; };
+		EB4A0387F5CEBC554DBD0A2F /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		487AE3D02F1E70BD5EE923FA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 676C50AD3AAC9EDEC286A4AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1692F2D304640949B0F6592A;
+			remoteInfo = MicromegaControl;
+		};
+		B76AFA55A64D74B0D27EB314 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 676C50AD3AAC9EDEC286A4AA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1692F2D304640949B0F6592A;
+			remoteInfo = MicromegaControl;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1B1A7FDE801E7513FB16651A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
+		379BD8E9B2174244AE240E8A /* NetworkScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkScanner.swift; sourceTree = "<group>"; };
+		45F5746A8E0D04191A6038C3 /* MicromegaControl.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MicromegaControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B46366310B60AF672C143EB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		4C44F78C70CE3932DF601967 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryView.swift; sourceTree = "<group>"; };
+		53B013115C86B76C59831A0E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		579E330D9F75EAE2F45173FD /* SSDPDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSDPDiscovery.swift; sourceTree = "<group>"; };
+		587AA7A3CF97AEB97A2E3449 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		7863D724A7E907F7306B404D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicromegaControlApp.swift; sourceTree = "<group>"; };
+		821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryViewModel.swift; sourceTree = "<group>"; };
+		84D0093A5FFBDFEAFBA79F27 /* FSAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSAPIClient.swift; sourceTree = "<group>"; };
+		BADA90EC92A75E15F9F2CF40 /* MicromegaControlUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		CE3D6347F80619BF9B995C40 /* FSAPIParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSAPIParserTests.swift; sourceTree = "<group>"; };
+		D6977B062C79FFA20ED31D84 /* InputSelectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputSelectorView.swift; sourceTree = "<group>"; };
+		D9E80E173285432DC6697A92 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
+		DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceControlView.swift; sourceTree = "<group>"; };
+		DFD54EDCE7FE71DB5F534459 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		E0F6CB19B9B4B31D3A5B9A0B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
+		F7389B0016B4220E1041F425 /* DeviceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceViewModel.swift; sourceTree = "<group>"; };
+		FAB7DC8EE30F945807F12F0A /* DemoFSAPIProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoFSAPIProtocol.swift; sourceTree = "<group>"; };
+		FB7B1853E783F49FEB774050 /* MicromegaControlTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		58358E8B6781DAEF91247A1D /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				FAB7DC8EE30F945807F12F0A /* DemoFSAPIProtocol.swift */,
+				84D0093A5FFBDFEAFBA79F27 /* FSAPIClient.swift */,
+				379BD8E9B2174244AE240E8A /* NetworkScanner.swift */,
+				579E330D9F75EAE2F45173FD /* SSDPDiscovery.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		5BC33F68A12B5557B1AE05A6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		6989274747E0808BEEBE4675 = {
+			isa = PBXGroup;
+			children = (
+				B2B899DA3C08E8E41F789FCB /* MicromegaControl */,
+				F9DEC3607E694D2BA4C65E4D /* MicromegaControlTests */,
+				89E87BF5A0A4725A4C919B06 /* MicromegaControlUITests */,
+				D5D91F8B806187F18B1A8387 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		828E7C9056A833C8682D9BCF /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				7863D724A7E907F7306B404D /* ContentView.swift */,
+				DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */,
+				4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */,
+				D6977B062C79FFA20ED31D84 /* InputSelectorView.swift */,
+				F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */,
+				1B1A7FDE801E7513FB16651A /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		89E87BF5A0A4725A4C919B06 /* MicromegaControlUITests */ = {
+			isa = PBXGroup;
+			children = (
+				30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */,
+			);
+			path = MicromegaControlUITests;
+			sourceTree = "<group>";
+		};
+		B2B899DA3C08E8E41F789FCB /* MicromegaControl */ = {
+			isa = PBXGroup;
+			children = (
+				5BC33F68A12B5557B1AE05A6 /* App */,
+				D73D417B78FBC75196C3936D /* Models */,
+				58358E8B6781DAEF91247A1D /* Network */,
+				EC4E16693B62CF2C80752C10 /* Resources */,
+				EA6DE8D5D9F5E75B3CEF2889 /* ViewModels */,
+				828E7C9056A833C8682D9BCF /* Views */,
+			);
+			path = MicromegaControl;
+			sourceTree = "<group>";
+		};
+		D5D91F8B806187F18B1A8387 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				45F5746A8E0D04191A6038C3 /* MicromegaControl.app */,
+				FB7B1853E783F49FEB774050 /* MicromegaControlTests.xctest */,
+				BADA90EC92A75E15F9F2CF40 /* MicromegaControlUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D73D417B78FBC75196C3936D /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D9E80E173285432DC6697A92 /* Device.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		EA6DE8D5D9F5E75B3CEF2889 /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				F7389B0016B4220E1041F425 /* DeviceViewModel.swift */,
+				821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		EC4E16693B62CF2C80752C10 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E0F6CB19B9B4B31D3A5B9A0B /* Assets.xcassets */,
+				4B46366310B60AF672C143EB /* Info.plist */,
+				53B013115C86B76C59831A0E /* Localizable.xcstrings */,
+				DFD54EDCE7FE71DB5F534459 /* PrivacyInfo.xcprivacy */,
+				BC14C2974902461A59CF57A3 /* InfoPlist.strings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F9DEC3607E694D2BA4C65E4D /* MicromegaControlTests */ = {
+			isa = PBXGroup;
+			children = (
+				CE3D6347F80619BF9B995C40 /* FSAPIParserTests.swift */,
+			);
+			path = MicromegaControlTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1531FF8CF4D905AF67F737A7 /* MicromegaControlTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3A3BEC2F87236EDF65FF53CB /* Build configuration list for PBXNativeTarget "MicromegaControlTests" */;
+			buildPhases = (
+				250CC81452D3D05A82083CFE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CE01C9277FCB9B9B969582FC /* PBXTargetDependency */,
+			);
+			name = MicromegaControlTests;
+			packageProductDependencies = (
+			);
+			productName = MicromegaControlTests;
+			productReference = FB7B1853E783F49FEB774050 /* MicromegaControlTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		1692F2D304640949B0F6592A /* MicromegaControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F563B43B9C5A1435D6319845 /* Build configuration list for PBXNativeTarget "MicromegaControl" */;
+			buildPhases = (
+				F5AE5C2571CB42E7D1165E13 /* Sources */,
+				6A8D04F84224E2424032DB1A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MicromegaControl;
+			packageProductDependencies = (
+			);
+			productName = MicromegaControl;
+			productReference = 45F5746A8E0D04191A6038C3 /* MicromegaControl.app */;
+			productType = "com.apple.product-type.application";
+		};
+		947C157651F7DF2645236BCA /* MicromegaControlUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EEC3FB8B1D3357149EE1C79F /* Build configuration list for PBXNativeTarget "MicromegaControlUITests" */;
+			buildPhases = (
+				23832FE37577EFAD523744F3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				293CF1F85734F1372187DF97 /* PBXTargetDependency */,
+			);
+			name = MicromegaControlUITests;
+			packageProductDependencies = (
+			);
+			productName = MicromegaControlUITests;
+			productReference = BADA90EC92A75E15F9F2CF40 /* MicromegaControlUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		676C50AD3AAC9EDEC286A4AA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1692F2D304640949B0F6592A = {
+						DevelopmentTeam = 5Q57Y9YT8J;
+						ProvisioningStyle = Automatic;
+					};
+					947C157651F7DF2645236BCA = {
+						TestTargetID = 1692F2D304640949B0F6592A;
+					};
+				};
+			};
+			buildConfigurationList = D06640B9E8FF9424A5A214B9 /* Build configuration list for PBXProject "MicromegaControl" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				de,
+				en,
+			);
+			mainGroup = 6989274747E0808BEEBE4675;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D5D91F8B806187F18B1A8387 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1692F2D304640949B0F6592A /* MicromegaControl */,
+				1531FF8CF4D905AF67F737A7 /* MicromegaControlTests */,
+				947C157651F7DF2645236BCA /* MicromegaControlUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6A8D04F84224E2424032DB1A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3031D9754B6B05E9FEACCFBA /* Assets.xcassets in Resources */,
+				83B9D58370BA50E5BB2CE409 /* InfoPlist.strings in Resources */,
+				6F6AC4F504DD64B7DE3DCEB7 /* Localizable.xcstrings in Resources */,
+				6D9E9C0EBC5F13E7AF1E2AD0 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		23832FE37577EFAD523744F3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3F86222B5FE25EE35B238CD /* AccessibilityUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		250CC81452D3D05A82083CFE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				183C86C67A6D930361B01108 /* FSAPIParserTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5AE5C2571CB42E7D1165E13 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				209ED8D671BF0E8AB138E3EA /* ContentView.swift in Sources */,
+				2759D25781D71697F7372EF3 /* DemoFSAPIProtocol.swift in Sources */,
+				8817F838AC7273B87D09B4E8 /* Device.swift in Sources */,
+				5D335EB48117B77DB47EB7CB /* DeviceControlView.swift in Sources */,
+				DA5B47D35599AA3A9096EBF1 /* DeviceViewModel.swift in Sources */,
+				EB4A0387F5CEBC554DBD0A2F /* DiscoveryView.swift in Sources */,
+				C6DFAD2537C6E7D4DB83ED10 /* DiscoveryViewModel.swift in Sources */,
+				7BB58D4CFC228CDA67D6832D /* FSAPIClient.swift in Sources */,
+				9293FBC05FF5496D4F814F00 /* InputSelectorView.swift in Sources */,
+				83054CF2992761F79507D83E /* MicromegaControlApp.swift in Sources */,
+				D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */,
+				4F6CC36CAA1552AD6CA4BC4E /* NowPlayingView.swift in Sources */,
+				175B40CAF162E3F350933840 /* SSDPDiscovery.swift in Sources */,
+				4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		293CF1F85734F1372187DF97 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1692F2D304640949B0F6592A /* MicromegaControl */;
+			targetProxy = 487AE3D02F1E70BD5EE923FA /* PBXContainerItemProxy */;
+		};
+		CE01C9277FCB9B9B969582FC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1692F2D304640949B0F6592A /* MicromegaControl */;
+			targetProxy = B76AFA55A64D74B0D27EB314 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		BC14C2974902461A59CF57A3 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				4C44F78C70CE3932DF601967 /* de */,
+				587AA7A3CF97AEB97A2E3449 /* en */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		02A21F7B9A20987D5105422D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3951DDF652609364A7508332 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5Q57Y9YT8J;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MicromegaControl/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3DE7B85535CDEE039108B44D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MicromegaControl.app/MicromegaControl";
+			};
+			name = Debug;
+		};
+		4AFDFA5AAC6C28C6F1B68BE8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5B5EA34BCEC9F32C013E2A4E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MicromegaControl;
+			};
+			name = Release;
+		};
+		8CD69528CBC5B52C871E7A14 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MicromegaControl;
+			};
+			name = Debug;
+		};
+		A2815D1FE3396A4F9BFAA6E2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5Q57Y9YT8J;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MicromegaControl/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E5412D23D59D15C8918DCF3D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = it.a11y.MicroController.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MicromegaControl.app/MicromegaControl";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3A3BEC2F87236EDF65FF53CB /* Build configuration list for PBXNativeTarget "MicromegaControlTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3DE7B85535CDEE039108B44D /* Debug */,
+				E5412D23D59D15C8918DCF3D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D06640B9E8FF9424A5A214B9 /* Build configuration list for PBXProject "MicromegaControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02A21F7B9A20987D5105422D /* Debug */,
+				4AFDFA5AAC6C28C6F1B68BE8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EEC3FB8B1D3357149EE1C79F /* Build configuration list for PBXNativeTarget "MicromegaControlUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8CD69528CBC5B52C871E7A14 /* Debug */,
+				5B5EA34BCEC9F32C013E2A4E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F563B43B9C5A1435D6319845 /* Build configuration list for PBXNativeTarget "MicromegaControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3951DDF652609364A7508332 /* Debug */,
+				A2815D1FE3396A4F9BFAA6E2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 676C50AD3AAC9EDEC286A4AA /* Project object */;
+}

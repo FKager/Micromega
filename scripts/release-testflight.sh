@@ -35,7 +35,7 @@ fail() { print -u2 -- "✗ $*"; exit 1; }
 P12=$(print -l "$SIGNING_DIR"/distribution-*.p12(N) | head -1)
 [[ -n $P12 && -f "$P12.password" ]] || fail "No distribution-*.p12 (+ .password) in $SIGNING_DIR"
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/mc-release.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/micromega-release.XXXXXX")
 KEYCHAIN="$WORK/signing.keychain-db"
 KEYCHAIN_PW=$(uuidgen)
 ORIGINAL_KEYCHAINS=("${(@f)$(security list-keychains -d user | sed -e 's/^ *"//' -e 's/"$//')}")
@@ -50,7 +50,7 @@ trap cleanup EXIT INT TERM
 LAST=$(asc builds list --app "$APP_ID" --paginate --fields version --output json \
   | python3 -c 'import json,sys; v=[int(b["attributes"]["version"]) for b in json.load(sys.stdin).get("data",[]) if b["attributes"].get("version","").isdigit()]; print(max(v) if v else 0)')
 BUILD=$((LAST + 1))
-log "MicroController $VERSION ($BUILD), commit $(git rev-parse --short HEAD)"
+log "Micromega Control $VERSION ($BUILD), commit $(git rev-parse --short HEAD)"
 
 # Temporary keychain with the distribution identity, searched before login.
 security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
@@ -93,8 +93,8 @@ log "Profile $PROFILE_UUID, identity $DIST_SHA1"
 log "Generating project and archiving (Release)…"
 xcodegen generate --quiet
 xcodebuild archive \
-  -project MicroController.xcodeproj -scheme MicroController -configuration Release \
-  -destination "generic/platform=iOS" -archivePath "$WORK/MicroController.xcarchive" \
+  -project MicromegaControl.xcodeproj -scheme MicromegaControl -configuration Release \
+  -destination "generic/platform=iOS" -archivePath "$WORK/MicromegaControl.xcarchive" \
   MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
   DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual \
   CODE_SIGN_IDENTITY="$DIST_SHA1" PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
@@ -118,7 +118,7 @@ cat > "$WORK/ExportOptions.plist" <<EOF
 </plist>
 EOF
 log "Exporting IPA…"
-xcodebuild -exportArchive -archivePath "$WORK/MicroController.xcarchive" \
+xcodebuild -exportArchive -archivePath "$WORK/MicromegaControl.xcarchive" \
   -exportOptionsPlist "$WORK/ExportOptions.plist" -exportPath "$WORK/export" \
   > "$WORK/export.log" 2>&1 || { tail -40 "$WORK/export.log" >&2; fail "Export failed"; }
 IPA=$(print -l "$WORK"/export/*.ipa(N) | head -1)
@@ -126,7 +126,7 @@ IPA=$(print -l "$WORK"/export/*.ipa(N) | head -1)
 
 # Keep the dSYMs for crash symbolication.
 mkdir -p build/dSYMs
-ditto "$WORK/MicroController.xcarchive/dSYMs" "build/dSYMs/$VERSION-$BUILD"
+ditto "$WORK/MicromegaControl.xcarchive/dSYMs" "build/dSYMs/$VERSION-$BUILD"
 
 log "Uploading to App Store Connect…"
 xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" \
@@ -147,4 +147,4 @@ if [[ -n $NOTES ]]; then
     --version "$VERSION" --locale de-DE --whats-new "$NOTES" --output table >/dev/null \
     && log "What-to-Test notes set" || log "Notes not set (already there?)"
 fi
-log "Done: MicroController $VERSION ($BUILD) is in TestFlight for the Internal group."
+log "Done: Micromega Control $VERSION ($BUILD) is in TestFlight for the Internal group."

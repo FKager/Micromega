@@ -1,4 +1,4 @@
-# MicroController — iOS app for Micromega M-One (M-100 / M-150)
+# Micromega Control — iOS app for the Micromega M-One (M-100 / M-150)
 
 A modern, clean iOS remote control app for the Micromega M-One series integrated amplifiers.
 Replaces the outdated official app (last updated 2019).
@@ -65,7 +65,7 @@ The Xcode project is generated from `project.yml` with [XcodeGen](https://github
 ```bash
 brew install xcodegen      # once
 xcodegen generate          # after adding/removing files or editing project.yml
-open MicroController.xcodeproj
+open MicromegaControl.xcodeproj
 ```
 
 - Deployment target: iOS 17.0, iPhone + iPad; English and German
@@ -75,7 +75,7 @@ open MicroController.xcodeproj
 ### Tests
 
 ```bash
-xcodebuild test -project MicroController.xcodeproj -scheme MicroController \
+xcodebuild test -project MicromegaControl.xcodeproj -scheme MicromegaControl \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
@@ -97,8 +97,8 @@ the highest uploaded build; the commit is tagged `v<version>`; dSYMs are kept in
 
 | What | Value |
 |---|---|
-| App Store Connect app | MicroController, Apple ID `6844551897`, SKU `microcontroller`, de-DE |
-| Bundle ID | `it.a11y.MicroController` (`QG9BB5X782`), team `5Q57Y9YT8J` |
+| App Store Connect app | Micromega Control, Apple ID `6844551897`, SKU `microcontroller`, de-DE |
+| Bundle ID | `it.a11y.MicroController` (`QG9BB5X782`, from the app's first name; not visible to users), team `5Q57Y9YT8J` |
 | Signing | Apple Distribution `8679Y3Y7H3` (team-wide), profile "MicroController AppStore" (`WQ966N495A`, until 2027-11-30) |
 | API key | `asc` configuration; `.p8` in `~/.appstoreconnect/private_keys` |
 | Tester group | Internal (`f55490c5-f8e4-4ad9-9913-ad776b0a5fe1`), access to all builds |

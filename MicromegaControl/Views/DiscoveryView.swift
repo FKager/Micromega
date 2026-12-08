@@ -68,13 +68,13 @@ struct DiscoveryView: View {
                 .font(.system(size: titleSize, weight: .ultraLight))
                 .tracking(dynamicTypeSize > .large ? 2 : 10)
                 .foregroundColor(.white)
-            Text(verbatim: "M-ONE CONTROLLER")
+            Text(verbatim: "CONTROL")
                 .font(.footnote.weight(.medium))
                 .tracking(dynamicTypeSize > .large ? 0 : 4)
                 .foregroundColor(Color(white: 0.6))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "MicroController"))
+        .accessibilityLabel(Text(verbatim: "Micromega Control"))
         .accessibilityHint("Remote control for the Micromega M-One")
         .accessibilityAddTraits(.isHeader)
     }

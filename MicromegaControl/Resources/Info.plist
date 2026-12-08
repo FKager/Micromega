@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>MicroController</string>
+	<string>Micromega Control</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -44,7 +44,7 @@
 		<string>_fsapi._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>MicroController needs access to your local network to discover and connect to your Micromega M-One amplifier.</string>
+	<string>Micromega Control needs access to your local network to discover and connect to your Micromega M-One amplifier.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

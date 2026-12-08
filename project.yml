@@ -1,4 +1,4 @@
-name: MicroController
+name: MicromegaControl
 options:
   bundleIdPrefix: it.a11y
   deploymentTarget:
@@ -11,15 +11,15 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  MicroController:
+  MicromegaControl:
     type: application
     platform: iOS
     sources:
-      - path: MicroController
+      - path: MicromegaControl
     info:
-      path: MicroController/Resources/Info.plist
+      path: MicromegaControl/Resources/Info.plist
       properties:
-        CFBundleDisplayName: MicroController
+        CFBundleDisplayName: Micromega Control
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, de]
         CFBundleAllowMixedLocalizations: true
@@ -29,7 +29,7 @@ targets:
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
-        NSLocalNetworkUsageDescription: MicroController needs access to your local network to discover and connect to your Micromega M-One amplifier.
+        NSLocalNetworkUsageDescription: Micromega Control needs access to your local network to discover and connect to your Micromega M-One amplifier.
         NSBonjourServices: [_http._tcp, _fsapi._tcp]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
@@ -48,36 +48,36 @@ targets:
         DEVELOPMENT_TEAM: 5Q57Y9YT8J
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-  MicroControllerTests:
+  MicromegaControlTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [MicroControllerTests]
+    sources: [MicromegaControlTests]
     dependencies:
-      - target: MicroController
+      - target: MicromegaControl
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.a11y.MicroController.tests
         GENERATE_INFOPLIST_FILE: YES
-  MicroControllerUITests:
+  MicromegaControlUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [MicroControllerUITests]
+    sources: [MicromegaControlUITests]
     dependencies:
-      - target: MicroController
+      - target: MicromegaControl
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.a11y.MicroController.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: MicroController
+        TEST_TARGET_NAME: MicromegaControl
 schemes:
-  MicroController:
+  MicromegaControl:
     build:
       targets:
-        MicroController: all
-        MicroControllerTests: [test]
-        MicroControllerUITests: [test]
+        MicromegaControl: all
+        MicromegaControlTests: [test]
+        MicromegaControlUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
-      targets: [MicroControllerTests, MicroControllerUITests]
+      targets: [MicromegaControlTests, MicromegaControlUITests]

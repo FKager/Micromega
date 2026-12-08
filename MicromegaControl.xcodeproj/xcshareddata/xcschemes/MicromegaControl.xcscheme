@@ -16,10 +16,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "EEC697B365130A6204AE58E1"
-               BuildableName = "MicroController.app"
-               BlueprintName = "MicroController"
-               ReferencedContainer = "container:MicroController.xcodeproj">
+               BlueprintIdentifier = "1692F2D304640949B0F6592A"
+               BuildableName = "MicromegaControl.app"
+               BlueprintName = "MicromegaControl"
+               ReferencedContainer = "container:MicromegaControl.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -30,10 +30,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5E813015B07305B586D183F4"
-               BuildableName = "MicroControllerTests.xctest"
-               BlueprintName = "MicroControllerTests"
-               ReferencedContainer = "container:MicroController.xcodeproj">
+               BlueprintIdentifier = "1531FF8CF4D905AF67F737A7"
+               BuildableName = "MicromegaControlTests.xctest"
+               BlueprintName = "MicromegaControlTests"
+               ReferencedContainer = "container:MicromegaControl.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -44,10 +44,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0378EB82D5F558EE6D23CC81"
-               BuildableName = "MicroControllerUITests.xctest"
-               BlueprintName = "MicroControllerUITests"
-               ReferencedContainer = "container:MicroController.xcodeproj">
+               BlueprintIdentifier = "947C157651F7DF2645236BCA"
+               BuildableName = "MicromegaControlUITests.xctest"
+               BlueprintName = "MicromegaControlUITests"
+               ReferencedContainer = "container:MicromegaControl.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -61,10 +61,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "EEC697B365130A6204AE58E1"
-            BuildableName = "MicroController.app"
-            BlueprintName = "MicroController"
-            ReferencedContainer = "container:MicroController.xcodeproj">
+            BlueprintIdentifier = "1692F2D304640949B0F6592A"
+            BuildableName = "MicromegaControl.app"
+            BlueprintName = "MicromegaControl"
+            ReferencedContainer = "container:MicromegaControl.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -73,10 +73,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5E813015B07305B586D183F4"
-               BuildableName = "MicroControllerTests.xctest"
-               BlueprintName = "MicroControllerTests"
-               ReferencedContainer = "container:MicroController.xcodeproj">
+               BlueprintIdentifier = "1531FF8CF4D905AF67F737A7"
+               BuildableName = "MicromegaControlTests.xctest"
+               BlueprintName = "MicromegaControlTests"
+               ReferencedContainer = "container:MicromegaControl.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -84,10 +84,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0378EB82D5F558EE6D23CC81"
-               BuildableName = "MicroControllerUITests.xctest"
-               BlueprintName = "MicroControllerUITests"
-               ReferencedContainer = "container:MicroController.xcodeproj">
+               BlueprintIdentifier = "947C157651F7DF2645236BCA"
+               BuildableName = "MicromegaControlUITests.xctest"
+               BlueprintName = "MicromegaControlUITests"
+               ReferencedContainer = "container:MicromegaControl.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -108,10 +108,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "EEC697B365130A6204AE58E1"
-            BuildableName = "MicroController.app"
-            BlueprintName = "MicroController"
-            ReferencedContainer = "container:MicroController.xcodeproj">
+            BlueprintIdentifier = "1692F2D304640949B0F6592A"
+            BuildableName = "MicromegaControl.app"
+            BlueprintName = "MicromegaControl"
+            ReferencedContainer = "container:MicromegaControl.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -127,10 +127,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "EEC697B365130A6204AE58E1"
-            BuildableName = "MicroController.app"
-            BlueprintName = "MicroController"
-            ReferencedContainer = "container:MicroController.xcodeproj">
+            BlueprintIdentifier = "1692F2D304640949B0F6592A"
+            BuildableName = "MicromegaControl.app"
+            BlueprintName = "MicromegaControl"
+            ReferencedContainer = "container:MicromegaControl.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

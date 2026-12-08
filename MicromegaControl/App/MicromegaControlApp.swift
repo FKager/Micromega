@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct MicroControllerApp: App {
+struct MicromegaControlApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

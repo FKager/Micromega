@@ -1,5 +1,5 @@
 import XCTest
-@testable import MicroController
+@testable import MicromegaControl
 
 final class FSAPIParserTests: XCTestCase {
     private func parse(_ xml: String) throws -> FSAPIResponse {
