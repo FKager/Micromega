@@ -5,40 +5,29 @@ import Darwin
 /// Fallback scanner: probes every host on the local subnet for an FSAPI endpoint.
 class NetworkScanner {
 
-    static func scan(subnet: String? = nil, ports: [Int] = [80, 2244]) async -> [String] {
+    static func scan(subnet: String? = nil, ports: [Int] = [80, 2244], pin: String = "1234") async -> [String] {
         let targetSubnet = subnet ?? (localSubnet() ?? "192.168.1")
+        let targets = (1...254).flatMap { i in ports.map { ("\(targetSubnet).\(i)", $0) } }
 
+        // Bounded concurrency: hundreds of simultaneous connects overwhelm the
+        // network stack and cause spurious timeouts.
         return await withTaskGroup(of: String?.self) { group -> [String] in
-            for i in 1...254 {
-                let host = "\(targetSubnet).\(i)"
-                for port in ports {
-                    group.addTask {
-                        await isFSAPIDevice(host: host, port: port) ? host : nil
-                    }
-                }
-            }
             var found = Set<String>()
+            var iterator = targets.makeIterator()
+            func addNext() -> Bool {
+                guard let (host, port) = iterator.next() else { return false }
+                group.addTask {
+                    guard !Task.isCancelled else { return nil }
+                    return await FSAPIClient.probeFriendlyName(host: host, port: port, pin: pin, timeout: 1.5) != nil ? host : nil
+                }
+                return true
+            }
+            for _ in 0..<64 { if !addNext() { break } }
             for await result in group {
                 if let h = result { found.insert(h) }
+                _ = addNext()
             }
             return Array(found)
-        }
-    }
-
-    // Try fetching a known FSAPI node to confirm the device is an M-One
-    private static func isFSAPIDevice(host: String, port: Int) async -> Bool {
-        guard let url = URL(string: "http://\(host):\(port)/fsapi/GET/netRemote.sys.info.friendlyName?pin=1234&sid=1234567890") else {
-            return false
-        }
-        var request = URLRequest(url: url, timeoutInterval: 1.5)
-        request.httpMethod = "GET"
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return false }
-            let body = String(data: data, encoding: .utf8) ?? ""
-            return body.contains("<fsapiResponse>")
-        } catch {
-            return false
         }
     }
 
@@ -48,6 +37,7 @@ class NetworkScanner {
         guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
         defer { freeifaddrs(ifaddr) }
 
+        var candidates: [(name: String, subnet: String)] = []
         var current: UnsafeMutablePointer<ifaddrs>? = first
         while let ifa = current {
             let flags = Int32(ifa.pointee.ifa_flags)
@@ -62,12 +52,15 @@ class NetworkScanner {
                     let parts = ip.components(separatedBy: ".")
                     if parts.count == 4,
                        ip.hasPrefix("192.168.") || ip.hasPrefix("10.") || ip.hasPrefix("172.") {
-                        return "\(parts[0]).\(parts[1]).\(parts[2])"
+                        candidates.append((String(cString: ifa.pointee.ifa_name), "\(parts[0]).\(parts[1]).\(parts[2])"))
                     }
                 }
             }
             current = ifa.pointee.ifa_next
         }
-        return nil
+        // Prefer Wi-Fi (en0), then other ethernet-like interfaces; avoid cellular (pdp_ip*).
+        return candidates.first(where: { $0.name == "en0" })?.subnet
+            ?? candidates.first(where: { $0.name.hasPrefix("en") })?.subnet
+            ?? candidates.first(where: { !$0.name.hasPrefix("pdp_ip") && !$0.name.hasPrefix("utun") })?.subnet
     }
 }

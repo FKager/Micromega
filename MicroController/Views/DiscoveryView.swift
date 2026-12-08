@@ -50,7 +50,7 @@ struct DiscoveryView: View {
 
     private var headerSection: some View {
         VStack(spacing: 10) {
-            Image(systemName: "hifi.speaker.fill")
+            Image(systemName: "hifispeaker.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(.orange)
             Text("MICROMEGA")
@@ -102,6 +102,11 @@ struct DiscoveryView: View {
 
             ForEach(vm.savedDevices) { device in
                 DeviceRow(device: device) { onSelect(device) }
+                    .contextMenu {
+                        Button("Forget Device", systemImage: "trash", role: .destructive) {
+                            vm.removeDevice(device)
+                        }
+                    }
             }
         }
     }
@@ -179,7 +184,7 @@ struct DeviceRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: "hifi.speaker.fill")
+                Image(systemName: "hifispeaker.fill")
                     .font(.title3)
                     .foregroundColor(.orange)
                     .frame(width: 32)
@@ -188,7 +193,7 @@ struct DeviceRow: View {
                     Text(device.name)
                         .foregroundColor(.white)
                         .fontWeight(.medium)
-                    Text("\(device.host):\(device.port)")
+                    Text(device.address)
                         .font(.caption)
                         .foregroundColor(Color(white: 0.45))
                 }

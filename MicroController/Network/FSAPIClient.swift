@@ -54,7 +54,7 @@ struct FSListItem: Identifiable {
     let id: Int
     var fields: [String: String]
     var label: String { fields["label"] ?? "Unknown" }
-    var isSelectable: Bool { fields["isSelectable"].map { $0 == "1" } ?? true }
+    var isSelectable: Bool { (fields["selectable"] ?? fields["isSelectable"]).map { $0 == "1" } ?? true }
 }
 
 // MARK: - API Nodes
@@ -86,7 +86,7 @@ enum FSNode {
 
 // MARK: - XML Parser
 
-private class FSXMLParser: NSObject, XMLParserDelegate {
+final class FSXMLParser: NSObject, XMLParserDelegate {
     var response = FSAPIResponse()
     private var stack: [String] = []
     private var text = ""
@@ -124,7 +124,7 @@ private class FSXMLParser: NSObject, XMLParserDelegate {
             response.status = t
         case "sessionId":
             response.sessionId = t
-        case "u8", "u32", "u16", "s16", "s32":
+        case "u8", "u16", "u32", "s8", "s16", "s32", "e8":
             if inValue { response.value = .integer(Int(t) ?? 0) }
             else if currentListItem != nil, !currentFieldName.isEmpty {
                 currentListItem?.fields[currentFieldName] = t
@@ -151,126 +151,159 @@ private class FSXMLParser: NSObject, XMLParserDelegate {
 
 // MARK: - Client
 
-final class FSAPIClient: @unchecked Sendable {
+/// Talks to one FSAPI device. An actor so that session creation is coalesced:
+/// Frontier devices allow only one session at a time, and every CREATE_SESSION
+/// invalidates the previous one, so concurrent callers must share a single sid.
+actor FSAPIClient {
     let device: Device
-    private let lock = NSLock()
-    private var _sessionId: String?
+    private var sessionId: String?
+    private var sessionTask: Task<String, Error>?
     private let httpSession: URLSession
-
-    var sessionId: String? {
-        get { lock.withLock { _sessionId } }
-        set { lock.withLock { _sessionId = newValue } }
-    }
 
     init(device: Device) {
         self.device = device
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 8
-        config.timeoutIntervalForResource = 15
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 6
+        config.timeoutIntervalForResource = 12
+        // The embedded web server handles requests poorly in parallel.
+        config.httpMaximumConnectionsPerHost = 2
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
         self.httpSession = URLSession(configuration: config)
     }
 
     // MARK: - Session
 
-    func createSession() async throws {
-        guard var c = URLComponents(url: device.baseURL.appendingPathComponent("fsapi/CREATE_SESSION"),
-                                    resolvingAgainstBaseURL: false) else { throw FSAPIError.invalidURL }
-        c.queryItems = [URLQueryItem(name: "pin", value: device.pin)]
-        let (data, _) = try await httpSession.data(from: c.url!)
-        let r = try FSXMLParser().parse(data: data)
-        if r.status == "FS_FORBIDDEN" { throw FSAPIError.forbidden }
-        guard r.status == "FS_OK", let sid = r.sessionId else { throw FSAPIError.invalidResponse }
+    @discardableResult
+    func createSession() async throws -> String {
+        sessionId = nil
+        if let t = sessionTask { return try await t.value }
+        let task = Task { [device, httpSession] () throws -> String in
+            let url = try Self.makeURL(device: device, path: "fsapi/CREATE_SESSION",
+                                       query: [URLQueryItem(name: "pin", value: device.pin)])
+            let data: Data, resp: URLResponse
+            do { (data, resp) = try await httpSession.data(from: url) }
+            catch { throw FSAPIError.networkError(error) }
+            if (resp as? HTTPURLResponse)?.statusCode == 403 { throw FSAPIError.forbidden }
+            let r = try FSXMLParser().parse(data: data)
+            if r.status == "FS_FORBIDDEN" { throw FSAPIError.forbidden }
+            guard r.status == "FS_OK", let sid = r.sessionId, !sid.isEmpty else { throw FSAPIError.invalidResponse }
+            return sid
+        }
+        sessionTask = task
+        defer { sessionTask = nil }
+        let sid = try await task.value
         sessionId = sid
+        return sid
     }
 
     private func ensureSession() async throws -> String {
         if let sid = sessionId { return sid }
-        try await createSession()
-        return sessionId!
+        if let t = sessionTask { return try await t.value }
+        return try await createSession()
     }
 
-    func invalidateSession() { sessionId = nil }
+    func invalidateSession() {
+        sessionId = nil
+        sessionTask?.cancel()
+        sessionTask = nil
+    }
 
     // MARK: - Public API
 
     func get(_ node: String) async throws -> FSValue {
-        let sid = try await ensureSession()
-        return try await withSessionRetry(sid: sid) { [self] s in
-            let r = try await rawRequest("GET", node: node, sid: s, value: nil)
+        try await withSessionRetry { sid in
+            let r = try await self.request("fsapi/GET/\(node)", sid: sid)
             guard let v = r.value else { throw FSAPIError.invalidResponse }
             return v
         }
     }
 
     func set(_ node: String, value: String) async throws {
-        let sid = try await ensureSession()
-        _ = try await withSessionRetry(sid: sid) { [self] s in
-            try await rawRequest("SET", node: node, sid: s, value: value)
+        _ = try await withSessionRetry { sid in
+            try await self.request("fsapi/SET/\(node)", sid: sid, extra: [URLQueryItem(name: "value", value: value)])
         }
     }
 
     func list(_ node: String, maxItems: Int = 100) async throws -> [FSListItem] {
-        let sid = try await ensureSession()
-        return try await withSessionRetry(sid: sid) { [self] s in
-            var allItems: [FSListItem] = []
+        try await withSessionRetry { sid in
+            var all: [FSListItem] = []
             var start = -1
-            repeat {
-                guard var c = URLComponents(
-                    url: self.device.baseURL.appendingPathComponent("fsapi/LIST_GET_NEXT/\(node)/\(start)"),
-                    resolvingAgainstBaseURL: false
-                ) else { throw FSAPIError.invalidURL }
-                c.queryItems = [
-                    URLQueryItem(name: "pin", value: self.device.pin),
-                    URLQueryItem(name: "sid", value: s),
-                    URLQueryItem(name: "maxItems", value: "50")
-                ]
-                let (data, _) = try await self.httpSession.data(from: c.url!)
-                let r = try FSXMLParser().parse(data: data)
-                try self.checkStatus(r.status)
-                allItems.append(contentsOf: r.listItems)
-                if !r.moreItems || allItems.count >= maxItems { break }
-                if let last = allItems.last { start = last.id } else { break }
-            } while allItems.count < maxItems
-            return allItems
+            while all.count < maxItems {
+                let r = try await self.request("fsapi/LIST_GET_NEXT/\(node)/\(start)", sid: sid,
+                                               extra: [URLQueryItem(name: "maxItems", value: "50")])
+                all.append(contentsOf: r.listItems)
+                guard r.moreItems, let last = r.listItems.last else { break }
+                start = last.id
+            }
+            return all
         }
+    }
+
+    /// Unauthenticated-session probe (pin only), used by discovery so that
+    /// scanning does not kick other controllers off the device.
+    static func probeFriendlyName(host: String, port: Int, pin: String, timeout: TimeInterval = 2) async -> String? {
+        let d = Device(host: host, port: port, pin: pin)
+        guard let url = try? makeURL(device: d, path: "fsapi/GET/\(FSNode.friendlyName)",
+                                     query: [URLQueryItem(name: "pin", value: pin)]) else { return nil }
+        let req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        guard let (data, _) = try? await URLSession.shared.data(for: req),
+              let r = try? FSXMLParser().parse(data: data) else { return nil }
+        if r.status == "FS_OK" { return r.value?.string ?? "" }
+        // Device speaks FSAPI but the PIN is wrong — still report it.
+        if r.status == "FS_FORBIDDEN" || r.status.hasPrefix("FS_") { return "" }
+        return nil
     }
 
     // MARK: - Helpers
 
-    private func withSessionRetry<T>(sid: String, _ body: (String) async throws -> T) async throws -> T {
+    private func withSessionRetry<T>(_ body: (String) async throws -> T) async throws -> T {
+        let sid = try await ensureSession()
         do {
             return try await body(sid)
         } catch FSAPIError.sessionExpired {
-            sessionId = nil
-            let newSid = try await ensureSession()
-            return try await body(newSid)
+            // Only recreate if nobody else already did.
+            if sessionId == sid || sessionId == nil {
+                try await createSession()
+            }
+            return try await body(try await ensureSession())
         }
     }
 
-    private func rawRequest(_ command: String, node: String, sid: String, value: String?) async throws -> FSAPIResponse {
-        guard var c = URLComponents(
-            url: device.baseURL.appendingPathComponent("fsapi/\(command)/\(node)"),
-            resolvingAgainstBaseURL: false
-        ) else { throw FSAPIError.invalidURL }
-
-        var items = [URLQueryItem(name: "pin", value: device.pin), URLQueryItem(name: "sid", value: sid)]
-        if let v = value { items.append(URLQueryItem(name: "value", value: v)) }
-        c.queryItems = items
-
-        do {
-            let (data, _) = try await httpSession.data(from: c.url!)
-            let r = try FSXMLParser().parse(data: data)
-            try checkStatus(r.status)
-            return r
-        } catch let e as FSAPIError { throw e }
+    private func request(_ path: String, sid: String, extra: [URLQueryItem] = []) async throws -> FSAPIResponse {
+        let url = try Self.makeURL(device: device, path: path,
+                                   query: [URLQueryItem(name: "pin", value: device.pin),
+                                           URLQueryItem(name: "sid", value: sid)] + extra)
+        let data: Data, resp: URLResponse
+        do { (data, resp) = try await httpSession.data(from: url) }
         catch { throw FSAPIError.networkError(error) }
+
+        let code = (resp as? HTTPURLResponse)?.statusCode ?? 200
+        guard let r = try? FSXMLParser().parse(data: data), !r.status.isEmpty else {
+            // An unknown/expired sid is answered with a bare HTTP 404.
+            if code == 404 { throw FSAPIError.sessionExpired }
+            if code == 403 { throw FSAPIError.forbidden }
+            throw FSAPIError.invalidResponse
+        }
+        try Self.checkStatus(r.status)
+        return r
     }
 
-    private func checkStatus(_ status: String) throws {
+    private static func makeURL(device: Device, path: String, query: [URLQueryItem]) throws -> URL {
+        var c = URLComponents()
+        c.scheme = "http"
+        c.host = device.host
+        c.port = device.port
+        c.path = "/" + path
+        c.queryItems = query
+        guard let url = c.url else { throw FSAPIError.invalidURL }
+        return url
+    }
+
+    private static func checkStatus(_ status: String) throws {
         switch status {
-        case "FS_OK": return
-        case "FS_TIMEOUT": sessionId = nil; throw FSAPIError.sessionExpired
-        case "FS_NODE_DOES_NOT_EXIST": throw FSAPIError.nodeNotFound
+        case "FS_OK", "FS_LIST_END": return
+        case "FS_TIMEOUT", "FS_INVALID_SESSION": throw FSAPIError.sessionExpired
+        case "FS_NODE_DOES_NOT_EXIST", "FS_NODE_BLOCKED": throw FSAPIError.nodeNotFound
         case "FS_FORBIDDEN": throw FSAPIError.forbidden
         case "FS_DEVICE_BUSY": throw FSAPIError.deviceBusy
         default: throw FSAPIError.deviceError(status)

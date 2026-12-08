@@ -8,6 +8,7 @@ struct DeviceControlView: View {
     @State private var showSettings      = false
     @State private var localVolume: Double = 0
     @State private var isDragging = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -19,6 +20,10 @@ struct DeviceControlView: View {
 
             VStack(spacing: 0) {
                 headerBar
+
+                if vm.connection == .lost {
+                    lostBanner
+                }
 
                 if vm.isConnected {
                     ScrollView {
@@ -36,6 +41,8 @@ struct DeviceControlView: View {
                         }
                         .padding(.vertical, 20)
                     }
+                } else if case .failed(let message) = vm.connection {
+                    failedView(message)
                 } else {
                     connectingView
                 }
@@ -48,8 +55,11 @@ struct DeviceControlView: View {
             SettingsView(vm: vm, onDisconnect: onDisconnect)
         }
         .onAppear { localVolume = Double(vm.volume) }
-        .onChange(of: vm.volume) { v in
+        .onChange(of: vm.volume) { _, v in
             if !isDragging { localVolume = Double(v) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            vm.setActive(phase == .active)
         }
         .alert("Error", isPresented: .init(
             get: { vm.errorMessage != nil },
@@ -71,9 +81,13 @@ struct DeviceControlView: View {
                     .foregroundColor(.white)
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(vm.isConnected ? Color.green : Color.orange)
+                        .fill(vm.connection == .connected ? Color.green : Color.orange)
                         .frame(width: 6, height: 6)
-                    if vm.isConnected {
+                    if vm.isConnected && !vm.isPoweredOn {
+                        Text("Standby")
+                            .font(.caption)
+                            .foregroundColor(.gray)
+                    } else if vm.isConnected {
                         Image(systemName: vm.currentModeIcon)
                             .font(.caption2)
                             .foregroundColor(.gray)
@@ -95,10 +109,13 @@ struct DeviceControlView: View {
                     Image(systemName: "rectangle.on.rectangle.angled")
                         .foregroundColor(.white)
                 }
+                .accessibilityLabel("Inputs")
+                .disabled(!vm.isConnected)
                 Button { showSettings = true } label: {
                     Image(systemName: "gearshape")
                         .foregroundColor(.white)
                 }
+                .accessibilityLabel("Settings")
             }
         }
         .padding(.horizontal, 20)
@@ -112,10 +129,53 @@ struct DeviceControlView: View {
         VStack(spacing: 20) {
             Spacer()
             ProgressView().scaleEffect(1.5).tint(.orange)
-            Text("Connecting to \(vm.device.host)…")
+            Text("Connecting to \(vm.device.address)…")
                 .foregroundColor(Color(white: 0.4))
+            Button("Cancel", action: onDisconnect)
+                .foregroundColor(.orange)
+                .padding(.top, 8)
             Spacer()
         }
+    }
+
+    private func failedView(_ message: String) -> some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(systemName: "exclamationmark.triangle")
+                .font(.system(size: 44))
+                .foregroundColor(.orange)
+            Text("Couldn't connect to \(vm.device.address)")
+                .font(.headline)
+                .foregroundColor(.white)
+            Text(message)
+                .font(.subheadline)
+                .foregroundColor(.gray)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+            HStack(spacing: 16) {
+                Button("Back", action: onDisconnect)
+                    .buttonStyle(.bordered)
+                    .tint(.gray)
+                Button("Retry") { Task { await vm.connect() } }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.orange)
+                    .foregroundColor(.black)
+            }
+            .padding(.top, 8)
+            Spacer()
+        }
+    }
+
+    private var lostBanner: some View {
+        HStack(spacing: 8) {
+            ProgressView().tint(.black).scaleEffect(0.8)
+            Text("Connection lost — reconnecting…")
+                .font(.footnote.weight(.medium))
+        }
+        .foregroundColor(.black)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(Color.orange)
     }
 
     // MARK: - Volume
@@ -148,9 +208,11 @@ struct DeviceControlView: View {
                     if !editing { vm.setVolume(Int(localVolume)) }
                 }
                 .tint(.orange)
-                .onChange(of: localVolume) { v in
-                    if isDragging { vm.volume = Int(v) }
+                .onChange(of: localVolume) { _, v in
+                    if isDragging { vm.setVolume(Int(v)) }
                 }
+                .accessibilityLabel("Volume")
+                .accessibilityValue("\(vm.volume) of \(vm.maxVolume)")
 
                 volumeStepButton(icon: "plus", step: 1)
             }
@@ -172,6 +234,8 @@ struct DeviceControlView: View {
                 .background(Color(white: 0.18))
                 .clipShape(Circle())
         }
+        .accessibilityLabel(step > 0 ? "Volume up" : "Volume down")
+        .buttonRepeatBehavior(.enabled)
     }
 
     // MARK: - Control Buttons
@@ -209,13 +273,15 @@ struct DeviceControlView: View {
             playbackButton(icon: "backward.fill", size: 22) {
                 vm.playControl(.previous)
             }
+            .accessibilityLabel("Previous")
             playbackButton(icon: vm.isPlaying ? "pause.fill" : "play.fill", size: 44) {
                 vm.playControl(vm.isPlaying ? .pause : .play)
             }
-            .foregroundStyle(.orange)
+            .accessibilityLabel(vm.isPlaying ? "Pause" : "Play")
             playbackButton(icon: "forward.fill", size: 22) {
                 vm.playControl(.next)
             }
+            .accessibilityLabel("Next")
         }
         .frame(maxWidth: .infinity)
         .padding(20)

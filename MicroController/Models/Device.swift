@@ -15,9 +15,15 @@ struct Device: Identifiable, Codable, Hashable {
         self.pin = pin
     }
 
-    var baseURL: URL {
-        URL(string: "http://\(host):\(port)")!
+    var baseURL: URL? {
+        var c = URLComponents()
+        c.scheme = "http"
+        c.host = host
+        c.port = port
+        return c.url
     }
+
+    var address: String { port == 80 ? host : "\(host):\(port)" }
 }
 
 struct InputMode: Identifiable, Equatable {
@@ -27,18 +33,20 @@ struct InputMode: Identifiable, Equatable {
 
     var icon: String {
         let lower = label.lowercased()
-        if lower.contains("bluetooth") { return "bluetooth" }
-        if lower.contains("airplay") || lower.contains("airdream") { return "airplayvideo" }
+        if lower.contains("bluetooth") { return "wave.3.right" }
+        if lower.contains("airplay") || lower.contains("airdream") { return "airplay.audio" }
         if lower.contains("spotify") { return "music.note" }
-        if lower.contains("radio") || lower.contains("ir") { return "radio" }
+        if lower.contains("radio") || lower == "ir" || lower.hasPrefix("internet") { return "radio" }
+        if lower.contains("phono") { return "record.circle" }
         if lower.contains("dab") || lower.contains("fm") { return "antenna.radiowaves.left.and.right" }
-        if lower.contains("line") || lower.contains("aux") { return "cable.connector" }
+        if lower.contains("line") || lower.contains("aux") || lower.contains("analog") { return "cable.connector" }
         if lower.contains("optical") || lower.contains("toslink") { return "fiberchannel" }
-        if lower.contains("cd") || lower.contains("usb") { return "opticaldisc" }
+        if lower.contains("usb") { return "externaldrive" }
+        if lower.contains("cd") { return "opticaldisc" }
         if lower.contains("dlna") || lower.contains("upnp") || lower.contains("server") { return "server.rack" }
         if lower.contains("tidal") || lower.contains("qobuz") { return "music.quarternote.3" }
         if lower.contains("coax") || lower.contains("digital") { return "waveform" }
-        return "headphones"
+        return "hifispeaker"
     }
 }
 

@@ -37,8 +37,8 @@ struct SettingsView: View {
     private var deviceSection: some View {
         Section("Device") {
             InfoRow("Name",    vm.device.name)
-            InfoRow("Address", "\(vm.device.host):\(vm.device.port)")
-            InfoRow("Status",  vm.isConnected ? "Connected" : "Disconnected")
+            InfoRow("Address", vm.device.address)
+            InfoRow("Status",  vm.connection == .connected ? "Connected" : vm.isConnected ? "Reconnecting…" : "Disconnected")
             if !vm.firmwareVersion.isEmpty {
                 InfoRow("Firmware", vm.firmwareVersion)
             }
@@ -76,6 +76,10 @@ struct SettingsView: View {
 
     private var sleepSection: some View {
         Section("Sleep Timer") {
+            if vm.sleepRemaining > 0 {
+                InfoRow("Remaining", Duration.seconds(vm.sleepRemaining)
+                    .formatted(.time(pattern: .hourMinuteSecond)))
+            }
             Stepper(value: $sleepMinutes, in: 15...180, step: 15) {
                 Text("\(sleepMinutes) minutes")
                     .foregroundColor(.white)
@@ -84,10 +88,12 @@ struct SettingsView: View {
                 vm.setSleepTimer(minutes: sleepMinutes)
             }
             .foregroundColor(.orange)
-            Button("Cancel Sleep Timer") {
-                vm.setSleepTimer(minutes: 0)
+            if vm.sleepRemaining > 0 {
+                Button("Cancel Sleep Timer") {
+                    vm.setSleepTimer(minutes: 0)
+                }
+                .foregroundColor(.gray)
             }
-            .foregroundColor(.gray)
         }
         .listRowBackground(Color(white: 0.1))
     }
@@ -95,7 +101,7 @@ struct SettingsView: View {
     private var aboutSection: some View {
         Section("About") {
             InfoRow("Protocol", "Frontier Silicon FSAPI")
-            InfoRow("App", "MicroController v1.0")
+            InfoRow("App", "MicroController v\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
         }
         .listRowBackground(Color(white: 0.1))
     }

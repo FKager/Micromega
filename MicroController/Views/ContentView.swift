@@ -12,14 +12,25 @@ struct ContentView: View {
                     deviceVM = nil
                 }
             } else {
-                DiscoveryView(vm: discoveryVM) { device in
-                    discoveryVM.saveDevice(device)
-                    let vm = DeviceViewModel(device: device)
-                    deviceVM = vm
-                    Task { await vm.connect() }
-                }
+                DiscoveryView(vm: discoveryVM, onSelect: select)
             }
         }
         .preferredColorScheme(.dark)
+        #if DEBUG
+        // Development shortcut: launch with `-connect host:port` to connect directly.
+        .task {
+            guard deviceVM == nil, let target = UserDefaults.standard.string(forKey: "connect") else { return }
+            discoveryVM.manualIP = target
+            if let device = discoveryVM.buildManualDevice() { select(device) }
+        }
+        #endif
+    }
+
+    private func select(_ device: Device) {
+        discoveryVM.saveDevice(device)
+        let vm = DeviceViewModel(device: device)
+        vm.onDeviceUpdated = { d in discoveryVM.updateDevice(d) }
+        deviceVM = vm
+        Task { await vm.connect() }
     }
 }

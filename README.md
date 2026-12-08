@@ -60,44 +60,36 @@ The app uses two discovery methods:
 
 ## Xcode Setup
 
-### Requirements
-- Mac with Xcode 15+
-- iOS 16.0+ deployment target
-- Physical device or simulator (local network requires a device for real discovery)
+The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
-### Steps
+```bash
+brew install xcodegen      # once
+xcodegen generate          # after adding/removing files or editing project.yml
+open MicroController.xcodeproj
+```
 
-1. **Create a new Xcode project**
-   - File → New → Project → iOS → App
-   - Product Name: `MicroController`
-   - Interface: `SwiftUI`
-   - Language: `Swift`
-   - Minimum Deployments: `iOS 16.0`
+- Deployment target: iOS 17.0, iPhone + iPad
+- Info.plist keys (local network usage, Bonjour services, ATS local networking) live in `project.yml`
+- Set your signing team in Xcode (Signing & Capabilities) before running on a device
 
-2. **Replace / add source files**
-   - Delete the auto-generated `ContentView.swift`
-   - Drag all folders from `MicroController/` into the Xcode project navigator:
-     - `App/`
-     - `Network/`
-     - `Models/`
-     - `ViewModels/`
-     - `Views/`
-   - Make sure "Copy items if needed" and your app target are checked
+### Tests
 
-3. **Update Info.plist**
-   - Open your project's `Info.plist` (or `<AppName>-Info.plist`)
-   - Add these two keys:
+```bash
+xcodebuild test -project MicroController.xcodeproj -scheme MicroController \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+```
 
-   | Key | Value |
-   |-----|-------|
-   | `NSLocalNetworkUsageDescription` | `MicroController needs access to your local network to find your Micromega M-One.` |
-   | `NSBonjourServices` | Array: `_http._tcp`, `_fsapi._tcp` |
+### Development without the amplifier
 
-   Without these iOS 14+ will silently block local network access.
+Debug builds accept a `-connect host:port` launch argument (Edit Scheme → Run → Arguments)
+that connects straight to that address, e.g. `-connect 127.0.0.1:8080` against a local FSAPI mock.
+The simulator shares the Mac's network, so a mock on the Mac is reachable at `127.0.0.1`.
 
-4. **Build & Run**
-   - Select your iOS device (local network discovery won't work in simulator)
-   - Build with ⌘R
+### Notes on discovery
+
+Sending SSDP multicast from iOS requires the restricted `com.apple.developer.networking.multicast`
+entitlement (must be requested from Apple). Without it the SSDP phase finds nothing and the app falls
+back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in parallel), which takes a few seconds.
 
 ---
 
@@ -133,10 +125,12 @@ The app uses two discovery methods:
 ## Architecture
 
 ```
-FSAPIClient     — HTTP + XML, session management, all FSAPI calls
+FSAPIClient     — actor: HTTP + XML, single shared session (coalesced CREATE_SESSION,
+                  automatic re-creation on HTTP 404 / FS_TIMEOUT), all FSAPI calls
 SSDPDiscovery   — UDP multicast M-SEARCH, parses responses
 NetworkScanner  — concurrent TCP probe of local subnet
-DeviceViewModel — @Published state, 2-second polling loop
+DeviceViewModel — @Published state, 2-second polling loop, optimistic updates,
+                  connection-loss detection, pauses polling in background
 DiscoveryViewModel — SSDP + scan orchestration, UserDefaults persistence
 Views           — SwiftUI, dark theme, orange accents
 ```
