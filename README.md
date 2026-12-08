@@ -68,7 +68,7 @@ xcodegen generate          # after adding/removing files or editing project.yml
 open MicroController.xcodeproj
 ```
 
-- Deployment target: iOS 17.0, iPhone + iPad
+- Deployment target: iOS 17.0, iPhone + iPad; English and German
 - Info.plist keys (local network usage, Bonjour services, ATS local networking) live in `project.yml`
 - Set your signing team in Xcode (Signing & Capabilities) before running on a device
 
@@ -81,9 +81,32 @@ xcodebuild test -project MicroController.xcodeproj -scheme MicroController \
 
 ### Development without the amplifier
 
-Debug builds accept a `-connect host:port` launch argument (Edit Scheme → Run → Arguments)
+Debug builds accept `-demo YES` (an in-app simulated amplifier, used by the UI tests) and a `-connect host:port` launch argument (Edit Scheme → Run → Arguments)
 that connects straight to that address, e.g. `-connect 127.0.0.1:8080` against a local FSAPI mock.
 The simulator shares the Mac's network, so a mock on the Mac is reachable at `127.0.0.1`.
+
+### TestFlight
+
+```bash
+scripts/release-testflight.sh 1.0.1 "Was ist neu (Deutsch, für die Tester)"
+```
+
+Archives a Release build, signs it, uploads it and waits until TestFlight has processed it.
+The internal group **Internal** gets every build automatically. The build number is one above
+the highest uploaded build; the commit is tagged `v<version>`; dSYMs are kept in `build/dSYMs/`.
+
+| What | Value |
+|---|---|
+| App Store Connect app | MicroController, Apple ID `6844551897`, SKU `microcontroller`, de-DE |
+| Bundle ID | `it.a11y.MicroController` (`QG9BB5X782`), team `5Q57Y9YT8J` |
+| Signing | Apple Distribution `8679Y3Y7H3` (team-wide), profile "MicroController AppStore" (`WQ966N495A`, until 2027-11-30) |
+| API key | `asc` configuration; `.p8` in `~/.appstoreconnect/private_keys` |
+| Tester group | Internal (`f55490c5-f8e4-4ad9-9913-ad776b0a5fe1`), access to all builds |
+
+The distribution `.p12` comes from `$SIGNING_DIR` (default: the HOTO Waage signing folder) and is
+loaded into a temporary keychain that is deleted afterwards. Archiving uses manual signing, so no
+new certificates are created on the account. Export compliance is answered in the Info.plist
+(`ITSAppUsesNonExemptEncryption = NO`: the app uses plain HTTP on the local network only).
 
 ### Notes on discovery
 
@@ -107,6 +130,9 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 - **Sleep timer** (15–180 min)
 - **Recent devices** — remembers last 5 connections
 - **Dark premium UI** with orange accents
+- **VoiceOver first**: volume adjustable by swiping up/down one step at a time, states spoken
+  ("Stumm, Aus"), connection loss announced; Dynamic Type up to the largest sizes; German and English
+- **Auto-connect** to the last amplifier at launch (can be turned off in Settings)
 
 ---
 
