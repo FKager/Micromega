@@ -145,11 +145,17 @@ enum NetworkScanner {
 
     /// The local Wi-Fi subnet, e.g. "192.168.1".
     static func localSubnet() -> String? {
+        guard let ip = localAddress() else { return nil }
+        return ip.components(separatedBy: ".").prefix(3).joined(separator: ".")
+    }
+
+    /// This phone's private IPv4 address on the Wi-Fi, e.g. "192.168.1.23".
+    static func localAddress() -> String? {
         var ifaddr: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&ifaddr) == 0, let first = ifaddr else { return nil }
         defer { freeifaddrs(ifaddr) }
 
-        var candidates: [(name: String, subnet: String)] = []
+        var candidates: [(name: String, ip: String)] = []
         var current: UnsafeMutablePointer<ifaddrs>? = first
         while let ifa = current {
             let flags = Int32(ifa.pointee.ifa_flags)
@@ -159,17 +165,17 @@ enum NetworkScanner {
                 if getnameinfo(addr, socklen_t(MemoryLayout<sockaddr_in>.size),
                                &buf, socklen_t(buf.count), nil, 0, NI_NUMERICHOST) == 0 {
                     let ip = String(cString: buf)
-                    let parts = ip.components(separatedBy: ".")
-                    if parts.count == 4, ip.hasPrefix("192.168.") || ip.hasPrefix("10.") || ip.hasPrefix("172.") {
-                        candidates.append((String(cString: ifa.pointee.ifa_name), "\(parts[0]).\(parts[1]).\(parts[2])"))
+                    if ip.components(separatedBy: ".").count == 4,
+                       ip.hasPrefix("192.168.") || ip.hasPrefix("10.") || ip.hasPrefix("172.") {
+                        candidates.append((String(cString: ifa.pointee.ifa_name), ip))
                     }
                 }
             }
             current = ifa.pointee.ifa_next
         }
         // Prefer Wi-Fi (en0), then other ethernet-like interfaces; avoid cellular and VPN.
-        return candidates.first(where: { $0.name == "en0" })?.subnet
-            ?? candidates.first(where: { $0.name.hasPrefix("en") })?.subnet
-            ?? candidates.first(where: { !$0.name.hasPrefix("pdp_ip") && !$0.name.hasPrefix("utun") })?.subnet
+        return candidates.first(where: { $0.name == "en0" })?.ip
+            ?? candidates.first(where: { $0.name.hasPrefix("en") })?.ip
+            ?? candidates.first(where: { !$0.name.hasPrefix("pdp_ip") && !$0.name.hasPrefix("utun") })?.ip
     }
 }

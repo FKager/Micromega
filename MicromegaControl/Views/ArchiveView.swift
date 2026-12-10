@@ -1,0 +1,144 @@
+import SwiftUI
+
+/// Past programs of Ö1 or Radio Steiermark: pick a day, then a program.
+struct ArchiveView: View {
+    let station: ArchiveStation
+    @ObservedObject var vm: DeviceViewModel
+    /// Closes the whole radio sheet once a program plays.
+    let close: () -> Void
+
+    @State private var day = ORFArchive.availableDays().first!
+    @State private var broadcasts: [ArchiveBroadcast] = []
+    @State private var isLoading = false
+    @State private var loadError: String?
+    @State private var opening: ArchiveBroadcast.ID?
+    @State private var openError: String?
+    @State private var filter = ""
+
+    private var archive: ORFArchive { ORFArchive(station: station) }
+
+    private var shown: [ArchiveBroadcast] {
+        let text = filter.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty else { return broadcasts }
+        return broadcasts.filter {
+            $0.title.localizedCaseInsensitiveContains(text) || $0.plainSubtitle.localizedCaseInsensitiveContains(text)
+        }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Picker("Day", selection: $day) {
+                    ForEach(ORFArchive.availableDays(), id: \.self) { Text(verbatim: Self.dayLabel($0)).tag($0) }
+                }
+                .pickerStyle(.menu)
+                .tint(.orange)
+            }
+            Section {
+                if isLoading {
+                    HStack(spacing: 10) {
+                        ProgressView().accessibilityHidden(true)
+                        Text("Loading programs…")
+                    }
+                } else if let loadError {
+                    Text(loadError).foregroundColor(.gray)
+                } else if broadcasts.isEmpty {
+                    Text("No programs to play again on this day.").foregroundColor(.gray)
+                } else if shown.isEmpty {
+                    Text("No program matches the search.").foregroundColor(.gray)
+                } else {
+                    if let openError {
+                        Text(openError).foregroundColor(.orange)
+                    }
+                    ForEach(shown) { row($0) }
+                }
+            } footer: {
+                Text("Programs of the last 30 days. Keep the app open while listening.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle(Text(verbatim: station.name))
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $filter, prompt: Text("Search programs"))
+        .task(id: day) { await load() }
+    }
+
+    private func row(_ b: ArchiveBroadcast) -> some View {
+        Button {
+            open(b)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(b.start, format: ORFArchive.timeStyle)
+                    .font(.body.monospacedDigit())
+                    .foregroundColor(.orange)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: b.title).foregroundColor(.white)
+                    if !b.plainSubtitle.isEmpty {
+                        Text(verbatim: b.plainSubtitle).font(.caption).foregroundColor(Color(white: 0.65)).lineLimit(3)
+                    }
+                    Text(Self.duration(b)).font(.caption).foregroundColor(Color(white: 0.65))
+                }
+                Spacer(minLength: 0)
+                if opening == b.id {
+                    ProgressView().accessibilityHidden(true)
+                }
+            }
+        }
+        .disabled(opening != nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Plays this program on the amplifier")
+    }
+
+    private func load() async {
+        isLoading = true
+        loadError = nil
+        do {
+            let found = try await archive.broadcasts(on: day)
+            guard !Task.isCancelled else { return }
+            broadcasts = found
+        } catch {
+            guard !Task.isCancelled else { return }
+            broadcasts = []
+            loadError = String(localized: "The ORF archive does not answer. Please try again later.")
+        }
+        isLoading = false
+    }
+
+    private func open(_ b: ArchiveBroadcast) {
+        opening = b.id
+        openError = nil
+        Task {
+            defer { opening = nil }
+            do {
+                let items = try await archive.items(for: b)
+                vm.play(items)
+                close()
+            } catch {
+                let message = String(localized: "This program cannot be played: \(error.localizedDescription)")
+                openError = message
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
+    }
+
+    /// "Today", "Yesterday", "Thu, 3 Dec".
+    static func dayLabel(_ day: Date) -> String {
+        let calendar = ORFArchive.calendar
+        if calendar.isDateInToday(day) { return String(localized: "Today") }
+        if calendar.isDateInYesterday(day) { return String(localized: "Yesterday") }
+        var style = Date.FormatStyle(timeZone: ORFArchive.vienna).weekday(.abbreviated).day().month(.abbreviated)
+        style.calendar = calendar
+        return day.formatted(style)
+    }
+
+    /// "1 hr, 25 min".
+    static func duration(_ b: ArchiveBroadcast) -> String {
+        let seconds = max(0, b.end.timeIntervalSince(b.start))
+        let f = DateComponentsFormatter()
+        f.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
+        f.unitsStyle = .short
+        return f.string(from: seconds) ?? ""
+    }
+}

@@ -24,8 +24,27 @@ struct RadioView: View {
                                 .onDelete { favorites.remove(atOffsets: $0); saveFavorites() }
                         }
                     }
-                    Section("Stations") {
-                        ForEach(RadioDirectory.builtIn) { stationRow($0) }
+                    Section {
+                        ForEach(ArchiveStation.all) { station in
+                            NavigationLink {
+                                ArchiveView(station: station, vm: vm, close: { dismiss() })
+                            } label: {
+                                Label {
+                                    Text(verbatim: station.name).foregroundColor(.white)
+                                } icon: {
+                                    Image(systemName: "clock.arrow.circlepath").foregroundColor(.orange)
+                                }
+                            }
+                            .accessibilityHint("Shows the programs of the last 30 days")
+                        }
+                    } header: {
+                        Text("Listen again")
+                    }
+                    Section("ORF") {
+                        ForEach(RadioDirectory.orf) { stationRow($0) }
+                    }
+                    Section("More stations") {
+                        ForEach(RadioDirectory.others) { stationRow($0) }
                     }
                 }
             }

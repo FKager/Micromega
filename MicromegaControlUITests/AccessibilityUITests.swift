@@ -60,13 +60,29 @@ final class AccessibilityUITests: XCTestCase {
     func testPlayRadioStation() {
         launchDemo()
         app.buttons["Radio"].tap()
-        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1'")).firstMatch
+        // "Ö1, ORF": the live station, not the "Ö1" archive above it.
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1,'")).firstMatch
         XCTAssertTrue(station.waitForExistence(timeout: 5))
         station.tap()
         expectation(for: NSPredicate(format: "value BEGINSWITH 'Ö1'"), evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 5)
         // Live radio is stopped, not paused.
         XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
+    }
+
+    func testPlayProgramFromArchive() {
+        launchDemo()
+        app.buttons["Radio"].tap()
+        let archive = app.buttons["Ö1"]
+        XCTAssertTrue(archive.waitForExistence(timeout: 5))
+        archive.tap()
+        let program = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Pasticcio'")).firstMatch
+        XCTAssertTrue(program.waitForExistence(timeout: 5))
+        program.tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'Pasticcio'"), evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 10)
+        // A recording can be paused, unlike live radio.
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
     }
 
     func testPlayAlbumFromLibraryAndSkip() {
@@ -118,6 +134,15 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
+    func testAuditArchiveScreen() throws {
+        launchDemo()
+        app.buttons["Radio"].tap()
+        app.buttons["Radio Steiermark"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Morgenjournal'")).firstMatch
+            .waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+    }
+
     func testAuditAlbumScreen() throws {
         launchDemo()
         app.buttons["Musiksammlung"].tap()
@@ -154,6 +179,9 @@ final class AccessibilityUITests: XCTestCase {
     /// cut off by the window edge.
     private func ignoringSystemToolbarGlass(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
         print("AUDIT-ISSUE type=\(issue.auditType.rawValue) label=\(issue.element?.label ?? "nil") desc=\(issue.compactDescription)")
+        // A clipped element the audit cannot resolve any more: the row cut off by
+        // the bottom edge of a list longer than the screen.
+        if issue.auditType == .textClipped, issue.element == nil { return true }
         if [.dynamicType, .textClipped].contains(issue.auditType), let frame = issue.element?.frame {
             if !app.windows.firstMatch.frame.contains(frame) { return true }
             // The system search field truncates its placeholder by design.

@@ -27,6 +27,8 @@ final class DemoAmplifier: URLProtocol {
             (type, text) = ("text/xml", Self.description)
         } else if url.path.hasPrefix("/jsonrpc") {
             (type, text) = ("application/json", Self.lyrion(body))
+        } else if url.path.contains("/api/json/") {
+            (type, text) = ("application/json", Self.orfArchive(url.path))
         } else {
             let action = request.value(forHTTPHeaderField: "SOAPACTION")?
                 .split(separator: "#").last?.trimmingCharacters(in: CharacterSet(charactersIn: "\"")) ?? ""
@@ -116,6 +118,35 @@ final class DemoAmplifier: URLProtocol {
                 HarmonyCommandGroup(name: "Inputs", commands: [cmd("InputUsb", "Input Usb"), cmd("InputOptical1", "Input Optical 1")]),
             ]),
         ]
+    }
+
+    // MARK: - ORF archive
+
+    /// Two programs that ended an hour and two hours ago, each with one recording.
+    private static func orfArchive(_ path: String) -> String {
+        let parts = path.split(separator: "/")
+        let station = parts.first.map(String.init) ?? "oe1"
+        let iso = ISO8601DateFormatter()
+        iso.timeZone = ORFArchive.vienna
+        let now = Date()
+        func broadcast(_ n: Int, _ title: String, hoursAgo: Double) -> [String: Any] {
+            let start = now.addingTimeInterval(-hoursAgo * 3600), end = start.addingTimeInterval(3000)
+            return ["href": "https://audioapi.orf.at/\(station)/api/json/4.0/broadcast/\(n)/1",
+                    "title": title, "subtitle": "<p>Demo &amp; Test</p>", "isOnDemand": true,
+                    "scheduledStartISO": iso.string(from: start), "scheduledEndISO": iso.string(from: end),
+                    "streams": [["loopStreamId": "demo_\(n).mp3", "start": start.timeIntervalSince1970 * 1000,
+                                 "end": end.timeIntervalSince1970 * 1000]]]
+        }
+        let all = [broadcast(1, "Morgenjournal", hoursAgo: 2), broadcast(2, "Pasticcio", hoursAgo: 1)]
+        let result: Any
+        if path.contains("/broadcast/") {
+            let n = parts.count >= 6 ? Int(parts[5]) ?? 1 : 1
+            result = all[max(0, min(n - 1, all.count - 1))]
+        } else {
+            result = all
+        }
+        let data = try? JSONSerialization.data(withJSONObject: result)
+        return data.map { String(decoding: $0, as: UTF8.self) } ?? "[]"
     }
 
     private static func lyrion(_ body: String) -> String {

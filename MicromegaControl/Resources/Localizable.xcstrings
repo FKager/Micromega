@@ -381,6 +381,16 @@
         }
       }
     },
+    "Day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      }
+    },
     "Disconnect": {
       "localizations": {
         "de": {
@@ -531,12 +541,32 @@
         }
       }
     },
+    "Listen again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen nachhören"
+          }
+        }
+      }
+    },
     "Loading": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Lädt"
+          }
+        }
+      }
+    },
+    "Loading programs…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen werden geladen …"
           }
         }
       }
@@ -583,6 +613,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "STUMM"
+          }
+        }
+      }
+    },
+    "More stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Sender"
           }
         }
       }
@@ -743,6 +783,26 @@
         }
       }
     },
+    "No program matches the search.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Sendung passt zur Suche."
+          }
+        }
+      }
+    },
+    "No programs to play again on this day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An diesem Tag gibt es keine Sendungen zum Nachhören."
+          }
+        }
+      }
+    },
     "No stations found.": {
       "localizations": {
         "de": {
@@ -829,6 +889,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        }
+      }
+    },
+    "ORF": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ORF"
           }
         }
       }
@@ -923,6 +993,16 @@
         }
       }
     },
+    "Plays this program on the amplifier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt diese Sendung am Verstärker ab"
+          }
+        }
+      }
+    },
     "Plays this station on the amplifier": {
       "localizations": {
         "de": {
@@ -959,6 +1039,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorheriger Titel"
+          }
+        }
+      }
+    },
+    "Programs of the last 30 days. Keep the app open while listening.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen der letzten 30 Tage. Lass die App beim Hören offen."
           }
         }
       }
@@ -1113,6 +1203,16 @@
         }
       }
     },
+    "Search programs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen suchen"
+          }
+        }
+      }
+    },
     "Search results": {
       "localizations": {
         "de": {
@@ -1193,6 +1293,16 @@
         }
       }
     },
+    "Shows the programs of the last 30 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die Sendungen der letzten 30 Tage"
+          }
+        }
+      }
+    },
     "Song %lld of %lld": {
       "localizations": {
         "de": {
@@ -1225,16 +1335,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Musik kommt direkt vom Musikserver zum Verstärker."
-          }
-        }
-      }
-    },
-    "Stations": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sender"
           }
         }
       }
@@ -1329,6 +1429,26 @@
         }
       }
     },
+    "The ORF archive does not answer. Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ORF-Archiv antwortet nicht. Bitte später noch einmal versuchen."
+          }
+        }
+      }
+    },
+    "The ORF archive sent an unexpected answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ORF-Archiv hat eine unerwartete Antwort geschickt."
+          }
+        }
+      }
+    },
     "The address of the M-One in your network.": {
       "localizations": {
         "de": {
@@ -1359,6 +1479,16 @@
         }
       }
     },
+    "The app cannot pass this recording on to the amplifier.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App kann diese Aufnahme nicht an den Verstärker weitergeben."
+          }
+        }
+      }
+    },
     "The music server does not answer.": {
       "localizations": {
         "de": {
@@ -1379,6 +1509,16 @@
         }
       }
     },
+    "The phone is not connected to the Wi-Fi.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Telefon ist nicht mit dem WLAN verbunden."
+          }
+        }
+      }
+    },
     "The station directory does not answer. Please try again later.": {
       "localizations": {
         "de": {
@@ -1395,6 +1535,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieses Gerät ist kein Netzwerk-Player."
+          }
+        }
+      }
+    },
+    "This program cannot be played: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sendung kann nicht abgespielt werden: %@"
+          }
+        }
+      }
+    },
+    "This program has no recording.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu dieser Sendung gibt es keine Aufnahme."
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
           }
         }
       }
@@ -1485,6 +1655,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lautstärke rauf"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestern"
           }
         }
       }

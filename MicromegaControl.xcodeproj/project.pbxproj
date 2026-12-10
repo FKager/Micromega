@@ -14,8 +14,12 @@
 		412962BF9A4A6CB01F8402F8 /* HarmonyHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DCE81D04C681D5F9B5CDDB5 /* HarmonyHub.swift */; };
 		4F6CC36CAA1552AD6CA4BC4E /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */; };
 		4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1A7FDE801E7513FB16651A /* SettingsView.swift */; };
+		5394EFF9D50FC64A567AF3E9 /* ORFArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22870690084B3839144F4705 /* ORFArchive.swift */; };
+		539FA08A9131514A058FB7E5 /* StreamRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8214D0FBE6E007E4B7865A12 /* StreamRelay.swift */; };
+		553CA5E1393EFC8549DCFC69 /* ArchiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */; };
 		5C70236EAC237D8A5C3CC858 /* UPnPRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A266CB92CE7386C4AA80CF6D /* UPnPRenderer.swift */; };
 		5D335EB48117B77DB47EB7CB /* DeviceControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */; };
+		65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */; };
 		6D9E9C0EBC5F13E7AF1E2AD0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DFD54EDCE7FE71DB5F534459 /* PrivacyInfo.xcprivacy */; };
 		6F6AC4F504DD64B7DE3DCEB7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 53B013115C86B76C59831A0E /* Localizable.xcstrings */; };
 		83054CF2992761F79507D83E /* MicromegaControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */; };
@@ -26,6 +30,7 @@
 		C0E59477C68D98F3482C0CA1 /* UPnPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52320CB01D9584F611F178F1 /* UPnPTests.swift */; };
 		C6DFAD2537C6E7D4DB83ED10 /* DiscoveryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */; };
 		D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379BD8E9B2174244AE240E8A /* NetworkScanner.swift */; };
+		D7E15550C5482221587E0B1A /* StreamRelayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */; };
 		DA0CE932E376610F8C0AD3FC /* RemoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F89317170C697334F0498375 /* RemoteView.swift */; };
 		DA5B47D35599AA3A9096EBF1 /* DeviceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7389B0016B4220E1041F425 /* DeviceViewModel.swift */; };
 		E54C90BF491B192F1A4667E2 /* LyrionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */; };
@@ -54,6 +59,8 @@
 /* Begin PBXFileReference section */
 		18E6004366E3C4210E24FB4F /* HarmonyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarmonyTests.swift; sourceTree = "<group>"; };
 		1B1A7FDE801E7513FB16651A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		22870690084B3839144F4705 /* ORFArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ORFArchive.swift; sourceTree = "<group>"; };
+		29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRelayTests.swift; sourceTree = "<group>"; };
 		30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
 		379BD8E9B2174244AE240E8A /* NetworkScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkScanner.swift; sourceTree = "<group>"; };
 		45F5746A8E0D04191A6038C3 /* MicromegaControl.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MicromegaControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -66,9 +73,12 @@
 		5D3AE34422E568B083384629 /* DemoAmplifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoAmplifier.swift; sourceTree = "<group>"; };
 		7863D724A7E907F7306B404D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicromegaControlApp.swift; sourceTree = "<group>"; };
+		809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
+		8214D0FBE6E007E4B7865A12 /* StreamRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRelay.swift; sourceTree = "<group>"; };
 		821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryViewModel.swift; sourceTree = "<group>"; };
 		9DCE81D04C681D5F9B5CDDB5 /* HarmonyHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarmonyHub.swift; sourceTree = "<group>"; };
 		A266CB92CE7386C4AA80CF6D /* UPnPRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UPnPRenderer.swift; sourceTree = "<group>"; };
+		A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveTests.swift; sourceTree = "<group>"; };
 		B997CF4A40FAED491C9B88D4 /* RadioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioView.swift; sourceTree = "<group>"; };
 		BADA90EC92A75E15F9F2CF40 /* MicromegaControlUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioDirectory.swift; sourceTree = "<group>"; };
@@ -92,7 +102,9 @@
 				9DCE81D04C681D5F9B5CDDB5 /* HarmonyHub.swift */,
 				C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */,
 				379BD8E9B2174244AE240E8A /* NetworkScanner.swift */,
+				22870690084B3839144F4705 /* ORFArchive.swift */,
 				BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */,
+				8214D0FBE6E007E4B7865A12 /* StreamRelay.swift */,
 				A266CB92CE7386C4AA80CF6D /* UPnPRenderer.swift */,
 			);
 			path = Network;
@@ -119,6 +131,7 @@
 		828E7C9056A833C8682D9BCF /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */,
 				7863D724A7E907F7306B404D /* ContentView.swift */,
 				DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */,
 				4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */,
@@ -194,7 +207,9 @@
 		F9DEC3607E694D2BA4C65E4D /* MicromegaControlTests */ = {
 			isa = PBXGroup;
 			children = (
+				A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */,
 				18E6004366E3C4210E24FB4F /* HarmonyTests.swift */,
+				29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */,
 				52320CB01D9584F611F178F1 /* UPnPTests.swift */,
 			);
 			path = MicromegaControlTests;
@@ -324,7 +339,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */,
 				26D8FE408DE4470AE301BEEC /* HarmonyTests.swift in Sources */,
+				D7E15550C5482221587E0B1A /* StreamRelayTests.swift in Sources */,
 				C0E59477C68D98F3482C0CA1 /* UPnPTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -333,6 +350,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				553CA5E1393EFC8549DCFC69 /* ArchiveView.swift in Sources */,
 				209ED8D671BF0E8AB138E3EA /* ContentView.swift in Sources */,
 				F6AFFABBF010D1BC13128556 /* DemoAmplifier.swift in Sources */,
 				8817F838AC7273B87D09B4E8 /* Device.swift in Sources */,
@@ -346,10 +364,12 @@
 				83054CF2992761F79507D83E /* MicromegaControlApp.swift in Sources */,
 				D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */,
 				4F6CC36CAA1552AD6CA4BC4E /* NowPlayingView.swift in Sources */,
+				5394EFF9D50FC64A567AF3E9 /* ORFArchive.swift in Sources */,
 				9D2900F0EDEAAFD4E6DB9739 /* RadioDirectory.swift in Sources */,
 				E8B2821472A8B0F4F2001711 /* RadioView.swift in Sources */,
 				DA0CE932E376610F8C0AD3FC /* RemoteView.swift in Sources */,
 				4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */,
+				539FA08A9131514A058FB7E5 /* StreamRelay.swift in Sources */,
 				5C70236EAC237D8A5C3CC858 /* UPnPRenderer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

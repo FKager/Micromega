@@ -171,6 +171,21 @@ final class DeviceViewModel: ObservableObject {
     /// Plays a list of songs (or one station) starting at `index`.
     func play(_ items: [PlayItem], startAt index: Int = 0) {
         guard items.indices.contains(index) else { return }
+        // https recordings (ORF archive) reach the amplifier through the app.
+        if items.contains(where: { StreamRelay.needsRelay($0.url) }) {
+            Task {
+                do {
+                    let relayed = try await StreamRelay.shared.prepare(items)
+                    queue = relayed
+                    queueIndex = index
+                    await startCurrent()
+                    announce(String(localized: "Playing \(items[index].title)"))
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+            }
+            return
+        }
         queue = items
         queueIndex = index
         Task {

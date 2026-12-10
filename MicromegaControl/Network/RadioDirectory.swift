@@ -8,18 +8,42 @@ import Foundation
 /// certificates of https streams.
 enum RadioDirectory {
 
-    static let builtIn: [PlayItem] = [
+    static let orf: [PlayItem] = [
         station("orf-oe1", "Ö1", "ORF", "http://orf-live.ors-shoutcast.at/oe1-q2a"),
         station("orf-oe3", "Hitradio Ö3", "ORF", "http://orf-live.ors-shoutcast.at/oe3-q2a"),
         station("orf-fm4", "FM4", "ORF", "http://orf-live.ors-shoutcast.at/fm4-q2a"),
         station("orf-stm", "Radio Steiermark", "ORF", "http://orf-live.ors-shoutcast.at/stm-q2a"),
         station("orf-wie", "Radio Wien", "ORF", "http://orf-live.ors-shoutcast.at/wie-q2a"),
+        station("orf-noe", "Radio Niederösterreich", "ORF", "http://orf-live.ors-shoutcast.at/noe-q2a"),
+        station("orf-ooe", "Radio Oberösterreich", "ORF", "http://orf-live.ors-shoutcast.at/ooe-q2a"),
+        station("orf-bgl", "Radio Burgenland", "ORF", "http://orf-live.ors-shoutcast.at/bgl-q2a"),
+        station("orf-ktn", "Radio Kärnten", "ORF", "http://orf-live.ors-shoutcast.at/ktn-q2a"),
+        station("orf-sbg", "Radio Salzburg", "ORF", "http://orf-live.ors-shoutcast.at/sbg-q2a"),
+        station("orf-tir", "Radio Tirol", "ORF", "http://orf-live.ors-shoutcast.at/tir-q2a"),
+        station("orf-vbg", "Radio Vorarlberg", "ORF", "http://orf-live.ors-shoutcast.at/vbg-q2a"),
+    ]
+
+    static let others: [PlayItem] = [
+        station("kronehit", "Kronehit", "", "http://onair.krone.at/kronehit.mp3"),
+        station("antenne-stmk", "Antenne Steiermark", "", "http://live.antenne.at/as"),
         station("dlf", "Deutschlandfunk", "Deutschlandradio", "http://st01.dlf.de/dlf/01/128/mp3/stream.mp3"),
         station("dlf-kultur", "Deutschlandfunk Kultur", "Deutschlandradio", "http://st02.dlf.de/dlf/02/128/mp3/stream.mp3"),
+        station("dlf-nova", "Deutschlandfunk Nova", "Deutschlandradio", "http://st03.dlf.de/dlf/03/128/mp3/stream.mp3"),
+        station("br-klassik", "BR-Klassik", "BR", "http://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid"),
+        station("bayern2", "Bayern 2", "BR", "http://dispatcher.rndfnk.com/br/br2/live/mp3/mid"),
+        station("wdr3", "WDR 3", "WDR", "http://wdr-wdr3-live.icecast.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3"),
+        station("wdr5", "WDR 5", "WDR", "http://wdr-wdr5-live.icecast.wdr.de/wdr/wdr5/live/mp3/128/stream.mp3"),
+        station("swr2", "SWR2", "SWR", "http://liveradio.swr.de/sw282p3/swr2/"),
         station("ndr-kultur", "NDR Kultur", "NDR", "http://icecast.ndr.de/ndr/ndrkultur/live/mp3/128/stream.mp3"),
+        station("ndr-info", "NDR Info", "NDR", "http://icecast.ndr.de/ndr/ndrinfo/hamburg/mp3/128/stream.mp3"),
+        station("srf2", "Radio SRF 2 Kultur", "SRG SSR", "http://stream.srg-ssr.ch/m/drs2/mp3_128"),
         station("rsc", "Radio Swiss Classic", "SRG SSR", "http://stream.srg-ssr.ch/m/rsc_de/mp3_128"),
+        station("rsj", "Radio Swiss Jazz", "SRG SSR", "http://stream.srg-ssr.ch/m/rsj/mp3_128"),
+        station("rsp", "Radio Swiss Pop", "SRG SSR", "http://stream.srg-ssr.ch/m/rsp/mp3_128"),
         station("klassikradio", "Klassik Radio", "", "http://stream.klassikradio.de/live/mp3-128/"),
     ]
+
+    static var builtIn: [PlayItem] { orf + others }
 
     private static func station(_ id: String, _ name: String, _ provider: String, _ url: String) -> PlayItem {
         PlayItem(id: "radio-\(id)", title: name, artist: provider, url: URL(string: url)!, isRadio: true)

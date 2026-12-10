@@ -38,7 +38,18 @@ http://<hub>:8088/` with `setup.account?getProvisionInfo` gives the hub id, then
 their commands) and `engine?holdAction` (press/release). The amplifier must be set up in the
 Harmony app first. Debug builds simulate a hub with `-demo YES -demoHarmony YES`.
 
-Radio: built-in station list (ORF, Deutschlandfunk, …) plus search in radio-browser.info.
+Radio: built-in station list (all ORF stations, Deutschlandfunk, BR, WDR, SWR, NDR, SRG, …) plus
+search in radio-browser.info.
+
+Listen again: past programs of **Ö1** and **Radio Steiermark** (about 30 days) from the ORF audio
+API, `https://audioapi.orf.at/<oe1|stm>/api/json/current/broadcasts/<yyyymmdd>` (list) and the
+broadcast's `href` (detail with `streams[].loopStreamId`). Recordings are https only:
+`https://loopstream01.apa.at/?channel=oe1&id=<id>` and
+`https://loopstreamoe2st.apa.at/?channel=oe2st&id=<id>`. Because the M-One cannot play https, the
+app runs a small http server (`StreamRelay`, random port): the amplifier fetches
+`http://<phone>:<port>/r/<token>.mp3` and the app passes on the https download, including Range
+requests. Only registered recordings are served. The app has to stay open while a recording plays;
+the screen does not lock by itself during that time.
 
 ---
 
