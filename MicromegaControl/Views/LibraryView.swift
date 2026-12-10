@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Browses the Lyrion Music Server: artists, albums, songs and search.
+/// Browses the Lyrion Music Server: artists, albums, genres, songs and search.
 /// Choosing a song plays its album from that song on the amplifier.
 struct LibraryView: View {
     @ObservedObject var vm: DeviceViewModel
@@ -54,6 +54,9 @@ private struct LibraryHome: View {
                     }
                     NavigationLink { AlbumsView(client: client, artist: nil, play: play) } label: {
                         Label("Albums", systemImage: "square.stack")
+                    }
+                    NavigationLink { GenresView(client: client, play: play) } label: {
+                        Label("Genres", systemImage: "guitars")
                     }
                 }
             } else if isSearching {
@@ -144,6 +147,89 @@ private struct AlbumsView: View {
         .navigationTitle(artist.map { Text(verbatim: $0.name) } ?? Text("Albums"))
         .task {
             do { albums = try await client.albums(artistID: artist?.id) } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+private struct GenresView: View {
+    let client: LyrionClient
+    let play: PlayAction
+    @State private var genres: [LibraryGenre]?
+    @State private var error: String?
+
+    var body: some View {
+        LoadingList(items: genres, error: error) { genre in
+            NavigationLink { GenreView(client: client, genre: genre, play: play) } label: {
+                Text(verbatim: genre.name)
+            }
+        }
+        .navigationTitle("Genres")
+        .task {
+            do { genres = try await client.genres() } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+/// The albums of one genre, and all its songs in random order.
+private struct GenreView: View {
+    let client: LyrionClient
+    let genre: LibraryGenre
+    let play: PlayAction
+    @State private var albums: [LibraryAlbum]?
+    @State private var error: String?
+    @State private var isLoadingSongs = false
+
+    var body: some View {
+        List {
+            if let albums {
+                Section {
+                    Button(action: shuffle) {
+                        HStack(spacing: 12) {
+                            if isLoadingSongs {
+                                ProgressView().accessibilityHidden(true)
+                            } else {
+                                Image(systemName: "shuffle").accessibilityHidden(true)
+                            }
+                            Text("Shuffle play").fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundColor(.orange)
+                    }
+                    .disabled(albums.isEmpty || isLoadingSongs)
+                    .accessibilityHint("Plays songs of this genre in random order")
+                }
+                Section("Albums") {
+                    if albums.isEmpty { Text("Nothing found.").foregroundColor(.gray) }
+                    ForEach(albums) { album in
+                        NavigationLink { AlbumView(client: client, album: album, play: play) } label: {
+                            AlbumRow(album: album)
+                        }
+                    }
+                }
+            } else if let error {
+                Text(error).foregroundColor(.gray)
+            } else {
+                ProgressView().frame(maxWidth: .infinity).accessibilityLabel("Loading")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle(Text(verbatim: genre.name))
+        .task {
+            do { albums = try await client.albums(genre: genre) } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func shuffle() {
+        isLoadingSongs = true
+        Task {
+            defer { isLoadingSongs = false }
+            do {
+                let songs = try await client.shuffledTracks(genre: genre)
+                if !songs.isEmpty { play(songs, 0) }
+            } catch {
+                AccessibilityNotification.Announcement(error.localizedDescription).post()
+            }
         }
     }
 }

@@ -134,6 +134,8 @@ final class DemoAmplifier: URLProtocol {
         switch command.first {
         case "serverstatus": result = ["version": "9.1.1", "info total songs": 3]
         case "artists": result = ["artists_loop": [["id": 1, "artist": "Miles Davis"]]]
+        case "genres": result = ["genres_loop": [["id": 5, "genre": "Jazz"], ["id": 6, "genre": "Classical"],
+                                                 ["id": 7, "genre": "\u{5}Classical"]]]
         case "albums": result = ["albums_loop": [["id": 10, "album": "Kind of Blue", "artist": "Miles Davis", "year": 1959]]]
         case "titles":
             let titles = ["So What", "Freddie Freeloader", "Blue in Green"]

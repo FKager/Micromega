@@ -2,6 +2,13 @@ import Foundation
 
 struct LibraryArtist: Identifiable, Hashable { let id: Int; let name: String }
 struct LibraryAlbum: Identifiable, Hashable { let id: Int; let title: String; let artist: String; let year: Int }
+/// A genre; tags that differ only in invisible characters ("\u{5}Classical")
+/// are one genre with several server ids.
+struct LibraryGenre: Identifiable, Hashable {
+    let ids: [Int]
+    let name: String
+    var id: String { name }
+}
 
 enum LyrionError: LocalizedError {
     case unreachable
@@ -68,11 +75,61 @@ actor LyrionClient {
         var params = ["albums", "0", "5000", "tags:lay", "sort:album"]
         if let artistID { params.append("artist_id:\(artistID)") }
         if let search, !search.isEmpty { params.append("search:\(search)") }
-        return try await loop(params, key: "albums_loop").compactMap {
+        return try await albums(params)
+    }
+
+    private func albums(_ params: [String]) async throws -> [LibraryAlbum] {
+        try await loop(params, key: "albums_loop").compactMap {
             guard let id = Self.optionalInt($0["id"]) else { return nil }
             return LibraryAlbum(id: id, title: $0["album"] as? String ?? "", artist: $0["artist"] as? String ?? "",
                                 year: Self.int($0["year"]))
         }
+    }
+
+    /// All genres, by name.
+    func genres() async throws -> [LibraryGenre] {
+        let raw: [(Int, String)] = try await loop(["genres", "0", "5000"], key: "genres_loop").compactMap {
+            guard let id = Self.optionalInt($0["id"]), let name = $0["genre"] as? String else { return nil }
+            return (id, name)
+        }
+        return Self.mergeGenres(raw)
+    }
+
+    /// Removes invisible characters from genre names and joins genres whose
+    /// names are then the same.
+    static func mergeGenres(_ raw: [(id: Int, name: String)]) -> [LibraryGenre] {
+        var ids: [String: [Int]] = [:]
+        for (id, name) in raw {
+            let clean = String(String.UnicodeScalarView(name.unicodeScalars.filter {
+                !CharacterSet.controlCharacters.contains($0)
+            })).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !clean.isEmpty else { continue }
+            ids[clean, default: []].append(id)
+        }
+        return ids.map { LibraryGenre(ids: $0.value.sorted(), name: $0.key) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// The albums of a genre, by title.
+    func albums(genre: LibraryGenre) async throws -> [LibraryAlbum] {
+        var seen = Set<Int>()
+        var result: [LibraryAlbum] = []
+        for id in genre.ids {
+            for album in try await albums(["albums", "0", "5000", "tags:lay", "sort:album", "genre_id:\(id)"])
+            where seen.insert(album.id).inserted {
+                result.append(album)
+            }
+        }
+        return result.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    /// Up to `limit` songs of a genre, in random order.
+    func shuffledTracks(genre: LibraryGenre, limit: Int = 500) async throws -> [PlayItem] {
+        var songs: [PlayItem] = []
+        for id in genre.ids {
+            songs += try await tracks(["titles", "0", "5000", "genre_id:\(id)", "tags:altdoJ"])
+        }
+        return Array(songs.shuffled().prefix(limit))
     }
 
     func tracks(albumID: Int) async throws -> [PlayItem] {

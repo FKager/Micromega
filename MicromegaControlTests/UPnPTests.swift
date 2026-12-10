@@ -60,6 +60,14 @@ final class UPnPTests: XCTestCase {
         XCTAssertEqual(UPnPRenderer.seconds(nil), 0)
     }
 
+    /// The real server lists "Classical" twice, once with an invisible \u{5}.
+    func testGenresWithInvisibleCharactersAreJoined() {
+        let genres = LyrionClient.mergeGenres([(19, "Classical"), (26, "\u{5}Classical"), (34, "Jazz"),
+                                               (20, "avantgarde"), (40, "\u{5}")])
+        XCTAssertEqual(genres.map(\.name), ["avantgarde", "Classical", "Jazz"])
+        XCTAssertEqual(genres[1].ids, [19, 26])
+    }
+
     func testLyrionTypesMapToMIME() {
         XCTAssertEqual(LyrionClient.mimeType("flc"), "audio/flac")
         XCTAssertEqual(LyrionClient.mimeType("mp3"), "audio/mpeg")

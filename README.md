@@ -131,7 +131,7 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 - **Volume** (0–100, steps of 2) and **mute** over UPnP. Note: the M-One stores this network
   volume but does not change its loudness
 - **Radio**: built-in stations, worldwide search, own favorites ("Meine Sender")
-- **Music library** from the Lyrion Music Server: artists, albums, songs, search; plays whole albums
+- **Music library** from the Lyrion Music Server: artists, albums, genres (with shuffle play), songs, search; plays whole albums
 - **Now playing** with play/pause (stop for radio), previous/next
 - **Recent devices**, **auto-connect** to the last amplifier at launch
 - **VoiceOver first**: volume adjustable by swiping, states and track changes spoken, Dynamic
@@ -153,7 +153,7 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 
 ```
 UPnPRenderer    — actor: device description, SOAP calls to RenderingControl/AVTransport, DIDL-Lite
-LyrionClient    — actor: Lyrion JSON-RPC (artists, albums, songs, search)
+LyrionClient    — actor: Lyrion JSON-RPC (artists, albums, genres, songs, search)
 RadioDirectory  — built-in stations + radio-browser.info search
 NetworkScanner  — unicast SSDP sweep for players, HTTP probe for music servers
 StreamRelay     — local http server passing https archive recordings to the M-One

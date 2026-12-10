@@ -111,6 +111,24 @@ final class AccessibilityUITests: XCTestCase {
         waitForExpectations(timeout: 5)
     }
 
+    func testShufflePlayGenre() throws {
+        launchDemo()
+        app.buttons["Musiksammlung"].tap()
+        app.buttons["Genres"].tap()
+        let jazz = app.buttons["Jazz"]
+        XCTAssertTrue(jazz.waitForExistence(timeout: 5))
+        // "Classical" and "\u{5}Classical" are one genre.
+        XCTAssertEqual(app.buttons.matching(identifier: "Classical").count, 1)
+        jazz.tap()
+        let shuffle = app.buttons["Zufallswiedergabe"]
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Kind of Blue, Miles Davis"].exists)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+        shuffle.tap()
+        expectation(for: NSPredicate(format: "value ENDSWITH 'von 3'"), evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 5)
+    }
+
     // MARK: - Automated accessibility audits
 
     func testAuditControlScreen() throws {

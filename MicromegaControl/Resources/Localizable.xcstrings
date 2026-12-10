@@ -587,6 +587,16 @@
         }
       }
     },
+    "Genres": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genres"
+          }
+        }
+      }
+    },
     "IP address": {
       "localizations": {
         "de": {
@@ -1129,6 +1139,16 @@
         }
       }
     },
+    "Plays songs of this genre in random order": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt Titel dieses Genres in zufälliger Reihenfolge"
+          }
+        }
+      }
+    },
     "Plays this program on the amplifier": {
       "localizations": {
         "de": {
@@ -1415,6 +1435,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeigt die Sendungen der letzten 30 Tage"
+          }
+        }
+      }
+    },
+    "Shuffle play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zufallswiedergabe"
           }
         }
       }
