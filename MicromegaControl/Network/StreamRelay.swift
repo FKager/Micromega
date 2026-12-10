@@ -30,6 +30,9 @@ final class StreamRelay: @unchecked Sendable {
     var protocolClasses: [AnyClass]?
     /// Address the amplifier reaches the phone at; nil: the Wi-Fi address.
     var hostOverride: String?
+    /// How far past the downloaded part a request waits for the download
+    /// instead of starting it again there: a few seconds of downloading.
+    var lookahead = 4_000_000
 
     private let queue = DispatchQueue(label: "StreamRelay")
     private var listener: NWListener?
@@ -88,7 +91,7 @@ final class StreamRelay: @unchecked Sendable {
         }
         downloads[token]?.cancel()
         let download = RelayDownload(upstream: upstream, file: directory.appendingPathComponent(token),
-                                     queue: queue, protocolClasses: protocolClasses)
+                                     lookahead: lookahead, queue: queue, protocolClasses: protocolClasses)
         downloads[token] = download
         download.start()
         removeOldDownloads()
@@ -175,14 +178,22 @@ final class StreamRelay: @unchecked Sendable {
 }
 
 /// One recording, downloaded into a temporary file as fast as the network
-/// allows. The archive server drops a connection that stops reading for a
-/// minute, so the download must never wait for the amplifier, which reads
+/// allows. The archive servers drop a connection that stops reading for half
+/// a minute, so the download must never wait for the amplifier, which reads
 /// at playback speed. A broken download resumes where it stopped.
+///
+/// The file holds one stretch of the recording, from `base` on. A jump far
+/// ahead (Radio Steiermark's recordings run for hours) starts the download
+/// again from there instead of waiting for it to get there.
 final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     let upstream: URL
     let file: URL
-    /// Bytes in the file so far, always from the start of the recording.
+    /// Position in the recording of the file's first byte.
+    private(set) var base = 0
+    /// Bytes in the file so far.
     private(set) var received = 0
+    /// Position just after the last byte downloaded.
+    var end: Int { base + received }
     /// Length of the whole recording, once the server has said it.
     private(set) var total: Int?
     private(set) var contentType = "audio/mpeg"
@@ -194,19 +205,22 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
     var readers = 0
     var lastUsed = Date()
 
+    static let maxFailures = 5
+
+    private let lookahead: Int
     private let queue: DispatchQueue
     private let protocolClasses: [AnyClass]?
     private var session: URLSession?
+    private var task: URLSessionDataTask?
     private var writer: FileHandle?
     private var failures = 0
     private var waiters: [() -> Void] = []
     private var cancelled = false
 
-    static let maxFailures = 5
-
-    init(upstream: URL, file: URL, queue: DispatchQueue, protocolClasses: [AnyClass]?) {
+    init(upstream: URL, file: URL, lookahead: Int, queue: DispatchQueue, protocolClasses: [AnyClass]?) {
         self.upstream = upstream
         self.file = file
+        self.lookahead = lookahead
         self.queue = queue
         self.protocolClasses = protocolClasses
     }
@@ -216,21 +230,46 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
         FileManager.default.createFile(atPath: file.path, contents: nil)
         writer = try? FileHandle(forWritingTo: file)
         guard writer != nil else { return fail() }
-        let config = URLSessionConfiguration.ephemeral
-        config.protocolClasses = protocolClasses ?? config.protocolClasses
         let delegateQueue = OperationQueue()
         delegateQueue.underlyingQueue = queue
         delegateQueue.maxConcurrentOperationCount = 1
-        session = URLSession(configuration: config, delegate: self, delegateQueue: delegateQueue)
+        session = URLSession(configuration: configuration(), delegate: self, delegateQueue: delegateQueue)
         request()
+    }
+
+    private func configuration() -> URLSessionConfiguration {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = protocolClasses ?? config.protocolClasses
+        return config
     }
 
     private func request() {
         guard !cancelled else { return }
         var request = URLRequest(url: upstream, timeoutInterval: 30)
-        if received > 0 { request.setValue("bytes=\(received)-", forHTTPHeaderField: "Range") }
+        if end > 0 { request.setValue("bytes=\(end)-", forHTTPHeaderField: "Range") }
         request.setValue("MicromegaControl/1.1", forHTTPHeaderField: "User-Agent")
-        session?.dataTask(with: request).resume()
+        task = session?.dataTask(with: request)
+        task?.resume()
+    }
+
+    /// True when a reader at `offset` gets there by waiting.
+    func reaches(_ offset: Int) -> Bool {
+        offset >= base && offset <= end + lookahead
+    }
+
+    /// Starts the download again at `offset`, dropping what the file holds.
+    func restart(at offset: Int) {
+        guard !cancelled, writer != nil else { return }
+        task?.cancel()
+        task = nil
+        try? writer?.truncate(atOffset: 0)
+        base = offset
+        received = 0
+        finished = false
+        failed = false
+        failures = 0
+        request()
+        notify()
     }
 
     /// Calls `waiter` once, the next time more data arrives or the download ends.
@@ -240,10 +279,24 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
 
     /// Reads up to `count` bytes at `offset` from what has been downloaded.
     func read(at offset: Int, count: Int) -> Data? {
-        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        guard offset >= base, offset < end, let handle = try? FileHandle(forReadingFrom: file) else { return nil }
         defer { try? handle.close() }
-        try? handle.seek(toOffset: UInt64(offset))
-        return try? handle.read(upToCount: min(count, received - offset))
+        try? handle.seek(toOffset: UInt64(offset - base))
+        return try? handle.read(upToCount: min(count, end - offset))
+    }
+
+    /// Fetches a few bytes outside the downloaded stretch straight from the
+    /// server, e.g. the end of the file the amplifier reads for tags.
+    func fetch(_ range: ClosedRange<Int>, completion: @escaping (Data?) -> Void) {
+        var request = URLRequest(url: upstream, timeoutInterval: 30)
+        request.setValue("bytes=\(range.lowerBound)-\(range.upperBound)", forHTTPHeaderField: "Range")
+        request.setValue("MicromegaControl/1.1", forHTTPHeaderField: "User-Agent")
+        let session = URLSession(configuration: configuration())
+        session.dataTask(with: request) { [queue] data, response, _ in
+            session.finishTasksAndInvalidate()
+            let ok = (response as? HTTPURLResponse)?.statusCode == 206 && data?.count == range.count
+            queue.async { completion(ok ? data : nil) }
+        }.resume()
     }
 
     func cancel() {
@@ -272,13 +325,15 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        guard dataTask === task else { return completionHandler(.cancel) }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             completionHandler(.cancel)
             return fail()
         }
-        if http.statusCode == 200, received > 0 {
-            // The server ignored the Range header: start the file again.
+        if http.statusCode == 200, end > 0 {
+            // The server ignored the Range header: the answer starts at 0.
             try? writer?.truncate(atOffset: 0)
+            base = 0
             received = 0
         }
         if let range = http.value(forHTTPHeaderField: "Content-Range"),
@@ -294,7 +349,7 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard let writer, !cancelled else { return }
+        guard dataTask === task, let writer, !cancelled else { return }
         do {
             try writer.seekToEnd()
             try writer.write(contentsOf: data)
@@ -308,8 +363,9 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard !cancelled, !failed else { return }
-        if let total, received >= total {
+        guard task === self.task, !cancelled, !failed else { return }
+        self.task = nil
+        if let total, end >= total {
             finished = true
         } else if total == nil, error == nil {
             // No length given: the end of the answer is the end of the recording.
@@ -317,11 +373,12 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable
         } else {
             failures += 1
             guard failures <= Self.maxFailures else { return fail() }
-            queue.asyncAfter(deadline: .now() + .seconds(failures)) { [weak self] in self?.request() }
+            queue.asyncAfter(deadline: .now() + .seconds(failures)) { [weak self] in
+                guard let self, self.task == nil, !self.finished else { return }
+                self.request()
+            }
             return
         }
-        try? writer?.close()
-        writer = nil
         hasResponse = true
         notify()
     }
@@ -343,9 +400,12 @@ private final class RelayConnection: @unchecked Sendable {
     /// Next byte to send and the last byte to send (nil: to the end).
     private var offset = 0
     private var last: Int?
+    /// A short closed range: fetched from the server if it lies far outside the download.
+    private var isSmall = false
     private var closed = false
 
     private let chunk = 256 * 1024
+    private static let smallRead = 256_000
 
     init(_ connection: NWConnection, relay: StreamRelay, queue: DispatchQueue) {
         self.connection = connection
@@ -405,6 +465,7 @@ private final class RelayConnection: @unchecked Sendable {
                 status = 206
                 offset = range.lowerBound
                 last = min(range.upperBound, total - 1)
+                isSmall = last! - offset < Self.smallRead
                 lines.append("Content-Range: bytes \(offset)-\(last!)/\(total)")
             } else {
                 last = total - 1
@@ -427,7 +488,12 @@ private final class RelayConnection: @unchecked Sendable {
     private func pump() {
         guard let download, !closed else { return }
         if let last, offset > last { return finish() }
-        let end = min(download.received, (last ?? Int.max - 1) + 1)
+        if !download.reaches(offset) {
+            if isSmall, let last { return fetchDirectly(offset...last) }
+            // A jump far ahead or back: download from there.
+            download.restart(at: offset)
+        }
+        let end = min(download.end, (last ?? Int.max - 1) + 1)
         if end > offset {
             guard let data = download.read(at: offset, count: min(chunk, end - offset)), !data.isEmpty else { return close() }
             connection.send(content: data, completion: .contentProcessed { [weak self] error in
@@ -440,6 +506,14 @@ private final class RelayConnection: @unchecked Sendable {
             finish()
         } else {
             download.wait { [weak self] in self?.queue.async { self?.pump() } }
+        }
+    }
+
+    private func fetchDirectly(_ range: ClosedRange<Int>) {
+        download?.fetch(range) { [weak self] data in
+            guard let self, !self.closed else { return }
+            guard let data else { return self.close() }
+            self.connection.send(content: data, completion: .contentProcessed { [weak self] _ in self?.finish() })
         }
     }
 

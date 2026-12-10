@@ -47,8 +47,11 @@ broadcast's `href` (detail with `streams[].loopStreamId`). Recordings are https 
 `https://loopstream01.apa.at/?channel=oe1&id=<id>` and
 `https://loopstreamoe2st.apa.at/?channel=oe2st&id=<id>`. Because the M-One cannot play https, the
 app runs a small http server (`StreamRelay`, random port): the amplifier fetches
-`http://<phone>:<port>/r/<token>.mp3` and the app passes on the https download, including Range
-requests. Only registered recordings are served. The app has to stay open while a recording plays;
+`http://<phone>:<port>/r/<token>.mp3`. The loopstream servers reset a connection that stops reading
+for about 30 seconds, so the app downloads each recording at full speed into a temporary file
+(resuming after a reset) and serves the amplifier from it, Range requests included. A jump far
+ahead restarts the download there; a few bytes far away (tags) are fetched directly. Only
+registered recordings are served. The app has to stay open while a recording plays;
 the screen does not lock by itself during that time.
 
 ---

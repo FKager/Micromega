@@ -4,32 +4,56 @@ import XCTest
 /// Stands in for the https archive server.
 final class FakeUpstream: URLProtocol {
     static let body = Data((0..<3_000_000).map { UInt8($0 % 251) })
+    /// Range headers of the requests to slow.test, in order.
+    nonisolated(unsafe) static var ranges: [String?] = []
+    private var stopped = false
 
-    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "archive.test" }
+    /// archive.test answers at once; slow.test takes about two seconds, so
+    /// a request can get ahead of the download.
+    override class func canInit(with request: URLRequest) -> Bool {
+        ["archive.test", "slow.test"].contains(request.url?.host)
+    }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func stopLoading() {}
+    override func stopLoading() { stopped = true }
 
     override func startLoading() {
         let range = request.value(forHTTPHeaderField: "Range")
+        let slow = request.url?.host == "slow.test"
+        if slow { Self.ranges.append(range) }
         var status = 200
         var data = Self.body
         var headers = ["Content-Type": "audio/mpeg", "Accept-Ranges": "bytes"]
-        if let range, let from = Int(range.dropFirst("bytes=".count).split(separator: "-").first ?? "") {
+        if let range {
+            let parts = range.dropFirst("bytes=".count).split(separator: "-", omittingEmptySubsequences: false)
+            let from = Int(parts[0])!
+            let to = Int(parts[1]).map { $0 + 1 } ?? Self.body.count
             status = 206
-            data = Self.body.subdata(in: from..<Self.body.count)
-            headers["Content-Range"] = "bytes \(from)-\(Self.body.count - 1)/\(Self.body.count)"
+            data = Self.body.subdata(in: from..<to)
+            headers["Content-Range"] = "bytes \(from)-\(to - 1)/\(Self.body.count)"
         }
         headers["Content-Length"] = "\(data.count)"
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: "HTTP/1.1", headerFields: headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         // In pieces, the way a download arrives.
-        var offset = 0
-        while offset < data.count {
-            let end = min(offset + 65_536, data.count)
-            client?.urlProtocol(self, didLoad: data.subdata(in: offset..<end))
-            offset = end
+        guard slow else {
+            var offset = 0
+            while offset < data.count {
+                let end = min(offset + 65_536, data.count)
+                client?.urlProtocol(self, didLoad: data.subdata(in: offset..<end))
+                offset = end
+            }
+            client?.urlProtocolDidFinishLoading(self)
+            return
         }
-        client?.urlProtocolDidFinishLoading(self)
+        send(data, from: 0)
+    }
+
+    private func send(_ data: Data, from offset: Int) {
+        guard !stopped else { return }
+        guard offset < data.count else { client?.urlProtocolDidFinishLoading(self); return }
+        let end = min(offset + 65_536, data.count)
+        client?.urlProtocol(self, didLoad: data.subdata(in: offset..<end))
+        DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(40)) { self.send(data, from: end) }
     }
 }
 
@@ -137,6 +161,35 @@ final class StreamRelayTests: XCTestCase {
         XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
         XCTAssertEqual(data, FakeUpstream.body)
         XCTAssertEqual(FlakyUpstream.requests, [nil, "bytes=1000000-"])
+    }
+
+    /// A jump far past the download starts it again there instead of waiting.
+    func testJumpAheadDownloadsFromThere() async throws {
+        FakeUpstream.ranges = []
+        let relay = makeRelay()
+        relay.lookahead = 100_000
+        let url = try await relay.relayURL(for: URL(string: "https://slow.test/?id=s.mp3")!)
+        var request = URLRequest(url: url)
+        request.setValue("bytes=2000000-", forHTTPHeaderField: "Range")
+        let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 206)
+        XCTAssertEqual(data, FakeUpstream.body.subdata(in: 2_000_000..<FakeUpstream.body.count))
+        XCTAssertEqual(FakeUpstream.ranges, [nil, "bytes=2000000-"])
+    }
+
+    /// A few bytes far from the download (tags at the end) come straight from
+    /// the server; the download goes on.
+    func testSmallReadFarAwayIsFetchedDirectly() async throws {
+        FakeUpstream.ranges = []
+        let relay = makeRelay()
+        relay.lookahead = 100_000
+        let url = try await relay.relayURL(for: URL(string: "https://slow.test/?id=t.mp3")!)
+        var request = URLRequest(url: url)
+        request.setValue("bytes=2999872-2999999", forHTTPHeaderField: "Range")
+        let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 206)
+        XCTAssertEqual(data, FakeUpstream.body.subdata(in: 2_999_872..<3_000_000))
+        XCTAssertEqual(FakeUpstream.ranges, [nil, "bytes=2999872-2999999"])
     }
 
     func testUnknownAddressesAreRefused() async throws {
