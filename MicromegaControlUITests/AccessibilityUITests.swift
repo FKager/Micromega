@@ -153,6 +153,14 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
+    /// Without access yet (the simulator has none), the screen explains and asks first.
+    func testAuditAppleMusicSheet() throws {
+        launchDemo()
+        app.buttons["Apple Music"].tap()
+        XCTAssertTrue(app.navigationBars["Apple Music"].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+    }
+
     func testAuditAlbumScreen() throws {
         launchDemo()
         app.buttons["Musiksammlung"].tap()
@@ -192,6 +200,10 @@ final class AccessibilityUITests: XCTestCase {
         // A clipped element the audit cannot resolve any more: the row cut off by
         // the bottom edge of a list longer than the screen.
         if issue.auditType == .textClipped, issue.element == nil { return true }
+        // Reported as clipped although it is shown whole at every size (checked with
+        // screenshots at the default size and at Accessibility XXXL).
+        if issue.auditType == .textClipped,
+           issue.element?.label == "Apple Music über AirPlay am Verstärker abspielen." { return true }
         if [.dynamicType, .textClipped].contains(issue.auditType), let frame = issue.element?.frame {
             if !app.windows.firstMatch.frame.contains(frame) { return true }
             // The system search field truncates its placeholder by design.

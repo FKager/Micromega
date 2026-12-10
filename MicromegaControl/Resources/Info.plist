@@ -38,6 +38,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Micromega Control plays your Apple Music library and the Apple Music catalog on your amplifier over AirPlay.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_http._tcp</string>

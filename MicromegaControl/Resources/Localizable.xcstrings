@@ -77,6 +77,16 @@
         }
       }
     },
+    "%lld results found": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Ergebnisse gefunden"
+          }
+        }
+      }
+    },
     "%lld stations found": {
       "localizations": {
         "de": {
@@ -147,12 +157,32 @@
         }
       }
     },
+    "AirPlay output": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirPlay-Ausgabe"
+          }
+        }
+      }
+    },
     "Albums": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Alben"
+          }
+        }
+      }
+    },
+    "Allow access to Apple Music": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf Apple Music erlauben"
           }
         }
       }
@@ -197,12 +227,52 @@
         }
       }
     },
+    "Apple Music": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music"
+          }
+        }
+      }
+    },
+    "Apple Music cannot play this: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music kann das nicht abspielen: %@"
+          }
+        }
+      }
+    },
+    "Apple Music does not answer. Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music antwortet nicht. Bitte später noch einmal versuchen."
+          }
+        }
+      }
+    },
     "Artist, album or song": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Interpret, Album oder Titel"
+          }
+        }
+      }
+    },
+    "Artist, album, song or playlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interpret, Album, Titel oder Playlist"
           }
         }
       }
@@ -257,6 +327,16 @@
         }
       }
     },
+    "Choose AirPlay output": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirPlay-Ausgabe wählen"
+          }
+        }
+      }
+    },
     "Choose radio or music library": {
       "localizations": {
         "de": {
@@ -273,6 +353,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitte unten den Verstärker wählen"
+          }
+        }
+      }
+    },
+    "Choose your amplifier with AirPlay. iOS usually remembers it for the next time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle deinen Verstärker über AirPlay. iOS merkt sich die Wahl meistens für das nächste Mal."
           }
         }
       }
@@ -567,12 +657,32 @@
         }
       }
     },
+    "In my library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In meiner Mediathek"
+          }
+        }
+      }
+    },
     "In my stations": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "In meinen Sendern"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek"
           }
         }
       }
@@ -603,6 +713,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sendungen werden geladen …"
+          }
+        }
+      }
+    },
+    "Loading…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geladen …"
           }
         }
       }
@@ -649,6 +769,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "STUMM"
+          }
+        }
+      }
+    },
+    "Micromega Control has no access to Apple Music. You can allow it in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micromega Control hat keinen Zugriff auf Apple Music. Du kannst ihn in den Einstellungen erlauben."
           }
         }
       }
@@ -899,6 +1029,16 @@
         }
       }
     },
+    "Nothing here yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist noch nichts."
+          }
+        }
+      }
+    },
     "Nothing playing": {
       "localizations": {
         "de": {
@@ -959,12 +1099,32 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
+          }
+        }
+      }
+    },
     "Or enter the address": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Oder Adresse eingeben"
+          }
+        }
+      }
+    },
+    "Output": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe"
           }
         }
       }
@@ -999,12 +1159,32 @@
         }
       }
     },
+    "Play Apple Music on the amplifier over AirPlay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music über AirPlay am Verstärker abspielen."
+          }
+        }
+      }
+    },
     "Play album": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Album abspielen"
+          }
+        }
+      }
+    },
+    "Play all": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle abspielen"
           }
         }
       }
@@ -1025,6 +1205,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Spielt %@"
+          }
+        }
+      }
+    },
+    "Playlists": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists"
+          }
+        }
+      }
+    },
+    "Plays on the amplifier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt am Verstärker ab"
           }
         }
       }
@@ -1145,6 +1345,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zuletzt verwendete Verstärker"
+          }
+        }
+      }
+    },
+    "Recently played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gespielt"
           }
         }
       }
@@ -1601,6 +1811,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieses Gerät ist kein Netzwerk-Player."
+          }
+        }
+      }
+    },
+    "This iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses iPhone"
           }
         }
       }

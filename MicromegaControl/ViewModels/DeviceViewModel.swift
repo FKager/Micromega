@@ -1,4 +1,5 @@
 import Foundation
+import MusicKit
 import SwiftUI
 
 @MainActor
@@ -23,6 +24,13 @@ final class DeviceViewModel: ObservableObject {
     @Published private(set) var queue: [PlayItem] = []
     @Published private(set) var queueIndex = 0
     @Published var errorMessage: String?
+
+    /// What the playback controls act on: the amplifier's own network player
+    /// (radio, music server, ORF archive) or Apple Music, which the phone
+    /// plays and sends to the amplifier over AirPlay.
+    enum Source { case amplifier, appleMusic }
+    @Published private(set) var source: Source = .amplifier
+    @Published private(set) var appleMusicArtwork: Artwork?
 
     // Harmony Hub: infrared control of the amplifier itself (volume, power, inputs).
     @Published private(set) var harmonyDevices: [HarmonyDevice] = []
@@ -126,6 +134,15 @@ final class DeviceViewModel: ObservableObject {
             connection = .connected
             announce(String(localized: "Connection restored"))
         }
+        if source == .appleMusic {
+            refreshAppleMusic()
+            async let v = try? renderer.volume()
+            async let m = try? renderer.isMuted()
+            let (vol, mute) = await (v, m)
+            if let vol, !held("volume") { volume = vol }
+            if let mute, !held("mute") { isMuted = mute }
+            return
+        }
         if !held("transport") { transport = state }
 
         async let v = try? renderer.volume()
@@ -167,14 +184,17 @@ final class DeviceViewModel: ObservableObject {
     // MARK: - Playback
 
     var currentItem: PlayItem? { queue.indices.contains(queueIndex) ? queue[queueIndex] : nil }
-    var hasNext: Bool { queueIndex + 1 < queue.count }
+    var hasNext: Bool { source == .appleMusic || queueIndex + 1 < queue.count }
     var hasPrevious: Bool { queueIndex > 0 }
+    /// "Previous" restarts or goes back: for songs and recordings, not live radio.
+    var canGoBack: Bool { source == .appleMusic || (currentItem != nil && currentItem?.isRadio != true) }
     var isPlaying: Bool { transport == .playing || transport == .transitioning }
     var canPlay: Bool { currentItem != nil || !track.uri.isEmpty }
 
     /// Plays a list of songs (or one station) starting at `index`.
     func play(_ items: [PlayItem], startAt index: Int = 0) {
         guard items.indices.contains(index) else { return }
+        leaveAppleMusic()
         // https recordings (ORF archive) reach the amplifier through the app.
         if items.contains(where: { StreamRelay.needsRelay($0.url) }) {
             Task {
@@ -220,6 +240,12 @@ final class DeviceViewModel: ObservableObject {
     }
 
     func pause() {
+        if source == .appleMusic {
+            AppleMusic.player.pause()
+            transport = .paused
+            markEdited("transport")
+            return
+        }
         userStopped = true
         transport = currentItem?.isRadio == true ? .stopped : .paused
         markEdited("transport")
@@ -232,6 +258,12 @@ final class DeviceViewModel: ObservableObject {
     }
 
     func resume() {
+        if source == .appleMusic {
+            transport = .playing
+            markEdited("transport")
+            Task { do { try await AppleMusic.player.play() } catch { errorMessage = error.localizedDescription } }
+            return
+        }
         userStopped = false
         transport = .playing
         markEdited("transport")
@@ -241,6 +273,7 @@ final class DeviceViewModel: ObservableObject {
     }
 
     func stop() {
+        if source == .appleMusic { pause(); return }
         userStopped = true
         transport = .stopped
         markEdited("transport")
@@ -248,6 +281,13 @@ final class DeviceViewModel: ObservableObject {
     }
 
     func next() {
+        if source == .appleMusic {
+            Task {
+                try? await AppleMusic.player.skipToNextEntry()
+                refreshAppleMusic()
+            }
+            return
+        }
         guard hasNext else { return }
         queueIndex += 1
         Task { await startCurrent() }
@@ -255,6 +295,17 @@ final class DeviceViewModel: ObservableObject {
 
     /// Restarts the song when more than five seconds have played, else goes back one.
     func previous() {
+        if source == .appleMusic {
+            Task {
+                if AppleMusic.player.playbackTime > 5 {
+                    AppleMusic.player.restartCurrentEntry()
+                } else {
+                    try? await AppleMusic.player.skipToPreviousEntry()
+                }
+                refreshAppleMusic()
+            }
+            return
+        }
         if track.position > 5 || !hasPrevious {
             Task { await startCurrent() }
         } else {
@@ -269,7 +320,7 @@ final class DeviceViewModel: ObservableObject {
     var duration: Double { track.duration > 0 ? track.duration : (currentItem?.duration ?? 0) }
 
     /// Recordings and songs can jump; live radio cannot.
-    var canSeek: Bool { currentItem.map { !$0.isRadio } == true && duration > 0 }
+    var canSeek: Bool { (source == .appleMusic || currentItem.map { !$0.isRadio } == true) && duration > 0 }
 
     func skip(by seconds: Double) { seek(to: track.position + seconds) }
 
@@ -281,6 +332,10 @@ final class DeviceViewModel: ObservableObject {
         track.position = target
         markEdited("position")
         seekTask?.cancel()
+        if source == .appleMusic {
+            AppleMusic.player.playbackTime = target
+            return
+        }
         seekTask = Task {
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
@@ -303,6 +358,49 @@ final class DeviceViewModel: ObservableObject {
         let total = max(0, Int(seconds))
         let h = total / 3600, m = total / 60 % 60, s = total % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+
+    // MARK: - Apple Music
+
+    /// Called once Apple Music plays: the amplifier's own player stops, and
+    /// the controls follow Apple Music.
+    func startedAppleMusic() async {
+        source = .appleMusic
+        queue = []
+        queueIndex = 0
+        userStopped = true
+        try? await renderer.stop()
+        refreshAppleMusic()
+        if !track.title.isEmpty { announce(String(localized: "Playing \(track.title)")) }
+    }
+
+    /// Back to the amplifier's own player: Apple Music pauses so AirPlay
+    /// does not keep the amplifier busy.
+    private func leaveAppleMusic() {
+        guard source == .appleMusic else { return }
+        AppleMusic.player.pause()
+        source = .amplifier
+        appleMusicArtwork = nil
+    }
+
+    private func refreshAppleMusic() {
+        let player = AppleMusic.player
+        if !held("transport") {
+            switch player.state.playbackStatus {
+            case .playing, .seekingForward, .seekingBackward: transport = .playing
+            case .paused, .interrupted: transport = .paused
+            default: transport = .stopped
+            }
+        }
+        guard let entry = player.queue.currentEntry else { return }
+        var info = TrackInfo(title: entry.title, artist: entry.subtitle ?? "", uri: entry.id)
+        if case .song(let song) = entry.item {
+            info.album = song.albumTitle ?? ""
+            info.duration = song.duration ?? 0
+        }
+        info.position = held("position") ? track.position : player.playbackTime
+        track = info
+        appleMusicArtwork = entry.artwork
     }
 
     // MARK: - Volume
@@ -440,7 +538,7 @@ final class DeviceViewModel: ObservableObject {
 
     /// "Song 2 of 9" for albums, empty for radio and single songs.
     var queuePosition: String {
-        guard queue.count > 1 else { return "" }
+        guard source == .amplifier, queue.count > 1 else { return "" }
         return String(localized: "Song \(queueIndex + 1) of \(queue.count)")
     }
 }

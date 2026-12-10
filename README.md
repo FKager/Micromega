@@ -38,6 +38,14 @@ http://<hub>:8088/` with `setup.account?getProvisionInfo` gives the hub id, then
 their commands) and `engine?holdAction` (press/release). The amplifier must be set up in the
 Harmony app first. Debug builds simulate a hub with `-demo YES -demoHarmony YES`.
 
+Apple Music: copy protected, so the M-One cannot fetch it over UPnP. The app browses with MusicKit
+(library, recently played, catalog search) and plays through the system music player
+(`SystemMusicPlayer`, keeps playing when the app is closed); the M-One is chosen as **AirPlay** output
+with Apple's route picker. While Apple Music plays, the main screen's controls follow it; starting
+radio or the music server pauses it. Needs the **MusicKit** app service on the App ID
+(developer.apple.com → Identifiers → it.a11y.MicroController → App Services) and an Apple Music
+subscription for the catalog.
+
 Radio: built-in station list (all ORF stations, Deutschlandfunk, BR, WDR, SWR, NDR, SRG, …) plus
 search in radio-browser.info.
 

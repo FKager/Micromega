@@ -6,6 +6,7 @@ struct DeviceControlView: View {
 
     @State private var showRadio    = false
     @State private var showLibrary  = false
+    @State private var showAppleMusic = false
     @State private var showSettings = false
     @State private var showRemote   = false
     @State private var localVolume: Double = 0
@@ -15,7 +16,7 @@ struct DeviceControlView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AccessibilityFocusState private var focusedTrigger: Trigger?
-    private enum Trigger: Hashable { case radio, library, settings, remote }
+    private enum Trigger: Hashable { case radio, library, appleMusic, settings, remote }
 
     var body: some View {
         ZStack {
@@ -60,6 +61,9 @@ struct DeviceControlView: View {
         }
         .sheet(isPresented: $showLibrary, onDismiss: { restoreFocus(.library) }) {
             LibraryView(vm: vm)
+        }
+        .sheet(isPresented: $showAppleMusic, onDismiss: { restoreFocus(.appleMusic) }) {
+            AppleMusicView(vm: vm)
         }
         .sheet(isPresented: $showRemote, onDismiss: { restoreFocus(.remote) }) {
             RemoteView(vm: vm)
@@ -326,6 +330,15 @@ struct DeviceControlView: View {
                 action: { showLibrary = true }
             )
             .accessibilityFocused($focusedTrigger, equals: .library)
+            ControlTile(
+                icon: "applelogo",
+                label: "Apple Music",
+                isActive: vm.source == .appleMusic,
+                activeColor: .orange,
+                isToggle: false,
+                action: { showAppleMusic = true }
+            )
+            .accessibilityFocused($focusedTrigger, equals: .appleMusic)
         }
     }
 
@@ -418,7 +431,7 @@ struct DeviceControlView: View {
                     playbackButton(icon: "gobackward.15", size: 22, label: "Back 15 seconds") { vm.skip(by: -15) }
                 }
                 playbackButton(icon: "backward.fill", size: 22, label: "Previous",
-                               enabled: vm.currentItem != nil && vm.currentItem?.isRadio != true) { vm.previous() }
+                               enabled: vm.canGoBack) { vm.previous() }
                 playbackButton(icon: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "stop.fill" : "pause.fill") : "play.fill",
                                size: 44,
                                label: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "Stop" : "Pause") : "Play") {

@@ -1,3 +1,4 @@
+import MusicKit
 import SwiftUI
 
 struct NowPlayingView: View {
@@ -70,7 +71,9 @@ struct NowPlayingView: View {
 
     @ViewBuilder
     private var artworkView: some View {
-        if let url = vm.artworkURL {
+        if let artwork = vm.appleMusicArtwork {
+            ArtworkImage(artwork, width: 68, height: 68)
+        } else if let url = vm.artworkURL {
             AsyncImage(url: url) { phase in
                 switch phase {
                 case .success(let img):

@@ -1,2 +1,5 @@
 /* Permission prompt for local network access */
 "NSLocalNetworkUsageDescription" = "Micromega Control braucht Zugriff auf dein lokales Netzwerk, um deinen Micromega M-One und deinen Musikserver zu finden und zu steuern.";
+
+/* Permission prompt for Apple Music */
+"NSAppleMusicUsageDescription" = "Micromega Control spielt deine Apple-Music-Mediathek und den Apple-Music-Katalog über AirPlay auf deinem Verstärker ab.";
