@@ -118,6 +118,21 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
+    /// With the output still on AirPlay, the main screen offers the way back to the iPhone.
+    func testAirPlayBannerOffersBackToIPhone() throws {
+        app.launchArguments += ["-demoAirPlay", "YES"]
+        launchDemo()
+        let button = app.buttons["Zurück zum iPhone"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Der Ton geht über AirPlay an Micromega M-One, auch VoiceOver."].exists)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+    }
+
+    func testNoAirPlayBannerOnTheIPhone() {
+        launchDemo()
+        XCTAssertFalse(app.buttons["Zurück zum iPhone"].exists)
+    }
+
     func testAuditRadioSheet() throws {
         launchDemo()
         app.buttons["Radio"].tap()

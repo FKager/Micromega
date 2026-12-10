@@ -38,6 +38,13 @@ radio or the music server pauses it. Needs the **MusicKit** app service on the A
 (developer.apple.com → Identifiers → it.a11y.MicroController → App Services) and an Apple Music
 subscription for the catalog.
 
+The M-One speaks only the first AirPlay (it presents itself as an AirPort Express, `am=AirPort4,107`),
+so iOS sends **all** sound there while it is the output, VoiceOver included and about two seconds
+late; only AirPlay 2 receivers take music alone. iOS does not let apps change the output, so while
+the output is AirPlay and Apple Music is not playing, the main screen shows "Back to iPhone": Apple's
+AirPlay button, invisible, over a plain button, opening the output menu. Debug builds pretend an
+AirPlay output with `-demoAirPlay YES`.
+
 Radio: built-in station list (all ORF stations, Deutschlandfunk, BR, WDR, SWR, NDR, SRG, …) plus
 search in radio-browser.info.
 

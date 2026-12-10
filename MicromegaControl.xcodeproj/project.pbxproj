@@ -29,6 +29,7 @@
 		9D2900F0EDEAAFD4E6DB9739 /* RadioDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */; };
 		A3F86222B5FE25EE35B238CD /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */; };
 		C0E59477C68D98F3482C0CA1 /* UPnPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52320CB01D9584F611F178F1 /* UPnPTests.swift */; };
+		C30754EEF696AD76C10F0409 /* AirPlayOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5F4051EBDBF2E4EE776F2E /* AirPlayOutput.swift */; };
 		C6DFAD2537C6E7D4DB83ED10 /* DiscoveryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */; };
 		D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 379BD8E9B2174244AE240E8A /* NetworkScanner.swift */; };
 		D7E15550C5482221587E0B1A /* StreamRelayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */; };
@@ -92,6 +93,7 @@
 		F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 		F7389B0016B4220E1041F425 /* DeviceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceViewModel.swift; sourceTree = "<group>"; };
 		FB7B1853E783F49FEB774050 /* MicromegaControlTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC5F4051EBDBF2E4EE776F2E /* AirPlayOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayOutput.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -132,6 +134,7 @@
 		828E7C9056A833C8682D9BCF /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				FC5F4051EBDBF2E4EE776F2E /* AirPlayOutput.swift */,
 				EA60C0F083F87F1D7966B7AB /* AppleMusicView.swift */,
 				809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */,
 				7863D724A7E907F7306B404D /* ContentView.swift */,
@@ -349,6 +352,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C30754EEF696AD76C10F0409 /* AirPlayOutput.swift in Sources */,
 				902CFAEDDB482C7674BCE4AD /* AppleMusic.swift in Sources */,
 				1E16DB089A8B4628C24E086C /* AppleMusicView.swift in Sources */,
 				553CA5E1393EFC8549DCFC69 /* ArchiveView.swift in Sources */,

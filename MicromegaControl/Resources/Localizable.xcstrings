@@ -297,6 +297,16 @@
         }
       }
     },
+    "Back to iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zum iPhone"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "de": {
@@ -337,12 +347,12 @@
         }
       }
     },
-    "Choose your amplifier with AirPlay. iOS usually remembers it for the next time.": {
+    "Choose your amplifier with AirPlay. iOS usually remembers it for the next time. While AirPlay is on, all sound goes to the amplifier, VoiceOver too; when you are done, choose iPhone again (the main screen has a button for it).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle deinen Verstärker über AirPlay. iOS merkt sich die Wahl meistens für das nächste Mal."
+            "value": "Wähle deinen Verstärker über AirPlay. iOS merkt sich die Wahl meistens für das nächste Mal. Solange AirPlay an ist, geht aller Ton zum Verstärker, auch VoiceOver; wähle danach wieder iPhone (dafür gibt es einen Knopf auf dem Hauptbildschirm)."
           }
         }
       }
@@ -989,6 +999,16 @@
         }
       }
     },
+    "Opens the output menu. Choose iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Auswahl der Ausgabe. Wähle iPhone."
+          }
+        }
+      }
+    },
     "Or enter the address": {
       "localizations": {
         "de": {
@@ -1431,6 +1451,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Musik kommt direkt vom Musikserver zum Verstärker."
+          }
+        }
+      }
+    },
+    "Sound goes to %@ over AirPlay, VoiceOver too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ton geht über AirPlay an %@, auch VoiceOver."
+          }
+        }
+      }
+    },
+    "Sound still goes to %@ over AirPlay. Below the controls is a button to switch back to iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ton geht weiter über AirPlay an %@. Unter den Bedienelementen gibt es einen Knopf, um zum iPhone zurückzuschalten."
           }
         }
       }

@@ -10,6 +10,7 @@ struct DeviceControlView: View {
     @State private var showSettings = false
     @State private var localVolume: Double = 0
     @State private var isDragging = false
+    @StateObject private var output = AudioOutput()
     @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .largeTitle) private var volumeFontSize: CGFloat = 48
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -41,6 +42,9 @@ struct DeviceControlView: View {
                                 playbackControls
                             }
                             controlButtons
+                            if output.isAirPlay && !(vm.source == .appleMusic && vm.isPlaying) {
+                                AirPlayOutputBanner(deviceName: output.name)
+                            }
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 20)

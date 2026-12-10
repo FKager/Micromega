@@ -95,7 +95,7 @@ private struct AppleMusicHome: View {
                 } header: {
                     Text("Output")
                 } footer: {
-                    Text("Choose your amplifier with AirPlay. iOS usually remembers it for the next time.")
+                    Text("Choose your amplifier with AirPlay. iOS usually remembers it for the next time. While AirPlay is on, all sound goes to the amplifier, VoiceOver too; when you are done, choose iPhone again (the main screen has a button for it).")
                 }
                 Section("Library") {
                     NavigationLink { LibraryList<Playlist>(title: "Playlists", play: play) } label: {
@@ -489,16 +489,4 @@ private struct AirPlayRow: View {
             Task { @MainActor in output = AppleMusic.output }
         }
     }
-}
-
-private struct RoutePicker: UIViewRepresentable {
-    func makeUIView(context: Context) -> AVRoutePickerView {
-        let view = AVRoutePickerView()
-        view.activeTintColor = .systemOrange
-        view.tintColor = .white
-        view.prioritizesVideoDevices = false
-        return view
-    }
-
-    func updateUIView(_ uiView: AVRoutePickerView, context: Context) {}
 }

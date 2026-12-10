@@ -370,6 +370,10 @@ final class DeviceViewModel: ObservableObject {
         AppleMusic.player.pause()
         source = .amplifier
         appleMusicArtwork = nil
+        let output = AppleMusic.output
+        if output.isAirPlay {
+            announce(String(localized: "Sound still goes to \(output.name) over AirPlay. Below the controls is a button to switch back to iPhone."))
+        }
     }
 
     private func refreshAppleMusic() {
