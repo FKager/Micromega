@@ -1,6 +1,5 @@
 import Foundation
 import Network
-import UIKit
 
 enum RelayError: LocalizedError {
     case noWiFi
@@ -21,8 +20,8 @@ enum RelayError: LocalizedError {
 /// at full speed in a temporary file while the amplifier plays.
 ///
 /// Only addresses the app registered are served, so it is not an open proxy.
-/// Playback needs the app: while a recording is passed on, the screen does not
-/// lock by itself, and iOS gives the app some extra time in the background.
+/// Playback needs the app running: `BackgroundKeeper` keeps it running in the
+/// background while a recording is passed on.
 final class StreamRelay: @unchecked Sendable {
     static let shared = StreamRelay()
 
@@ -150,7 +149,7 @@ final class StreamRelay: @unchecked Sendable {
         connection.start()
     }
 
-    // MARK: - Keeping the app alive while passing on a recording
+    // MARK: - Keeping the app running while passing on a recording
 
     private var isActive = false
 
@@ -158,22 +157,7 @@ final class StreamRelay: @unchecked Sendable {
         let active = !connections.isEmpty
         guard active != isActive else { return }
         isActive = active
-        DispatchQueue.main.async { Self.setActive(active) }
-    }
-
-    @MainActor private static var backgroundTask: UIBackgroundTaskIdentifier = .invalid
-
-    @MainActor private static func setActive(_ active: Bool) {
-        UIApplication.shared.isIdleTimerDisabled = active
-        if active, backgroundTask == .invalid {
-            backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "StreamRelay") {
-                UIApplication.shared.endBackgroundTask(backgroundTask)
-                backgroundTask = .invalid
-            }
-        } else if !active, backgroundTask != .invalid {
-            UIApplication.shared.endBackgroundTask(backgroundTask)
-            backgroundTask = .invalid
-        }
+        Task { @MainActor in BackgroundKeeper.shared.setRelayActive(active) }
     }
 }
 

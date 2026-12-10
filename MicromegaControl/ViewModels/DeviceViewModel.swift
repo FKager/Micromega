@@ -81,10 +81,11 @@ final class DeviceViewModel: ObservableObject {
         pollTask = nil
     }
 
-    /// Pause polling while the app is in the background.
+    /// Pause polling while the app is in the background, unless it keeps
+    /// running for an archive recording: polling starts the next part.
     func setActive(_ active: Bool) {
         guard isConnected else { return }
-        if active { startPolling() } else { pollTask?.cancel(); pollTask = nil }
+        if active { startPolling() } else if !BackgroundKeeper.shared.isKeeping { pollTask?.cancel(); pollTask = nil }
     }
 
     private func startPolling() {

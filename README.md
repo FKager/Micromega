@@ -51,8 +51,12 @@ app runs a small http server (`StreamRelay`, random port): the amplifier fetches
 for about 30 seconds, so the app downloads each recording at full speed into a temporary file
 (resuming after a reset) and serves the amplifier from it, Range requests included. A jump far
 ahead restarts the download there; a few bytes far away (tags) are fetched directly. Only
-registered recordings are served. The app has to stay open while a recording plays;
-the screen does not lock by itself during that time.
+registered recordings are served. The phone serves the recording, so the app must keep running:
+while the relay passes one on (and ten minutes after, for pauses, seeking and the next part) it
+plays silence mixed with other audio (background mode `audio`), so playback goes on with the screen
+locked or another app in front, and the play queue still moves on. If the phone's output is AirPlay
+(e.g. still the M-One after Apple Music) the silence would take over that device, so the app then
+keeps the screen on instead and has to stay in front.
 
 ---
 
@@ -145,6 +149,8 @@ UPnPRenderer    — actor: device description, SOAP calls to RenderingControl/AV
 LyrionClient    — actor: Lyrion JSON-RPC (artists, albums, songs, search)
 RadioDirectory  — built-in stations + radio-browser.info search
 NetworkScanner  — unicast SSDP sweep for players, HTTP probe for music servers
+StreamRelay     — local http server passing https archive recordings to the M-One
+BackgroundKeeper — keeps the app running (silent audio) while the relay is in use
 DemoAmplifier   — DEBUG URLProtocol simulating player + server for UI tests
 DeviceViewModel — @Published state, 2-second polling, play queue, connection-loss detection
 DiscoveryViewModel — scan orchestration, saved players

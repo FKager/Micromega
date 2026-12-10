@@ -32,6 +32,7 @@ targets:
         NSLocalNetworkUsageDescription: Micromega Control needs access to your local network to find and control your Micromega M-One and your music server.
         NSAppleMusicUsageDescription: Micromega Control plays your Apple Music library and the Apple Music catalog on your amplifier over AirPlay.
         NSBonjourServices: [_http._tcp, _raop._tcp]
+        UIBackgroundModes: [audio]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSAllowsArbitraryLoads: true
