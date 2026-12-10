@@ -28,9 +28,8 @@ class DiscoveryViewModel: ObservableObject {
         scanTask = Task { [weak self] in
             // Look for a music server at the same time, if none is set yet.
             async let servers: Void = Self.findMusicServerIfNeeded()
-            async let hubs: Void = Self.findHarmonyHubIfNeeded()
             let renderers = await NetworkScanner.findRenderers()
-            _ = await (servers, hubs)
+            _ = await servers
             guard let self, !Task.isCancelled else { return }
             let devices = renderers.map { r in
                 // Keep the id of a known player so it stays one entry in "Recent".
@@ -48,13 +47,6 @@ class DiscoveryViewModel: ObservableObject {
         guard MusicServerSetting.address.isEmpty else { return }
         if let first = await NetworkScanner.findMusicServers().first {
             MusicServerSetting.address = first
-        }
-    }
-
-    private static func findHarmonyHubIfNeeded() async {
-        guard HarmonySetting.host.isEmpty else { return }
-        if let first = await NetworkScanner.findHarmonyHubs().first {
-            HarmonySetting.host = first
         }
     }
 

@@ -115,32 +115,6 @@ enum NetworkScanner {
         }
     }
 
-    // MARK: - Harmony Hub
-
-    /// Returns the addresses of all Harmony Hubs on the subnet (HTTP port 8088).
-    static func findHarmonyHubs(subnet: String? = nil) async -> [String] {
-        let prefix = subnet ?? localSubnet() ?? "192.168.1"
-        let hosts = (1...254).map { "\(prefix).\($0)" }
-        return await withTaskGroup(of: String?.self) { group in
-            var found: [String] = []
-            var iterator = hosts.makeIterator()
-            func addNext() -> Bool {
-                guard let host = iterator.next() else { return false }
-                group.addTask {
-                    guard !Task.isCancelled else { return nil }
-                    return (try? await HarmonyHub(host: host).provision()) != nil ? host : nil
-                }
-                return true
-            }
-            for _ in 0..<48 { if !addNext() { break } }
-            for await result in group {
-                if let r = result { found.append(r) }
-                _ = addNext()
-            }
-            return found.sorted()
-        }
-    }
-
     // MARK: - Subnet
 
     /// The local Wi-Fi subnet, e.g. "192.168.1".

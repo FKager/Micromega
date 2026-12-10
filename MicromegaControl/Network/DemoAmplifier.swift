@@ -98,30 +98,6 @@ final class DemoAmplifier: URLProtocol {
             + "<u:\(action)Response>\(fields)</u:\(action)Response></s:Body></s:Envelope>"
     }
 
-    // MARK: - Harmony
-
-    nonisolated(unsafe) static var harmonyPresses: [String] = []
-
-    static func harmonyPressed(_ name: String) {
-        lock.lock(); defer { lock.unlock() }
-        harmonyPresses.append(name)
-    }
-
-    static var harmonyDevices: [HarmonyDevice] {
-        func cmd(_ name: String, _ label: String) -> HarmonyCommand {
-            HarmonyCommand(name: name, label: label, action: #"{"command":"\#(name)","type":"IRCommand","deviceId":"1"}"#)
-        }
-        return [
-            HarmonyDevice(id: "2", label: "Fernseher", manufacturer: "Samsung", model: "TV", groups: []),
-            HarmonyDevice(id: "1", label: "Micromega Verstärker", manufacturer: "Micromega", model: "M-One", groups: [
-                HarmonyCommandGroup(name: "Power", commands: [cmd("PowerToggle", "Power Toggle")]),
-                HarmonyCommandGroup(name: "Volume", commands: [cmd("Mute", "Mute"), cmd("VolumeDown", "Volume Down"),
-                                                               cmd("VolumeUp", "Volume Up")]),
-                HarmonyCommandGroup(name: "Inputs", commands: [cmd("InputUsb", "Input Usb"), cmd("InputOptical1", "Input Optical 1")]),
-            ]),
-        ]
-    }
-
     // MARK: - ORF archive
 
     /// Two programs that ended an hour and two hours ago, each with one recording.

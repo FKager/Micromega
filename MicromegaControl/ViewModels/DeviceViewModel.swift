@@ -32,16 +32,6 @@ final class DeviceViewModel: ObservableObject {
     @Published private(set) var source: Source = .amplifier
     @Published private(set) var appleMusicArtwork: Artwork?
 
-    // Harmony Hub: infrared control of the amplifier itself (volume, power, inputs).
-    @Published private(set) var harmonyDevices: [HarmonyDevice] = []
-    @Published private(set) var harmonyDevice: HarmonyDevice?
-    @Published private(set) var harmonyStatus: HarmonyStatus = .off
-    private var harmony: HarmonyHub?
-
-    enum HarmonyStatus: Equatable {
-        case off, connecting, ready, noAmplifier, failed(String)
-    }
-
     /// Called when the device reports its real name so it can be persisted.
     var onDeviceUpdated: ((Device) -> Void)?
 
@@ -81,7 +71,6 @@ final class DeviceViewModel: ObservableObject {
             consecutiveFailures = 0
             await poll()
             startPolling()
-            await setUpHarmony()
         } catch {
             connection = .failed(error.localizedDescription)
         }
@@ -90,7 +79,6 @@ final class DeviceViewModel: ObservableObject {
     func disconnect() {
         pollTask?.cancel()
         pollTask = nil
-        if let harmony { Task { await harmony.close() } }
     }
 
     /// Pause polling while the app is in the background.
@@ -432,59 +420,6 @@ final class DeviceViewModel: ObservableObject {
             }
         }
     }
-
-    // MARK: - Harmony Hub
-
-    /// Connects to the saved hub and picks the amplifier among its devices:
-    /// the saved one, else the only device that looks like a Micromega.
-    func setUpHarmony() async {
-        if let old = harmony { await old.close() }
-        harmony = nil
-        harmonyDevice = nil
-        harmonyDevices = []
-        let host = HarmonySetting.host
-        guard !host.isEmpty else { harmonyStatus = .off; return }
-        let hub = HarmonyHub(host: host)
-        harmony = hub
-        harmonyStatus = .connecting
-        do {
-            let devices = try await hub.devices()
-            harmonyDevices = devices
-            let saved = devices.first { $0.id == HarmonySetting.deviceID }
-            let micromega = devices.filter(\.looksLikeMicromega)
-            if let device = saved ?? (micromega.count == 1 ? micromega[0] : nil) {
-                selectHarmonyDevice(device)
-            } else {
-                harmonyStatus = .noAmplifier
-            }
-        } catch {
-            harmonyStatus = .failed(error.localizedDescription)
-        }
-    }
-
-    func selectHarmonyDevice(_ device: HarmonyDevice) {
-        HarmonySetting.deviceID = device.id
-        harmonyDevice = device
-        harmonyStatus = .ready
-    }
-
-    /// Volume goes through the hub when the amplifier has volume commands there:
-    /// the network volume of the M-One does not change the loudness.
-    var usesInfraredVolume: Bool { harmonyDevice?.volumeUp != nil && harmonyDevice?.volumeDown != nil }
-
-    func press(_ command: HarmonyCommand?) {
-        guard let command, let harmony else { return }
-        Task {
-            do { try await harmony.press(command) } catch {
-                errorMessage = error.localizedDescription
-                harmonyStatus = .failed(error.localizedDescription)
-            }
-        }
-    }
-
-    func infraredVolume(up: Bool) { press(up ? harmonyDevice?.volumeUp : harmonyDevice?.volumeDown) }
-
-    var canTogglePower: Bool { harmonyDevice?.powerToggle != nil || harmonyDevice?.powerOn != nil }
 
     private func announce(_ text: String) {
         var message = AttributedString(text)
