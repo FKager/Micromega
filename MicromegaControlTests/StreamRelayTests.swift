@@ -4,7 +4,6 @@ import XCTest
 /// Stands in for the https archive server.
 final class FakeUpstream: URLProtocol {
     static let body = Data((0..<3_000_000).map { UInt8($0 % 251) })
-    nonisolated(unsafe) static var lastRange: String?
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "archive.test" }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -12,7 +11,6 @@ final class FakeUpstream: URLProtocol {
 
     override func startLoading() {
         let range = request.value(forHTTPHeaderField: "Range")
-        Self.lastRange = range
         var status = 200
         var data = Self.body
         var headers = ["Content-Type": "audio/mpeg", "Accept-Ranges": "bytes"]
@@ -35,11 +33,41 @@ final class FakeUpstream: URLProtocol {
     }
 }
 
+/// An archive server that breaks off its first answer after a megabyte,
+/// the way loopstream drops a connection.
+final class FlakyUpstream: URLProtocol {
+    nonisolated(unsafe) static var requests: [String?] = []
+
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "flaky.test" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func stopLoading() {}
+
+    override func startLoading() {
+        let range = request.value(forHTTPHeaderField: "Range")
+        Self.requests.append(range)
+        let body = FakeUpstream.body
+        let from = range.flatMap { Int($0.dropFirst("bytes=".count).split(separator: "-").first ?? "") } ?? 0
+        var headers = ["Content-Type": "audio/mpeg", "Content-Length": "\(body.count - from)"]
+        if range != nil { headers["Content-Range"] = "bytes \(from)-\(body.count - 1)/\(body.count)" }
+        let response = HTTPURLResponse(url: request.url!, statusCode: range == nil ? 200 : 206,
+                                       httpVersion: "HTTP/1.1", headerFields: headers)!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        if Self.requests.count == 1 {
+            client?.urlProtocol(self, didLoad: body.subdata(in: 0..<1_000_000))
+            client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+        } else {
+            client?.urlProtocol(self, didLoad: body.subdata(in: from..<body.count))
+            client?.urlProtocolDidFinishLoading(self)
+        }
+    }
+}
+
 final class StreamRelayTests: XCTestCase {
 
     private func makeRelay() -> StreamRelay {
-        let relay = StreamRelay()
-        relay.protocolClasses = [FakeUpstream.self]
+        let relay = StreamRelay(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("StreamRelayTests-\(UUID().uuidString)"))
+        relay.protocolClasses = [FakeUpstream.self, FlakyUpstream.self]
         relay.hostOverride = "127.0.0.1"
         return relay
     }
@@ -77,15 +105,38 @@ final class StreamRelayTests: XCTestCase {
         XCTAssertEqual(data, FakeUpstream.body)
     }
 
-    func testPassesRangeRequestsOn() async throws {
+    func testServesRangeRequests() async throws {
         let relay = makeRelay()
         let url = try await relay.relayURL(for: URL(string: "https://archive.test/?id=y.mp3")!)
         var request = URLRequest(url: url)
         request.setValue("bytes=1000000-", forHTTPHeaderField: "Range")
         let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
-        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 206)
-        XCTAssertEqual(FakeUpstream.lastRange, "bytes=1000000-")
+        let http = try XCTUnwrap(response as? HTTPURLResponse)
+        XCTAssertEqual(http.statusCode, 206)
+        XCTAssertEqual(http.value(forHTTPHeaderField: "Content-Range"),
+                       "bytes 1000000-\(FakeUpstream.body.count - 1)/\(FakeUpstream.body.count)")
         XCTAssertEqual(data, FakeUpstream.body.subdata(in: 1_000_000..<FakeUpstream.body.count))
+    }
+
+    func testServesAClosedRange() async throws {
+        let relay = makeRelay()
+        let url = try await relay.relayURL(for: URL(string: "https://archive.test/?id=w.mp3")!)
+        var request = URLRequest(url: url)
+        request.setValue("bytes=10-19", forHTTPHeaderField: "Range")
+        let (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 206)
+        XCTAssertEqual(data, FakeUpstream.body.subdata(in: 10..<20))
+    }
+
+    /// The archive server drops connections; the download resumes where it stopped.
+    func testResumesABrokenDownload() async throws {
+        FlakyUpstream.requests = []
+        let relay = makeRelay()
+        let url = try await relay.relayURL(for: URL(string: "https://flaky.test/?id=f.mp3")!)
+        let (data, response) = try await URLSession(configuration: .ephemeral).data(from: url)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertEqual(data, FakeUpstream.body)
+        XCTAssertEqual(FlakyUpstream.requests, [nil, "bytes=1000000-"])
     }
 
     func testUnknownAddressesAreRefused() async throws {

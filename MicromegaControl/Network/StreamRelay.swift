@@ -17,7 +17,8 @@ enum RelayError: LocalizedError {
 /// Plays https recordings on the M-One. Its network module has no working clock,
 /// so it cannot check https certificates. The app runs a small http server on
 /// the local network: the amplifier fetches `http://<phone>:<port>/r/<token>.mp3`
-/// and the app passes on the bytes it fetches from the https address.
+/// and the app serves it from a download of the https address, which goes on
+/// at full speed in a temporary file while the amplifier plays.
 ///
 /// Only addresses the app registered are served, so it is not an open proxy.
 /// Playback needs the app: while a recording is passed on, the screen does not
@@ -35,6 +36,17 @@ final class StreamRelay: @unchecked Sendable {
     private var port: UInt16?
     private var routes: [String: URL] = [:]
     private var connections: [ObjectIdentifier: RelayConnection] = [:]
+    private var downloads: [String: RelayDownload] = [:]
+    private let directory: URL
+
+    /// Downloads kept besides those being played, e.g. to seek back into.
+    private let keptDownloads = 2
+
+    init(directory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("StreamRelay")) {
+        self.directory = directory
+        try? FileManager.default.removeItem(at: directory)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
 
     /// True when the amplifier fetches `url` through the relay.
     static func needsRelay(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" }
@@ -63,12 +75,33 @@ final class StreamRelay: @unchecked Sendable {
         return URL(string: "http://\(host):\(port)/r/\(token).\(ext)")!
     }
 
-    /// The registered address for a request path like "/r/<token>.mp3". Runs on `queue`.
-    fileprivate func upstream(forPath path: String) -> URL? {
+    /// The download for a request path like "/r/<token>.mp3", started on first
+    /// use; nil for addresses the app did not register. Runs on `queue`.
+    fileprivate func download(forPath path: String) -> RelayDownload? {
         dispatchPrecondition(condition: .onQueue(queue))
         guard path.hasPrefix("/r/") else { return nil }
         let token = path.dropFirst(3).split(separator: ".").first.map(String.init) ?? ""
-        return routes[token]
+        guard let upstream = routes[token] else { return nil }
+        if let download = downloads[token], !(download.failed && download.readers == 0) {
+            download.lastUsed = Date()
+            return download
+        }
+        downloads[token]?.cancel()
+        let download = RelayDownload(upstream: upstream, file: directory.appendingPathComponent(token),
+                                     queue: queue, protocolClasses: protocolClasses)
+        downloads[token] = download
+        download.start()
+        removeOldDownloads()
+        return download
+    }
+
+    /// Deletes the least recently played downloads nobody is reading.
+    private func removeOldDownloads() {
+        let idle = downloads.filter { $0.value.readers == 0 }.sorted { $0.value.lastUsed > $1.value.lastUsed }
+        for (token, download) in idle.dropFirst(keptDownloads) {
+            download.cancel()
+            downloads[token] = nil
+        }
     }
 
     // MARK: - Listener
@@ -103,7 +136,7 @@ final class StreamRelay: @unchecked Sendable {
     }
 
     private func accept(_ nw: NWConnection) {
-        let connection = RelayConnection(nw, relay: self, queue: queue, protocolClasses: protocolClasses)
+        let connection = RelayConnection(nw, relay: self, queue: queue)
         let key = ObjectIdentifier(connection)
         connections[key] = connection
         updateActivity()
@@ -141,31 +174,183 @@ final class StreamRelay: @unchecked Sendable {
     }
 }
 
-/// One request of the amplifier: reads it, fetches the upstream address
-/// (passing on a Range header, so the amplifier can resume and seek) and
-/// streams the answer back, pausing the download while the amplifier is behind.
-private final class RelayConnection: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+/// One recording, downloaded into a temporary file as fast as the network
+/// allows. The archive server drops a connection that stops reading for a
+/// minute, so the download must never wait for the amplifier, which reads
+/// at playback speed. A broken download resumes where it stopped.
+final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    let upstream: URL
+    let file: URL
+    /// Bytes in the file so far, always from the start of the recording.
+    private(set) var received = 0
+    /// Length of the whole recording, once the server has said it.
+    private(set) var total: Int?
+    private(set) var contentType = "audio/mpeg"
+    /// The server has answered (or given up): `total` and `failed` are known.
+    private(set) var hasResponse = false
+    private(set) var finished = false
+    private(set) var failed = false
+    /// Connections currently served from this download.
+    var readers = 0
+    var lastUsed = Date()
+
+    private let queue: DispatchQueue
+    private let protocolClasses: [AnyClass]?
+    private var session: URLSession?
+    private var writer: FileHandle?
+    private var failures = 0
+    private var waiters: [() -> Void] = []
+    private var cancelled = false
+
+    static let maxFailures = 5
+
+    init(upstream: URL, file: URL, queue: DispatchQueue, protocolClasses: [AnyClass]?) {
+        self.upstream = upstream
+        self.file = file
+        self.queue = queue
+        self.protocolClasses = protocolClasses
+    }
+
+    func start() {
+        dispatchPrecondition(condition: .onQueue(queue))
+        FileManager.default.createFile(atPath: file.path, contents: nil)
+        writer = try? FileHandle(forWritingTo: file)
+        guard writer != nil else { return fail() }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = protocolClasses ?? config.protocolClasses
+        let delegateQueue = OperationQueue()
+        delegateQueue.underlyingQueue = queue
+        delegateQueue.maxConcurrentOperationCount = 1
+        session = URLSession(configuration: config, delegate: self, delegateQueue: delegateQueue)
+        request()
+    }
+
+    private func request() {
+        guard !cancelled else { return }
+        var request = URLRequest(url: upstream, timeoutInterval: 30)
+        if received > 0 { request.setValue("bytes=\(received)-", forHTTPHeaderField: "Range") }
+        request.setValue("MicromegaControl/1.1", forHTTPHeaderField: "User-Agent")
+        session?.dataTask(with: request).resume()
+    }
+
+    /// Calls `waiter` once, the next time more data arrives or the download ends.
+    func wait(_ waiter: @escaping () -> Void) {
+        waiters.append(waiter)
+    }
+
+    /// Reads up to `count` bytes at `offset` from what has been downloaded.
+    func read(at offset: Int, count: Int) -> Data? {
+        guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        defer { try? handle.close() }
+        try? handle.seek(toOffset: UInt64(offset))
+        return try? handle.read(upToCount: min(count, received - offset))
+    }
+
+    func cancel() {
+        cancelled = true
+        session?.invalidateAndCancel()
+        session = nil
+        try? writer?.close()
+        writer = nil
+        try? FileManager.default.removeItem(at: file)
+        notify()
+    }
+
+    private func notify() {
+        let waiters = self.waiters
+        self.waiters = []
+        waiters.forEach { $0() }
+    }
+
+    private func fail() {
+        failed = true
+        hasResponse = true
+        notify()
+    }
+
+    // MARK: URLSessionDataDelegate
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            completionHandler(.cancel)
+            return fail()
+        }
+        if http.statusCode == 200, received > 0 {
+            // The server ignored the Range header: start the file again.
+            try? writer?.truncate(atOffset: 0)
+            received = 0
+        }
+        if let range = http.value(forHTTPHeaderField: "Content-Range"),
+           let size = range.split(separator: "/").last.flatMap({ Int($0) }) {
+            total = size
+        } else if http.statusCode == 200, http.expectedContentLength > 0 {
+            total = Int(http.expectedContentLength)
+        }
+        if let type = http.value(forHTTPHeaderField: "Content-Type") { contentType = type }
+        hasResponse = true
+        completionHandler(.allow)
+        notify()
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard let writer, !cancelled else { return }
+        do {
+            try writer.seekToEnd()
+            try writer.write(contentsOf: data)
+        } catch {
+            dataTask.cancel()
+            return fail()
+        }
+        received += data.count
+        failures = 0
+        notify()
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        guard !cancelled, !failed else { return }
+        if let total, received >= total {
+            finished = true
+        } else if total == nil, error == nil {
+            // No length given: the end of the answer is the end of the recording.
+            finished = true
+        } else {
+            failures += 1
+            guard failures <= Self.maxFailures else { return fail() }
+            queue.asyncAfter(deadline: .now() + .seconds(failures)) { [weak self] in self?.request() }
+            return
+        }
+        try? writer?.close()
+        writer = nil
+        hasResponse = true
+        notify()
+    }
+}
+
+/// One request of the amplifier: reads it and serves the requested bytes
+/// from the recording's download, waiting where the download has not got to yet.
+/// Sends one piece at a time, so it goes at the pace the amplifier reads.
+private final class RelayConnection: @unchecked Sendable {
     var onClose: (() -> Void)?
 
     private let connection: NWConnection
     private weak var relay: StreamRelay?
     private let queue: DispatchQueue
-    private let protocolClasses: [AnyClass]?
-    private var session: URLSession?
-    private var task: URLSessionDataTask?
+    private var download: RelayDownload?
     private var request = Data()
     private var isHead = false
-    private var pending = 0
+    private var rangeHeader: String?
+    /// Next byte to send and the last byte to send (nil: to the end).
+    private var offset = 0
+    private var last: Int?
     private var closed = false
 
-    private let highWater = 2_000_000
-    private let lowWater = 500_000
+    private let chunk = 256 * 1024
 
-    init(_ connection: NWConnection, relay: StreamRelay, queue: DispatchQueue, protocolClasses: [AnyClass]?) {
+    init(_ connection: NWConnection, relay: StreamRelay, queue: DispatchQueue) {
         self.connection = connection
         self.relay = relay
         self.queue = queue
-        self.protocolClasses = protocolClasses
     }
 
     func start() {
@@ -195,63 +380,87 @@ private final class RelayConnection: NSObject, URLSessionDataDelegate, @unchecke
 
     private func handle(_ head: RelayRequest) {
         guard head.method == "GET" || head.method == "HEAD" else { return respond(status: 405) }
-        guard let upstream = relay?.upstream(forPath: head.path) else { return respond(status: 404) }
+        guard let download = relay?.download(forPath: head.path) else { return respond(status: 404) }
+        self.download = download
+        download.readers += 1
         isHead = head.method == "HEAD"
-        var request = URLRequest(url: upstream, timeoutInterval: 30)
-        request.httpMethod = head.method
-        if let range = head.headers["range"] { request.setValue(range, forHTTPHeaderField: "Range") }
-        request.setValue("MicromegaControl/1.1", forHTTPHeaderField: "User-Agent")
-        let config = URLSessionConfiguration.ephemeral
-        config.protocolClasses = protocolClasses ?? config.protocolClasses
-        let delegateQueue = OperationQueue()
-        delegateQueue.underlyingQueue = queue
-        delegateQueue.maxConcurrentOperationCount = 1
-        session = URLSession(configuration: config, delegate: self, delegateQueue: delegateQueue)
-        task = session?.dataTask(with: request)
-        task?.resume()
+        rangeHeader = head.headers["range"]
+        whenAnswered()
     }
 
-    private func respond(status: Int) {
-        let head = "HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))\r\n"
-            + "Content-Length: 0\r\nConnection: close\r\n\r\n"
-        connection.send(content: Data(head.utf8), completion: .contentProcessed { [weak self] _ in self?.close() })
+    private func whenAnswered() {
+        guard let download, !closed else { return }
+        guard download.hasResponse else { return download.wait { [weak self] in self?.whenAnswered() } }
+        if download.failed && download.received == 0 { return respond(status: 502) }
+        sendHead()
     }
 
-    // MARK: URLSessionDataDelegate
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        guard let http = response as? HTTPURLResponse else { completionHandler(.cancel); return respond(status: 502) }
-        let status = http.statusCode
-        var lines = ["HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))"]
-        lines.append("Content-Type: \(http.value(forHTTPHeaderField: "Content-Type") ?? "audio/mpeg")")
-        for name in ["Content-Length", "Content-Range", "Accept-Ranges"] {
-            if let value = http.value(forHTTPHeaderField: name) { lines.append("\(name): \(value)") }
+    private func sendHead() {
+        guard let download else { return }
+        var status = 200
+        var lines: [String] = []
+        if let total = download.total {
+            if let range = rangeHeader.flatMap({ Self.parseRange($0, total: total) }) {
+                guard range.lowerBound < total else { return respond(status: 416, extra: ["Content-Range: bytes */\(total)"]) }
+                status = 206
+                offset = range.lowerBound
+                last = min(range.upperBound, total - 1)
+                lines.append("Content-Range: bytes \(offset)-\(last!)/\(total)")
+            } else {
+                last = total - 1
+            }
+            lines.append("Content-Length: \(last! - offset + 1)")
+            lines.append("Accept-Ranges: bytes")
         }
+        lines.insert("HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))", at: 0)
+        lines.append("Content-Type: \(download.contentType)")
         lines.append("Connection: close")
         let head = Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8)
-        let body = !isHead && (200..<300).contains(status)
         connection.send(content: head, completion: .contentProcessed { [weak self] error in
-            if error != nil || !body { self?.close() }
-        })
-        completionHandler(body ? .allow : .cancel)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-        guard !closed else { return }
-        pending += data.count
-        if pending > highWater { dataTask.suspend() }
-        connection.send(content: data, completion: .contentProcessed { [weak self] error in
             guard let self else { return }
-            self.pending -= data.count
-            if error != nil { self.close(); return }
-            if self.pending < self.lowWater, dataTask.state == .suspended { dataTask.resume() }
+            if error != nil || self.isHead { return self.finish() }
+            self.pump()
         })
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard !closed else { return }
-        // Close once everything sent so far has gone out.
+    /// Sends the next piece, or waits for the download to get there.
+    private func pump() {
+        guard let download, !closed else { return }
+        if let last, offset > last { return finish() }
+        let end = min(download.received, (last ?? Int.max - 1) + 1)
+        if end > offset {
+            guard let data = download.read(at: offset, count: min(chunk, end - offset)), !data.isEmpty else { return close() }
+            connection.send(content: data, completion: .contentProcessed { [weak self] error in
+                guard let self else { return }
+                if error != nil { return self.close() }
+                self.offset += data.count
+                self.pump()
+            })
+        } else if download.finished || download.failed {
+            finish()
+        } else {
+            download.wait { [weak self] in self?.queue.async { self?.pump() } }
+        }
+    }
+
+    /// "bytes=a-b" or "bytes=a-" as a closed range; nil for anything else.
+    static func parseRange(_ header: String, total: Int) -> ClosedRange<Int>? {
+        guard header.lowercased().hasPrefix("bytes="), !header.contains(",") else { return nil }
+        let parts = header.dropFirst(6).split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 2, let from = Int(parts[0].trimmingCharacters(in: .whitespaces)) else { return nil }
+        let to = Int(parts[1].trimmingCharacters(in: .whitespaces)) ?? total - 1
+        return to >= from ? from...to : nil
+    }
+
+    private func respond(status: Int, extra: [String] = []) {
+        let lines = ["HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))"]
+            + extra + ["Content-Length: 0", "Connection: close"]
+        let head = Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8)
+        connection.send(content: head, completion: .contentProcessed { [weak self] _ in self?.finish() })
+    }
+
+    /// Closes once everything sent so far has gone out.
+    private func finish() {
         connection.send(content: nil, contentContext: .finalMessage, isComplete: true,
                         completion: .contentProcessed { [weak self] _ in self?.close() })
     }
@@ -259,9 +468,9 @@ private final class RelayConnection: NSObject, URLSessionDataDelegate, @unchecke
     private func close() {
         guard !closed else { return }
         closed = true
-        task?.cancel()
-        session?.invalidateAndCancel()
-        session = nil
+        download?.readers -= 1
+        download?.lastUsed = Date()
+        download = nil
         connection.cancel()
         let onClose = self.onClose
         self.onClose = nil
