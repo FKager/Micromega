@@ -70,7 +70,7 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
     }
 
-    func testPlayProgramFromArchive() {
+    func testPlayProgramFromArchive() throws {
         launchDemo()
         app.buttons["Radio"].tap()
         let archive = app.buttons["Ö1"]
@@ -83,6 +83,16 @@ final class AccessibilityUITests: XCTestCase {
         waitForExpectations(timeout: 10)
         // A recording can be paused, unlike live radio.
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+
+        // … and jumped in.
+        let position = app.descendants(matching: .any)["Position"].firstMatch
+        XCTAssertTrue(position.waitForExistence(timeout: 5))
+        waitForValue("0:10 von 5:00", of: position)
+        app.buttons["30 Sekunden vor"].tap()
+        waitForValue("0:40 von 5:00", of: position)
+        app.buttons["15 Sekunden zurück"].tap()
+        waitForValue("0:25 von 5:00", of: position)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
     func testPlayAlbumFromLibraryAndSkip() {

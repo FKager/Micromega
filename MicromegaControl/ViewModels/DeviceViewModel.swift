@@ -44,6 +44,7 @@ final class DeviceViewModel: ObservableObject {
     private var userEditedAt: [String: Date] = [:]
     private let editHold: TimeInterval = 2.5
     private var volumeSendTask: Task<Void, Never>?
+    private var seekTask: Task<Void, Never>?
     /// Set when this app stops or pauses playback, so a stop is not mistaken
     /// for the end of a song.
     private var userStopped = false
@@ -133,7 +134,10 @@ final class DeviceViewModel: ObservableObject {
         let (vol, mute, info) = await (v, m, t)
         if let vol, !held("volume") { volume = vol }
         if let mute, !held("mute") { isMuted = mute }
-        if let info { track = info }
+        if var info {
+            if held("position") { info.position = track.position }
+            track = info
+        }
 
         await followQueue(state: state, info: info ?? track)
         lastPolledState = state
@@ -257,6 +261,48 @@ final class DeviceViewModel: ObservableObject {
             queueIndex -= 1
             Task { await startCurrent() }
         }
+    }
+
+    // MARK: - Seeking
+
+    /// Length of what is playing: from the amplifier, else from the archive or library.
+    var duration: Double { track.duration > 0 ? track.duration : (currentItem?.duration ?? 0) }
+
+    /// Recordings and songs can jump; live radio cannot.
+    var canSeek: Bool { currentItem.map { !$0.isRadio } == true && duration > 0 }
+
+    func skip(by seconds: Double) { seek(to: track.position + seconds) }
+
+    /// Moves the position at once and sends it to the amplifier, coalescing
+    /// quick repeated taps into one jump.
+    func seek(to seconds: Double) {
+        guard canSeek else { return }
+        let target = max(0, min(seconds, duration - 1))
+        track.position = target
+        markEdited("position")
+        seekTask?.cancel()
+        seekTask = Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            do {
+                try await renderer.seek(to: target)
+            } catch {
+                errorMessage = String(localized: "The amplifier cannot jump within this recording.")
+            }
+            markEdited("position")
+        }
+    }
+
+    /// "12:05 of 1:25:00".
+    var positionDescription: String {
+        String(localized: "\(Self.clock(track.position)) of \(Self.clock(duration))")
+    }
+
+    /// 725 -> "12:05", 3725 -> "1:02:05".
+    nonisolated static func clock(_ seconds: Double) -> String {
+        let total = max(0, Int(seconds))
+        let h = total / 3600, m = total / 60 % 60, s = total % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
     // MARK: - Volume

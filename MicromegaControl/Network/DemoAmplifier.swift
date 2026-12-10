@@ -14,6 +14,7 @@ final class DemoAmplifier: URLProtocol {
     nonisolated(unsafe) private static var state = "STOPPED"
     nonisolated(unsafe) private static var uri = ""
     nonisolated(unsafe) private static var metadata = ""
+    nonisolated(unsafe) private static var position = "0:00:10"
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == host }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -80,7 +81,8 @@ final class DemoAmplifier: URLProtocol {
         case "SetMute": muted = arg("DesiredMute") == "1"
         case "GetTransportInfo": out["CurrentTransportState"] = state
         case "SetAVTransportURI":
-            uri = arg("CurrentURI"); metadata = arg("CurrentURIMetaData"); state = "STOPPED"
+            uri = arg("CurrentURI"); metadata = arg("CurrentURIMetaData"); state = "STOPPED"; position = "0:00:10"
+        case "Seek": position = arg("Target")
         case "Play": if !uri.isEmpty { state = "PLAYING" }
         case "Pause": state = "PAUSED_PLAYBACK"
         case "Stop": state = "STOPPED"
@@ -88,7 +90,7 @@ final class DemoAmplifier: URLProtocol {
         case "GetPositionInfo":
             out["TrackURI"] = XMLEscape.escape(uri)
             out["TrackMetaData"] = metadata   // still escaped, as on the wire
-            out["RelTime"] = "0:00:10"; out["TrackDuration"] = "0:05:00"
+            out["RelTime"] = position; out["TrackDuration"] = "0:05:00"
         default: break
         }
         let fields = out.map { "<\($0.key)>\($0.value)</\($0.key)>" }.joined()

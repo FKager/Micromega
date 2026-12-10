@@ -128,6 +128,12 @@ actor UPnPRenderer {
     func pause() async throws { _ = try await call("AVTransport", "Pause", ["InstanceID": "0"]) }
     func stop() async throws { _ = try await call("AVTransport", "Stop", ["InstanceID": "0"]) }
 
+    /// Jumps to a position in the current song or recording.
+    func seek(to seconds: Double) async throws {
+        _ = try await call("AVTransport", "Seek",
+                           ["InstanceID": "0", "Unit": "REL_TIME", "Target": Self.timeString(seconds)])
+    }
+
     // MARK: - SOAP
 
     /// Calls a SOAP action and returns the leaf elements of the response.
@@ -138,7 +144,7 @@ actor UPnPRenderer {
         guard let url = controlURLs[service] else { throw UPnPError.notARenderer }
         let type = "urn:schemas-upnp-org:service:\(service):1"
         let order = ["InstanceID", "Channel", "CurrentURI", "CurrentURIMetaData", "NextURI", "NextURIMetaData",
-                     "DesiredVolume", "DesiredMute", "Speed"]
+                     "DesiredVolume", "DesiredMute", "Speed", "Unit", "Target"]
         let body = args.sorted { (order.firstIndex(of: $0.key) ?? 99) < (order.firstIndex(of: $1.key) ?? 99) }
             .map { "<\($0.key)>\(XMLEscape.escape($0.value))</\($0.key)>" }.joined()
         let envelope = """
@@ -163,6 +169,12 @@ actor UPnPRenderer {
 
     private static func check(_ response: URLResponse) throws {
         if let http = response as? HTTPURLResponse, http.statusCode != 200 { throw UPnPError.http(http.statusCode) }
+    }
+
+    /// 3725 -> "1:02:05", the time format of UPnP.
+    static func timeString(_ seconds: Double) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        return String(format: "%d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
     }
 
     /// "0:03:25" or "00:03:25.120" -> seconds; "NOT_IMPLEMENTED" -> 0.

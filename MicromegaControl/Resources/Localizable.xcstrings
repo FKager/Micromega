@@ -1,6 +1,22 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ von %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ of %2$@"
+          }
+        }
+      }
+    },
     "%lld albums and %lld songs found": {
       "localizations": {
         "de": {
@@ -207,6 +223,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zurück"
+          }
+        }
+      }
+    },
+    "Back 15 seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 Sekunden zurück"
           }
         }
       }
@@ -477,6 +503,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Musikserver vergessen"
+          }
+        }
+      }
+    },
+    "Forward 30 seconds": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 Sekunden vor"
           }
         }
       }
@@ -1013,6 +1049,16 @@
         }
       }
     },
+    "Position": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
+          }
+        }
+      }
+    },
     "Power": {
       "localizations": {
         "de": {
@@ -1379,6 +1425,16 @@
         }
       }
     },
+    "Swipe up or down to jump five minutes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach oben oder unten wischen, um fünf Minuten zu springen"
+          }
+        }
+      }
+    },
     "Switches the amplifier on or off through the Harmony Hub": {
       "localizations": {
         "de": {
@@ -1465,6 +1521,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Verstärker meldet Fehler %lld."
+          }
+        }
+      }
+    },
+    "The amplifier cannot jump within this recording.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Verstärker kann in dieser Aufnahme nicht springen."
           }
         }
       }

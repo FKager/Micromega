@@ -409,15 +409,26 @@ struct DeviceControlView: View {
     // MARK: - Playback
 
     private var playbackControls: some View {
-        HStack(spacing: 32) {
-            playbackButton(icon: "backward.fill", size: 22, label: "Previous",
-                           enabled: vm.currentItem != nil && vm.currentItem?.isRadio != true) { vm.previous() }
-            playbackButton(icon: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "stop.fill" : "pause.fill") : "play.fill",
-                           size: 44,
-                           label: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "Stop" : "Pause") : "Play") {
-                vm.togglePlayPause()
+        VStack(spacing: 14) {
+            if vm.canSeek {
+                PositionBar(vm: vm)
             }
-            playbackButton(icon: "forward.fill", size: 22, label: "Next", enabled: vm.hasNext) { vm.next() }
+            HStack(spacing: vm.canSeek ? 18 : 32) {
+                if vm.canSeek {
+                    playbackButton(icon: "gobackward.15", size: 22, label: "Back 15 seconds") { vm.skip(by: -15) }
+                }
+                playbackButton(icon: "backward.fill", size: 22, label: "Previous",
+                               enabled: vm.currentItem != nil && vm.currentItem?.isRadio != true) { vm.previous() }
+                playbackButton(icon: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "stop.fill" : "pause.fill") : "play.fill",
+                               size: 44,
+                               label: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "Stop" : "Pause") : "Play") {
+                    vm.togglePlayPause()
+                }
+                playbackButton(icon: "forward.fill", size: 22, label: "Next", enabled: vm.hasNext) { vm.next() }
+                if vm.canSeek {
+                    playbackButton(icon: "goforward.30", size: 22, label: "Forward 30 seconds") { vm.skip(by: 30) }
+                }
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(20)
@@ -436,6 +447,48 @@ struct DeviceControlView: View {
         }
         .disabled(!enabled)
         .accessibilityLabel(label)
+    }
+}
+
+// MARK: - Position
+
+/// Where in the recording or song playback is; drag to jump. With VoiceOver,
+/// swipe up or down to jump five minutes.
+struct PositionBar: View {
+    @ObservedObject var vm: DeviceViewModel
+    @State private var dragValue: Double?
+
+    private let step: Double = 300
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Slider(value: Binding(get: { dragValue ?? vm.track.position }, set: { dragValue = $0 }),
+                   in: 0...max(vm.duration, 1)) { editing in
+                if !editing, let value = dragValue {
+                    vm.seek(to: value)
+                    dragValue = nil
+                }
+            }
+            .tint(.orange)
+            HStack {
+                Text(verbatim: DeviceViewModel.clock(dragValue ?? vm.track.position))
+                Spacer()
+                Text(verbatim: "-" + DeviceViewModel.clock(vm.duration - (dragValue ?? vm.track.position)))
+            }
+            .font(.caption.monospacedDigit())
+            .foregroundColor(Color(white: 0.65))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Position")
+        .accessibilityValue(vm.positionDescription)
+        .accessibilityHint("Swipe up or down to jump five minutes")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: vm.skip(by: step)
+            case .decrement: vm.skip(by: -step)
+            @unknown default: break
+            }
+        }
     }
 }
 

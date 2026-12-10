@@ -80,4 +80,12 @@ final class UPnPTests: XCTestCase {
             XCTAssertTrue(s.isRadio)
         }
     }
+
+    func testSeekTimeFormats() {
+        XCTAssertEqual(UPnPRenderer.timeString(3725), "1:02:05")
+        XCTAssertEqual(UPnPRenderer.timeString(-3), "0:00:00")
+        XCTAssertEqual(UPnPRenderer.seconds(UPnPRenderer.timeString(5115)), 5115)
+        XCTAssertEqual(DeviceViewModel.clock(725), "12:05")
+        XCTAssertEqual(DeviceViewModel.clock(3725), "1:02:05")
+    }
 }
