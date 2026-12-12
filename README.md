@@ -145,6 +145,7 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 |---------|-----|
 | App can't find device | Phone and M-One must be in the same subnet. Enter the IP manually (router's device list). |
 | Radio station does not play | Only plain `http` streams work (see Protocol). |
+| "Music server is busy" / library slow | Lyrion answers slowly while it scans (the app waits 30 s and retries a failed connection once). In Lyrion: Settings → Advanced → Rescan: no scheduled full rescan, use "Look for new and changed media files"; Performance: turn off artwork pre-caching; keep the server machine from sleeping. |
 | Album stops after two songs | The app was in the background; open it again to continue the queue. |
 
 ---

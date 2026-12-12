@@ -82,6 +82,13 @@ final class UPnPTests: XCTestCase {
         XCTAssertNil(LyrionClient(address: "  "))
     }
 
+    /// A slow (scanning) server is reported as busy, a missing one as unreachable.
+    func testMusicServerFailuresAreTold() {
+        XCTAssertEqual(LyrionClient.failure(URLError(.timedOut)), .busy)
+        XCTAssertEqual(LyrionClient.failure(URLError(.cannotConnectToHost)), .unreachable)
+        XCTAssertEqual(LyrionClient.failure(CocoaError(.fileNoSuchFile)), .unreachable)
+    }
+
     func testBuiltInStationsArePlainHTTP() {
         for s in RadioDirectory.builtIn {
             XCTAssertEqual(s.url.scheme, "http", s.title)

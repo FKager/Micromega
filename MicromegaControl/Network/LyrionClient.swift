@@ -12,11 +12,14 @@ struct LibraryGenre: Identifiable, Hashable {
 
 enum LyrionError: LocalizedError {
     case unreachable
+    /// Connected, but no answer in time: Lyrion answers slowly while it scans.
+    case busy
     case badResponse
 
     var errorDescription: String? {
         switch self {
         case .unreachable: return String(localized: "The music server does not answer.")
+        case .busy: return String(localized: "The music server is busy, perhaps scanning the library. Try again in a moment.")
         case .badResponse: return String(localized: "The music server sent an unexpected answer.")
         }
     }
@@ -29,12 +32,17 @@ actor LyrionClient {
     nonisolated let host: String
     nonisolated let port: Int
     private let session: URLSession
+    private let attempts: Int
 
-    init(host: String, port: Int = 9000) {
+    /// Lyrion is single-threaded and answers slowly while it scans the
+    /// library, so normal use waits long and retries a failed connection once.
+    /// The network search passes `patient: false`: short timeout, no retry.
+    init(host: String, port: Int = 9000, patient: Bool = true) {
         self.host = host
         self.port = port
+        attempts = patient ? 2 : 1
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 8
+        config.timeoutIntervalForRequest = patient ? 30 : 8
         #if DEBUG
         if host == DemoAmplifier.host { config.protocolClasses = [DemoAmplifier.self] }
         #endif
@@ -180,11 +188,30 @@ actor LyrionClient {
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "id": 1, "method": "slim.request", "params": ["", params],
         ] as [String: Any])
-        let data: Data
-        do { (data, _) = try await session.data(for: request) } catch { throw LyrionError.unreachable }
+        let data = try await send(request)
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let result = json["result"] as? [String: Any] else { throw LyrionError.badResponse }
         return result
+    }
+
+    private func send(_ request: URLRequest) async throws -> Data {
+        var attempt = 1
+        while true {
+            do {
+                return try await session.data(for: request).0
+            } catch {
+                let failure = Self.failure(error)
+                // A timeout already waited long; asking again only queues a second request.
+                guard failure == .unreachable, attempt < attempts, !Task.isCancelled else { throw failure }
+                attempt += 1
+                try await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    /// A timeout means the server took the request but did not answer in time.
+    static func failure(_ error: Error) -> LyrionError {
+        (error as? URLError)?.code == .timedOut ? .busy : .unreachable
     }
 
     private static func optionalInt(_ v: Any?) -> Int? {

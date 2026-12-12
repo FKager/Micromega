@@ -101,7 +101,7 @@ enum NetworkScanner {
                 guard let host = iterator.next() else { return false }
                 group.addTask {
                     guard !Task.isCancelled else { return nil }
-                    return (try? await LyrionClient(host: host).serverStatus()) != nil ? "\(host):9000" : nil
+                    return (try? await LyrionClient(host: host, patient: false).serverStatus()) != nil ? "\(host):9000" : nil
                 }
                 return true
             }

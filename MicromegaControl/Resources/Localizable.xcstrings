@@ -1625,6 +1625,16 @@
         }
       }
     },
+    "The music server is busy, perhaps scanning the library. Try again in a moment.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Musikserver ist beschäftigt, vielleicht durchsucht er die Mediathek. Bitte gleich noch einmal versuchen."
+          }
+        }
+      }
+    },
     "The music server sent an unexpected answer.": {
       "localizations": {
         "de": {
