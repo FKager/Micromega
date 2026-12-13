@@ -45,7 +45,8 @@ the output is AirPlay and Apple Music is not playing, the main screen shows "Bac
 AirPlay button, invisible, over a plain button, opening the output menu. Debug builds pretend an
 AirPlay output with `-demoAirPlay YES`.
 
-Radio: built-in station list (all ORF stations, Deutschlandfunk, BR, WDR, SWR, NDR, SRG, …) plus
+Radio: Austrian stations (all ORF stations plus private ones), then genres (classical, jazz,
+pop, rock, …) with chosen stations and the most listened of radio-browser.info, plus
 search in radio-browser.info.
 
 Listen again: past programs of **Ö1** and **Radio Steiermark** (about 30 days) from the ORF audio
@@ -130,7 +131,7 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 - **Finds the M-One** on the network, or by typed-in IP address
 - **Volume** (0–100, steps of 2) and **mute** over UPnP. Note: the M-One stores this network
   volume but does not change its loudness
-- **Radio**: built-in stations, worldwide search, own favorites ("Meine Sender")
+- **Radio**: Austrian stations, genres, worldwide search, own favorites ("Meine Sender")
 - **Music library** from the Lyrion Music Server: artists, albums, genres (with shuffle play), songs, search; plays whole albums
 - **Now playing** with play/pause (stop for radio), previous/next
 - **Recent devices**, **auto-connect** to the last amplifier at launch

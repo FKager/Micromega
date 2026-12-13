@@ -277,6 +277,16 @@
         }
       }
     },
+    "Austrian stations": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Österreichische Sender"
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "de": {
@@ -327,6 +337,16 @@
         }
       }
     },
+    "Chillout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chillout"
+          }
+        }
+      }
+    },
     "Choose AirPlay output": {
       "localizations": {
         "de": {
@@ -353,6 +373,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle deinen Verstärker über AirPlay. iOS merkt sich die Wahl meistens für das nächste Mal. Solange AirPlay an ist, geht aller Ton zum Verstärker, auch VoiceOver; wähle danach wieder iPhone (dafür gibt es einen Knopf auf dem Hauptbildschirm)."
+          }
+        }
+      }
+    },
+    "Classical": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klassik"
           }
         }
       }
@@ -477,6 +507,16 @@
         }
       }
     },
+    "Culture and news": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kultur und Information"
+          }
+        }
+      }
+    },
     "Day": {
       "localizations": {
         "de": {
@@ -503,6 +543,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Electronic": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elektronisch"
           }
         }
       }
@@ -627,6 +677,16 @@
         }
       }
     },
+    "Jazz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jazz"
+          }
+        }
+      }
+    },
     "Library": {
       "localizations": {
         "de": {
@@ -733,12 +793,12 @@
         }
       }
     },
-    "More stations": {
+    "Most listened": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weitere Sender"
+            "value": "Meistgehört"
           }
         }
       }
@@ -969,22 +1029,22 @@
         }
       }
     },
-    "ORF": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ORF"
-          }
-        }
-      }
-    },
     "Off": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Aus"
+          }
+        }
+      }
+    },
+    "Oldies": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldies"
           }
         }
       }
@@ -1169,6 +1229,16 @@
         }
       }
     },
+    "Pop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop"
+          }
+        }
+      }
+    },
     "Position": {
       "localizations": {
         "de": {
@@ -1259,6 +1329,16 @@
         }
       }
     },
+    "Recommended": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfohlen"
+          }
+        }
+      }
+    },
     "Reconnecting…": {
       "localizations": {
         "de": {
@@ -1315,6 +1395,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Rock": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rock"
           }
         }
       }

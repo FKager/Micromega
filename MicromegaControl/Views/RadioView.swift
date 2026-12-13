@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Station list: own favorites, built-in stations and a directory search.
+/// Station list: own favorites, past programs, Austrian stations, genres
+/// and a directory search.
 struct RadioView: View {
     @ObservedObject var vm: DeviceViewModel
     @Environment(\.dismiss) private var dismiss
@@ -40,11 +41,21 @@ struct RadioView: View {
                     } header: {
                         Text("Listen again")
                     }
-                    Section("ORF") {
-                        ForEach(RadioDirectory.orf) { stationRow($0) }
+                    Section("Austrian stations") {
+                        ForEach(RadioDirectory.austria) { stationRow($0) }
                     }
-                    Section("More stations") {
-                        ForEach(RadioDirectory.others) { stationRow($0) }
+                    Section("Genres") {
+                        ForEach(RadioDirectory.genres) { genre in
+                            NavigationLink {
+                                GenreStationsView(genre: genre, vm: vm, favorites: $favorites, close: { dismiss() })
+                            } label: {
+                                Label {
+                                    Text(genre.name).foregroundColor(.white)
+                                } icon: {
+                                    Image(systemName: genre.symbol).foregroundColor(.orange)
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -90,63 +101,7 @@ struct RadioView: View {
     }
 
     private func stationRow(_ station: PlayItem) -> some View {
-        let isFavorite = favorites.contains { $0.url == station.url }
-        let isCurrent = vm.currentItem?.url == station.url
-        return Button {
-            vm.play([station])
-            dismiss()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isCurrent ? "speaker.wave.2.fill" : "radio")
-                    .foregroundColor(.orange)
-                    .frame(width: 28)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: station.title).foregroundColor(.white)
-                    if !station.artist.isEmpty {
-                        Text(verbatim: station.artist).font(.caption).foregroundColor(Color(white: 0.65))
-                    }
-                }
-                Spacer(minLength: 0)
-                if isFavorite {
-                    Image(systemName: "star.fill").foregroundColor(.orange).font(.caption)
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(isFavorite ? Text("In my stations") : Text(verbatim: ""))
-        .accessibilityAddTraits(isCurrent ? .isSelected : [])
-        .accessibilityHint("Plays this station on the amplifier")
-        .swipeActions(edge: .leading) { favoriteButton(station, isFavorite: isFavorite) }
-        .contextMenu { favoriteButton(station, isFavorite: isFavorite) }
-        .accessibilityAction(named: isFavorite ? Text("Remove from my stations") : Text("Add to my stations")) {
-            toggleFavorite(station)
-        }
-    }
-
-    private func favoriteButton(_ station: PlayItem, isFavorite: Bool) -> some View {
-        Button {
-            toggleFavorite(station)
-        } label: {
-            if isFavorite {
-                Label("Remove from my stations", systemImage: "star.slash")
-            } else {
-                Label("Add to my stations", systemImage: "star")
-            }
-        }
-        .tint(.orange)
-    }
-
-    private func toggleFavorite(_ station: PlayItem) {
-        if let i = favorites.firstIndex(where: { $0.url == station.url }) {
-            favorites.remove(at: i)
-            AccessibilityNotification.Announcement(String(localized: "Removed from my stations")).post()
-        } else {
-            favorites.append(station)
-            AccessibilityNotification.Announcement(String(localized: "Added to my stations")).post()
-        }
-        saveFavorites()
+        StationRow(station: station, vm: vm, favorites: $favorites, close: { dismiss() })
     }
 
     private func saveFavorites() { UserDefaults.standard.favoriteStations = favorites }
@@ -173,5 +128,135 @@ struct RadioView: View {
             }
             isSearching = false
         }
+    }
+}
+
+/// The stations of one genre: the chosen ones, then the directory's.
+struct GenreStationsView: View {
+    let genre: RadioDirectory.Genre
+    @ObservedObject var vm: DeviceViewModel
+    @Binding var favorites: [PlayItem]
+    let close: () -> Void
+
+    @State private var found: [PlayItem] = []
+    @State private var isLoading = true
+    @State private var failure: String?
+
+    var body: some View {
+        List {
+            if !genre.stations.isEmpty {
+                Section("Recommended") {
+                    ForEach(genre.stations) { row($0) }
+                }
+            }
+            Section {
+                if isLoading {
+                    HStack(spacing: 10) {
+                        ProgressView().accessibilityHidden(true)
+                        Text("Loading…")
+                    }
+                } else if let failure {
+                    Text(failure).foregroundColor(.gray)
+                } else {
+                    ForEach(found) { row($0) }
+                }
+            } header: {
+                Text("Most listened")
+            } footer: {
+                Text("From radio-browser.info. Only stations the amplifier can play are shown.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle(Text(genre.name))
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await load() }
+        .refreshable { await load() }
+    }
+
+    private func row(_ station: PlayItem) -> some View {
+        StationRow(station: station, vm: vm, favorites: $favorites, close: close)
+    }
+
+    private func load() async {
+        failure = nil
+        do {
+            found = try await RadioDirectory.stations(of: genre)
+            if found.isEmpty { failure = String(localized: "No stations found.") }
+        } catch {
+            guard !Task.isCancelled else { return }
+            failure = String(localized: "The station directory does not answer. Please try again later.")
+        }
+        isLoading = false
+    }
+}
+
+/// A station to play, with "add to my stations" as swipe, menu and
+/// VoiceOver action.
+struct StationRow: View {
+    let station: PlayItem
+    @ObservedObject var vm: DeviceViewModel
+    @Binding var favorites: [PlayItem]
+    let close: () -> Void
+
+    var body: some View {
+        let isFavorite = favorites.contains { $0.url == station.url }
+        let isCurrent = vm.currentItem?.url == station.url
+        Button {
+            vm.play([station])
+            close()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isCurrent ? "speaker.wave.2.fill" : "radio")
+                    .foregroundColor(.orange)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: station.title).foregroundColor(.white)
+                    if !station.artist.isEmpty {
+                        Text(verbatim: station.artist).font(.caption).foregroundColor(Color(white: 0.65))
+                    }
+                }
+                Spacer(minLength: 0)
+                if isFavorite {
+                    Image(systemName: "star.fill").foregroundColor(.orange).font(.caption)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isFavorite ? Text("In my stations") : Text(verbatim: ""))
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+        .accessibilityHint("Plays this station on the amplifier")
+        .swipeActions(edge: .leading) { favoriteButton(isFavorite: isFavorite) }
+        .contextMenu { favoriteButton(isFavorite: isFavorite) }
+        .accessibilityAction(named: isFavorite ? Text("Remove from my stations") : Text("Add to my stations")) {
+            toggleFavorite()
+        }
+    }
+
+    private func favoriteButton(isFavorite: Bool) -> some View {
+        Button {
+            toggleFavorite()
+        } label: {
+            if isFavorite {
+                Label("Remove from my stations", systemImage: "star.slash")
+            } else {
+                Label("Add to my stations", systemImage: "star")
+            }
+        }
+        .tint(.orange)
+    }
+
+    private func toggleFavorite() {
+        if let i = favorites.firstIndex(where: { $0.url == station.url }) {
+            favorites.remove(at: i)
+            AccessibilityNotification.Announcement(String(localized: "Removed from my stations")).post()
+        } else {
+            favorites.append(station)
+            AccessibilityNotification.Announcement(String(localized: "Added to my stations")).post()
+        }
+        UserDefaults.standard.favoriteStations = favorites
     }
 }

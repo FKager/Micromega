@@ -158,6 +158,19 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
+    func testRadioSectionsAndGenre() throws {
+        launchDemo()
+        app.buttons["Radio"].tap()
+        XCTAssertTrue(app.staticTexts["Sendungen nachhören"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Österreichische Sender"].exists)
+        let classical = app.buttons["Klassik"]
+        for _ in 0..<8 where !classical.isHittable { app.swipeUp() }
+        classical.tap()
+        XCTAssertTrue(app.navigationBars["Klassik"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'BR-Klassik'")).firstMatch.exists)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+    }
+
     func testAuditArchiveScreen() throws {
         launchDemo()
         app.buttons["Radio"].tap()
