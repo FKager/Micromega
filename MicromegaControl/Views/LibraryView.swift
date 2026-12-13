@@ -93,7 +93,8 @@ private struct LibraryHome: View {
                     prompt: Text("Artist, album or song"))
         .task(id: query) {
             let text = query.trimmingCharacters(in: .whitespaces)
-            guard text.count >= 2 else { albums = []; songs = []; return }
+            // Also ends a search that a shorter query cancelled, or it would keep "Searching…".
+            guard text.count >= 2 else { albums = []; songs = []; isSearching = false; return }
             try? await Task.sleep(for: .milliseconds(400))   // wait until typing pauses
             guard !Task.isCancelled else { return }
             isSearching = true
