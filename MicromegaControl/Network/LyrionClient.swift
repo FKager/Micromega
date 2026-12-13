@@ -151,13 +151,21 @@ actor LyrionClient {
     private func tracks(_ params: [String]) async throws -> [PlayItem] {
         try await loop(params, key: "titles_loop").compactMap { t in
             guard let id = Self.optionalInt(t["id"]),
-                  let url = URL(string: "\(base)/music/\(id)/download") else { return nil }
+                  let url = Self.downloadURL(base: base, id: id, type: t["type"] as? String) else { return nil }
             let artwork = (t["artwork_track_id"] as? String).flatMap { URL(string: "\(base)/music/\($0)/cover_300x300") }
             return PlayItem(id: "lms-\(id)", title: t["title"] as? String ?? "",
                             artist: t["artist"] as? String ?? "", album: t["album"] as? String ?? "",
                             url: url, mimeType: Self.mimeType(t["type"] as? String), artworkURL: artwork,
                             duration: Self.double(t["duration"]))
         }
+    }
+
+    /// The file of a song. The M-One accepts an MP3 file but never starts it
+    /// unless the address ends in ".mp3"; FLAC and AAC files play without an
+    /// extension (and Lyrion refuses ".m4a" for some of them), so only MP3s get one.
+    static func downloadURL(base: String, id: Int, type: String?) -> URL? {
+        let ext = type?.lowercased() == "mp3" ? ".mp3" : ""
+        return URL(string: "\(base)/music/\(id)/download\(ext)")
     }
 
     /// Lyrion's short file types -> MIME types the M-One lists in GetProtocolInfo.

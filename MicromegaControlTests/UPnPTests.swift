@@ -89,6 +89,17 @@ final class UPnPTests: XCTestCase {
         XCTAssertEqual(LyrionClient.failure(CocoaError(.fileNoSuchFile)), .unreachable)
     }
 
+    /// The M-One starts MP3 files only when the address ends in ".mp3".
+    func testMP3SongsGetAnExtension() {
+        let base = "http://192.168.1.10:9000"
+        XCTAssertEqual(LyrionClient.downloadURL(base: base, id: 5502, type: "mp3")?.absoluteString,
+                       "http://192.168.1.10:9000/music/5502/download.mp3")
+        XCTAssertEqual(LyrionClient.downloadURL(base: base, id: 3582, type: "flc")?.absoluteString,
+                       "http://192.168.1.10:9000/music/3582/download")
+        XCTAssertEqual(LyrionClient.downloadURL(base: base, id: 3259, type: "alc")?.absoluteString,
+                       "http://192.168.1.10:9000/music/3259/download")
+    }
+
     func testBuiltInStationsArePlainHTTP() {
         for s in RadioDirectory.builtIn {
             XCTAssertEqual(s.url.scheme, "http", s.title)
