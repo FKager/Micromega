@@ -142,6 +142,8 @@ if ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
   git tag -a "v$VERSION" -m "${NOTES:-v$VERSION} (build $BUILD)"
   log "Tagged v$VERSION"
 fi
+git push -q origin "v$VERSION" && log "Pushed tag v$VERSION" \
+  || log "Tag v$VERSION not pushed; push later with: git push origin v$VERSION"
 
 log "Waiting for TestFlight processing (usually 5–30 minutes)…"
 asc builds wait --app "$APP_ID" --build-number "$BUILD" --platform IOS \
