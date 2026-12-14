@@ -32,6 +32,14 @@ final class DeviceViewModel: ObservableObject {
     @Published private(set) var source: Source = .amplifier
     @Published private(set) var appleMusicArtwork: Artwork?
 
+    /// The list the playing item was chosen from, so "Back" can open it again.
+    enum PlayOrigin: Equatable {
+        case radio([RadioRoute])
+        case library([LibraryRoute])
+        case appleMusic
+    }
+    @Published var playOrigin: PlayOrigin?
+
     /// Called when the device reports its real name so it can be persisted.
     var onDeviceUpdated: ((Device) -> Void)?
 
@@ -177,6 +185,8 @@ final class DeviceViewModel: ObservableObject {
     var hasPrevious: Bool { queueIndex > 0 }
     /// "Previous" restarts or goes back: for songs and recordings, not live radio.
     var canGoBack: Bool { source == .appleMusic || (currentItem != nil && currentItem?.isRadio != true) }
+    /// Live radio has no previous or next title.
+    var isLiveRadio: Bool { source == .amplifier && currentItem?.isRadio == true }
     var isPlaying: Bool { transport == .playing || transport == .transitioning }
     var canPlay: Bool { currentItem != nil || !track.uri.isEmpty }
 

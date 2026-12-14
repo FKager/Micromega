@@ -4,16 +4,25 @@ import SwiftUI
 struct ArchiveView: View {
     let station: ArchiveStation
     @ObservedObject var vm: DeviceViewModel
-    /// Closes the whole radio sheet once a program plays.
-    let close: () -> Void
+    /// Closes the whole radio sheet once a program of the day plays.
+    let close: (Date) -> Void
 
-    @State private var day = ORFArchive.availableDays().first!
+    @State private var day: Date
     @State private var broadcasts: [ArchiveBroadcast] = []
     @State private var isLoading = false
     @State private var loadError: String?
     @State private var opening: ArchiveBroadcast.ID?
     @State private var openError: String?
     @State private var filter = ""
+
+    /// Opens at `day`, or at today once that day left the archive.
+    init(station: ArchiveStation, day: Date, vm: DeviceViewModel, close: @escaping (Date) -> Void) {
+        self.station = station
+        self.vm = vm
+        self.close = close
+        let days = ORFArchive.availableDays()
+        _day = State(initialValue: days.contains(day) ? day : days.first!)
+    }
 
     private var archive: ORFArchive { ORFArchive(station: station) }
 
@@ -114,7 +123,7 @@ struct ArchiveView: View {
             do {
                 let items = try await archive.items(for: b)
                 vm.play(items)
-                close()
+                close(day)
             } catch {
                 let message = String(localized: "This program cannot be played: \(error.localizedDescription)")
                 openError = message

@@ -1,10 +1,18 @@
 import SwiftUI
 
+/// A screen inside the radio sheet, so "Back" can open it again.
+enum RadioRoute: Hashable {
+    case archive(ArchiveStation, day: Date)
+    case genre(id: String)
+}
+
 /// Station list: own favorites, past programs, Austrian stations, genres
 /// and a directory search.
 struct RadioView: View {
     @ObservedObject var vm: DeviceViewModel
     @Environment(\.dismiss) private var dismiss
+
+    @State private var path: [RadioRoute]
 
     @State private var favorites = UserDefaults.standard.favoriteStations
     @State private var query = ""
@@ -13,8 +21,14 @@ struct RadioView: View {
     @State private var searchError: String?
     @State private var searchTask: Task<Void, Never>?
 
+    /// `path` opens the sheet at a station's archive day or a genre.
+    init(vm: DeviceViewModel, path: [RadioRoute] = []) {
+        self.vm = vm
+        _path = State(initialValue: path)
+    }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 if !query.isEmpty {
                     searchSection
@@ -27,9 +41,7 @@ struct RadioView: View {
                     }
                     Section {
                         ForEach(ArchiveStation.all) { station in
-                            NavigationLink {
-                                ArchiveView(station: station, vm: vm, close: { dismiss() })
-                            } label: {
+                            NavigationLink(value: RadioRoute.archive(station, day: ORFArchive.availableDays().first!)) {
                                 Label {
                                     Text(verbatim: station.name).foregroundColor(.white)
                                 } icon: {
@@ -46,9 +58,7 @@ struct RadioView: View {
                     }
                     Section("Genres") {
                         ForEach(RadioDirectory.genres) { genre in
-                            NavigationLink {
-                                GenreStationsView(genre: genre, vm: vm, favorites: $favorites, close: { dismiss() })
-                            } label: {
+                            NavigationLink(value: RadioRoute.genre(id: genre.id)) {
                                 Label {
                                     Text(genre.name).foregroundColor(.white)
                                 } icon: {
@@ -62,6 +72,16 @@ struct RadioView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(Color.black.ignoresSafeArea())
+            .navigationDestination(for: RadioRoute.self) { route in
+                switch route {
+                case .archive(let station, let day):
+                    ArchiveView(station: station, day: day, vm: vm, close: { finish(archiveDay: $0) })
+                case .genre(let id):
+                    if let genre = RadioDirectory.genres.first(where: { $0.id == id }) {
+                        GenreStationsView(genre: genre, vm: vm, favorites: $favorites, close: { finish() })
+                    }
+                }
+            }
             .navigationTitle("Radio")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
@@ -101,7 +121,18 @@ struct RadioView: View {
     }
 
     private func stationRow(_ station: PlayItem) -> some View {
-        StationRow(station: station, vm: vm, favorites: $favorites, close: { dismiss() })
+        StationRow(station: station, vm: vm, favorites: $favorites, close: { finish() })
+    }
+
+    /// Something plays: remember this screen (and the archive's day) for
+    /// "Back", then close.
+    private func finish(archiveDay: Date? = nil) {
+        var origin = path
+        if let archiveDay, case .archive(let station, _)? = origin.last {
+            origin[origin.count - 1] = .archive(station, day: archiveDay)
+        }
+        vm.playOrigin = .radio(origin)
+        dismiss()
     }
 
     private func saveFavorites() { UserDefaults.standard.favoriteStations = favorites }

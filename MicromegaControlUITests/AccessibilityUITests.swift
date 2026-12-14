@@ -66,8 +66,13 @@ final class AccessibilityUITests: XCTestCase {
         station.tap()
         expectation(for: NSPredicate(format: "value BEGINSWITH 'Ö1'"), evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 5)
-        // Live radio is stopped, not paused.
+        // Live radio is stopped, not paused, and has no previous or next title.
         XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Vorheriger Titel"].exists)
+        XCTAssertFalse(app.buttons["Nächster Titel"].exists)
+        // "Back" opens the station list again.
+        app.buttons["Zurück"].tap()
+        XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
     }
 
     func testPlayProgramFromArchive() throws {
@@ -95,6 +100,25 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
+    func testBackOpensTheArchiveDayPlayedFrom() {
+        launchDemo()
+        app.buttons["Radio"].tap()
+        app.buttons["Ö1"].tap()
+        let dayPicker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tag'")).firstMatch
+        XCTAssertTrue(dayPicker.waitForExistence(timeout: 5))
+        dayPicker.tap()
+        app.buttons["Gestern"].tap()
+        let program = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Pasticcio'")).firstMatch
+        XCTAssertTrue(program.waitForExistence(timeout: 5))
+        program.tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'Pasticcio'"), evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 10)
+
+        app.buttons["Zurück"].tap()
+        XCTAssertTrue(app.navigationBars["Ö1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Gestern'")).firstMatch.exists)
+    }
+
     func testPlayAlbumFromLibraryAndSkip() {
         launchDemo()
         app.buttons["Musiksammlung"].tap()
@@ -109,6 +133,10 @@ final class AccessibilityUITests: XCTestCase {
         app.buttons["Nächster Titel"].tap()
         expectation(for: NSPredicate(format: "value BEGINSWITH 'Freddie Freeloader'"), evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 5)
+        // "Back" opens the album again.
+        app.buttons["Zurück"].tap()
+        XCTAssertTrue(app.navigationBars["Kind of Blue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Album abspielen"].exists)
     }
 
     func testShufflePlayGenre() throws {
@@ -167,8 +195,15 @@ final class AccessibilityUITests: XCTestCase {
         for _ in 0..<8 where !classical.isHittable { app.swipeUp() }
         classical.tap()
         XCTAssertTrue(app.navigationBars["Klassik"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'BR-Klassik'")).firstMatch.exists)
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'BR-Klassik'")).firstMatch
+        XCTAssertTrue(station.exists)
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+
+        // A station of a genre: "Back" opens the genre again.
+        station.tap()
+        XCTAssertTrue(app.buttons["Zurück"].waitForExistence(timeout: 5))
+        app.buttons["Zurück"].tap()
+        XCTAssertTrue(app.navigationBars["Klassik"].waitForExistence(timeout: 5))
     }
 
     func testAuditArchiveScreen() throws {

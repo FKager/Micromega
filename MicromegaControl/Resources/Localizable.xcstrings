@@ -1079,6 +1079,16 @@
         }
       }
     },
+    "Opens the list you chose this from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Liste, aus der du das gewählt hast"
+          }
+        }
+      }
+    },
     "Or enter the address": {
       "localizations": {
         "de": {

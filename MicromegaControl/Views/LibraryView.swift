@@ -1,17 +1,34 @@
 import SwiftUI
 
+/// A screen inside the music library, so "Back" can open it again.
+enum LibraryRoute: Hashable {
+    case artists
+    case albums(LibraryArtist?)
+    case genres
+    case genre(LibraryGenre)
+    case album(LibraryAlbum)
+}
+
 /// Browses the Lyrion Music Server: artists, albums, genres, songs and search.
 /// Choosing a song plays its album from that song on the amplifier.
 struct LibraryView: View {
     @ObservedObject var vm: DeviceViewModel
     @Environment(\.dismiss) private var dismiss
     @AppStorage(MusicServerSetting.key) private var serverAddress = ""
+    @State private var path: [LibraryRoute]
+
+    /// `path` opens the sheet at an album, genre or artist.
+    init(vm: DeviceViewModel, path: [LibraryRoute] = []) {
+        self.vm = vm
+        _path = State(initialValue: path)
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Group {
                 if let client = LyrionClient(address: serverAddress) {
                     LibraryHome(client: client, play: play)
+                        .navigationDestination(for: LibraryRoute.self) { destination($0, client: client) }
                 } else {
                     MusicServerSetupView(onDone: {})
                 }
@@ -26,8 +43,21 @@ struct LibraryView: View {
         }
     }
 
+    @ViewBuilder
+    private func destination(_ route: LibraryRoute, client: LyrionClient) -> some View {
+        switch route {
+        case .artists:           ArtistsView(client: client, play: play)
+        case .albums(let artist): AlbumsView(client: client, artist: artist, play: play)
+        case .genres:            GenresView(client: client, play: play)
+        case .genre(let genre):  GenreView(client: client, genre: genre, play: play)
+        case .album(let album):  AlbumView(client: client, album: album, play: play)
+        }
+    }
+
+    /// Plays and remembers the screen it was chosen on for "Back".
     private func play(_ items: [PlayItem], _ index: Int) {
         vm.play(items, startAt: index)
+        vm.playOrigin = .library(path)
         dismiss()
     }
 }
@@ -49,13 +79,13 @@ private struct LibraryHome: View {
         List {
             if query.isEmpty {
                 Section {
-                    NavigationLink { ArtistsView(client: client, play: play) } label: {
+                    NavigationLink(value: LibraryRoute.artists) {
                         Label("Artists", systemImage: "music.mic")
                     }
-                    NavigationLink { AlbumsView(client: client, artist: nil, play: play) } label: {
+                    NavigationLink(value: LibraryRoute.albums(nil)) {
                         Label("Albums", systemImage: "square.stack")
                     }
-                    NavigationLink { GenresView(client: client, play: play) } label: {
+                    NavigationLink(value: LibraryRoute.genres) {
                         Label("Genres", systemImage: "guitars")
                     }
                 }
@@ -68,7 +98,7 @@ private struct LibraryHome: View {
                 if !albums.isEmpty {
                     Section("Albums") {
                         ForEach(albums) { album in
-                            NavigationLink { AlbumView(client: client, album: album, play: play) } label: {
+                            NavigationLink(value: LibraryRoute.album(album)) {
                                 AlbumRow(album: album)
                             }
                         }
@@ -121,7 +151,7 @@ private struct ArtistsView: View {
 
     var body: some View {
         LoadingList(items: artists, error: error) { artist in
-            NavigationLink { AlbumsView(client: client, artist: artist, play: play) } label: {
+            NavigationLink(value: LibraryRoute.albums(artist)) {
                 Text(verbatim: artist.name)
             }
         }
@@ -141,7 +171,7 @@ private struct AlbumsView: View {
 
     var body: some View {
         LoadingList(items: albums, error: error) { album in
-            NavigationLink { AlbumView(client: client, album: album, play: play) } label: {
+            NavigationLink(value: LibraryRoute.album(album)) {
                 AlbumRow(album: album)
             }
         }
@@ -160,7 +190,7 @@ private struct GenresView: View {
 
     var body: some View {
         LoadingList(items: genres, error: error) { genre in
-            NavigationLink { GenreView(client: client, genre: genre, play: play) } label: {
+            NavigationLink(value: LibraryRoute.genre(genre)) {
                 Text(verbatim: genre.name)
             }
         }
@@ -201,7 +231,7 @@ private struct GenreView: View {
                 Section("Albums") {
                     if albums.isEmpty { Text("Nothing found.").foregroundColor(.gray) }
                     ForEach(albums) { album in
-                        NavigationLink { AlbumView(client: client, album: album, play: play) } label: {
+                        NavigationLink(value: LibraryRoute.album(album)) {
                             AlbumRow(album: album)
                         }
                     }
@@ -316,7 +346,6 @@ private struct AlbumRow: View {
                 Text(verbatim: album.artist).font(.caption).foregroundColor(Color(white: 0.65))
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 

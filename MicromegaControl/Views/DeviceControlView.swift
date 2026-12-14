@@ -8,6 +8,10 @@ struct DeviceControlView: View {
     @State private var showLibrary  = false
     @State private var showAppleMusic = false
     @State private var showSettings = false
+    @State private var radioPath: [RadioRoute] = []
+    @State private var libraryPath: [LibraryRoute] = []
+    /// The sheet was opened by "Back", so focus returns there.
+    @State private var openedByBack = false
     @State private var localVolume: Double = 0
     @State private var isDragging = false
     @StateObject private var output = AudioOutput()
@@ -16,7 +20,7 @@ struct DeviceControlView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AccessibilityFocusState private var focusedTrigger: Trigger?
-    private enum Trigger: Hashable { case radio, library, appleMusic, settings }
+    private enum Trigger: Hashable { case radio, library, appleMusic, settings, back }
 
     var body: some View {
         ZStack {
@@ -59,10 +63,10 @@ struct DeviceControlView: View {
             }
         }
         .sheet(isPresented: $showRadio, onDismiss: { restoreFocus(.radio) }) {
-            RadioView(vm: vm)
+            RadioView(vm: vm, path: radioPath)
         }
         .sheet(isPresented: $showLibrary, onDismiss: { restoreFocus(.library) }) {
-            LibraryView(vm: vm)
+            LibraryView(vm: vm, path: libraryPath)
         }
         .sheet(isPresented: $showAppleMusic, onDismiss: { restoreFocus(.appleMusic) }) {
             AppleMusicView(vm: vm)
@@ -88,10 +92,23 @@ struct DeviceControlView: View {
     }
 
     private func restoreFocus(_ trigger: Trigger) {
+        let target = openedByBack && vm.playOrigin != nil ? .back : trigger
+        openedByBack = false
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(150))
-            focusedTrigger = trigger
+            focusedTrigger = target
         }
+    }
+
+    /// Opens the list the playing item was chosen from, at the same screen.
+    private func goBack() {
+        switch vm.playOrigin {
+        case .radio(let path):   radioPath = path; showRadio = true
+        case .library(let path): libraryPath = path; showLibrary = true
+        case .appleMusic:        showAppleMusic = true
+        case nil:                return
+        }
+        openedByBack = true
     }
 
     // MARK: - Header
@@ -304,7 +321,7 @@ struct DeviceControlView: View {
                 isActive: false,
                 activeColor: .orange,
                 isToggle: false,
-                action: { showRadio = true }
+                action: { radioPath = []; showRadio = true }
             )
             .accessibilityFocused($focusedTrigger, equals: .radio)
             ControlTile(
@@ -313,7 +330,7 @@ struct DeviceControlView: View {
                 isActive: false,
                 activeColor: .orange,
                 isToggle: false,
-                action: { showLibrary = true }
+                action: { libraryPath = []; showLibrary = true }
             )
             .accessibilityFocused($focusedTrigger, equals: .library)
             ControlTile(
@@ -339,17 +356,32 @@ struct DeviceControlView: View {
                 if vm.canSeek {
                     playbackButton(icon: "gobackward.15", size: 22, label: "Back 15 seconds") { vm.skip(by: -15) }
                 }
-                playbackButton(icon: "backward.fill", size: 22, label: "Previous",
-                               enabled: vm.canGoBack) { vm.previous() }
+                if !vm.isLiveRadio {
+                    playbackButton(icon: "backward.fill", size: 22, label: "Previous",
+                                   enabled: vm.canGoBack) { vm.previous() }
+                }
                 playbackButton(icon: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "stop.fill" : "pause.fill") : "play.fill",
                                size: 44,
                                label: vm.isPlaying ? (vm.currentItem?.isRadio == true ? "Stop" : "Pause") : "Play") {
                     vm.togglePlayPause()
                 }
-                playbackButton(icon: "forward.fill", size: 22, label: "Next", enabled: vm.hasNext) { vm.next() }
+                if !vm.isLiveRadio {
+                    playbackButton(icon: "forward.fill", size: 22, label: "Next", enabled: vm.hasNext) { vm.next() }
+                }
                 if vm.canSeek {
                     playbackButton(icon: "goforward.30", size: 22, label: "Forward 30 seconds") { vm.skip(by: 30) }
                 }
+            }
+            if vm.playOrigin != nil {
+                Button(action: goBack) {
+                    Label("Back", systemImage: "chevron.backward")
+                        .frame(minHeight: 44)
+                        .padding(.horizontal, 8)
+                }
+                .buttonStyle(.bordered)
+                .tint(.orange)
+                .accessibilityHint("Opens the list you chose this from")
+                .accessibilityFocused($focusedTrigger, equals: .back)
             }
         }
         .frame(maxWidth: .infinity)

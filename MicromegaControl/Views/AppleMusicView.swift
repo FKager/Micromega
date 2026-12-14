@@ -66,6 +66,7 @@ struct AppleMusicView: View {
             do {
                 try await action()
                 await vm.startedAppleMusic()
+                vm.playOrigin = .appleMusic
                 dismiss()
             } catch {
                 vm.errorMessage = String(localized: "Apple Music cannot play this: \(error.localizedDescription)")
@@ -464,7 +465,6 @@ private struct MusicRow: View {
                 }
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
