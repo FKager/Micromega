@@ -75,6 +75,25 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
     }
 
+    func testBackButtonIsTopLeadingAndEdgeSwipeGoesBack() {
+        launchDemo()
+        app.buttons["Radio"].tap()
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1,'")).firstMatch
+        XCTAssertTrue(station.waitForExistence(timeout: 5))
+        station.tap()
+        let back = app.buttons["Zurück"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        // Where a navigation bar's back button is: top leading, above the settings button's row.
+        let window = app.windows.firstMatch.frame
+        XCTAssertLessThan(back.frame.minX, window.width / 4)
+        XCTAssertEqual(back.frame.midY, app.buttons["Einstellungen"].frame.midY, accuracy: 4)
+
+        // Swiping right from the leading edge goes back too.
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 2, dy: 0))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 220, dy: 0)))
+        XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
+    }
+
     func testPlayProgramFromArchive() throws {
         launchDemo()
         app.buttons["Radio"].tap()

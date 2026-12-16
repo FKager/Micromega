@@ -62,6 +62,10 @@ struct DeviceControlView: View {
                 }
             }
         }
+        .simultaneousGesture(edgeSwipeBack, including: canGoBack ? .all : .subviews)
+        // VoiceOver's two-finger scrub goes back too.
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape) { if canGoBack { goBack() } }
         .sheet(isPresented: $showRadio, onDismiss: { restoreFocus(.radio) }) {
             RadioView(vm: vm, path: radioPath)
         }
@@ -100,6 +104,19 @@ struct DeviceControlView: View {
         }
     }
 
+    private var canGoBack: Bool { vm.isConnected && vm.playOrigin != nil }
+
+    /// Swipe right from the leading edge, as on a navigation stack.
+    private var edgeSwipeBack: some Gesture {
+        DragGesture(minimumDistance: 20, coordinateSpace: .global)
+            .onEnded { drag in
+                let fromEdge = drag.startLocation.x < 24
+                let horizontal = drag.translation.width > 80
+                    && abs(drag.translation.height) < drag.translation.width / 2
+                if canGoBack && fromEdge && horizontal { goBack() }
+            }
+    }
+
     /// Opens the list the playing item was chosen from, at the same screen.
     private func goBack() {
         switch vm.playOrigin {
@@ -114,7 +131,11 @@ struct DeviceControlView: View {
     // MARK: - Header
 
     private var headerBar: some View {
-        HStack {
+        HStack(spacing: 4) {
+            if canGoBack {
+                backButton
+            }
+
             VStack(alignment: .leading, spacing: 3) {
                 Text(vm.device.name)
                     .font(.headline)
@@ -147,10 +168,27 @@ struct DeviceControlView: View {
             .accessibilityFocused($focusedTrigger, equals: .settings)
             .foregroundColor(.white)
         }
-        .padding(.leading, 20)
+        .padding(.leading, canGoBack ? 4 : 20)
         .padding(.trailing, 10)
         .padding(.vertical, 8)
         .background(Color(white: 0.08))
+    }
+
+    /// Like a navigation bar's back button: top leading, chevron and "Back".
+    private var backButton: some View {
+        Button(action: goBack) {
+            HStack(spacing: 3) {
+                Image(systemName: "chevron.backward")
+                    .font(.body.weight(.semibold))
+                Text("Back")
+            }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .foregroundColor(.orange)
+        .keyboardShortcut("[", modifiers: .command)
+        .accessibilityHint("Opens the list you chose this from")
+        .accessibilityFocused($focusedTrigger, equals: .back)
     }
 
     private var headerStatus: String {
@@ -371,17 +409,6 @@ struct DeviceControlView: View {
                 if vm.canSeek {
                     playbackButton(icon: "goforward.30", size: 22, label: "Forward 30 seconds") { vm.skip(by: 30) }
                 }
-            }
-            if vm.playOrigin != nil {
-                Button(action: goBack) {
-                    Label("Back", systemImage: "chevron.backward")
-                        .frame(minHeight: 44)
-                        .padding(.horizontal, 8)
-                }
-                .buttonStyle(.bordered)
-                .tint(.orange)
-                .accessibilityHint("Opens the list you chose this from")
-                .accessibilityFocused($focusedTrigger, equals: .back)
             }
         }
         .frame(maxWidth: .infinity)
