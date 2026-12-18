@@ -139,10 +139,25 @@ final class DemoAmplifier: URLProtocol {
         case "albums": result = ["albums_loop": [["id": 10, "album": "Kind of Blue", "artist": "Miles Davis", "year": 1959]]]
         case "titles":
             let titles = ["So What", "Freddie Freeloader", "Blue in Green"]
-            result = ["titles_loop": titles.enumerated().map { i, t in
-                ["id": 100 + i, "title": t, "artist": "Miles Davis", "album": "Kind of Blue",
+            // As the server does: not in the order the folder asked for.
+            let order = command.contains { $0.hasPrefix("track_id:") } ? [2, 0, 1] : [0, 1, 2]
+            result = ["titles_loop": order.map { i in
+                ["id": 100 + i, "title": titles[i], "artist": "Miles Davis", "album": "Kind of Blue",
                  "duration": 300.0, "type": "flc"] as [String: Any]
             }]
+        case "musicfolder":
+            // Music / Miles Davis / Kind of Blue / three songs and a playlist.
+            switch command.first(where: { $0.hasPrefix("folder_id:") }) {
+            case nil:
+                result = ["folder_loop": [["id": 20, "filename": "Miles Davis", "type": "folder"]]]
+            case "folder_id:20":
+                result = ["folder_loop": [["id": 21, "filename": "Kind of Blue", "type": "folder"]]]
+            case "folder_id:21":
+                result = ["folder_loop": (0..<3).map { ["id": 100 + $0, "filename": "0\($0 + 1).flac", "type": "track"] }
+                    + [["id": 30, "filename": "Kind of Blue.m3u", "type": "playlist"]]]
+            default:
+                result = ["folder_loop": []]
+            }
         default: result = [:]
         }
         let data = try? JSONSerialization.data(withJSONObject: ["id": 1, "result": result])

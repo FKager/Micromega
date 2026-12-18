@@ -597,6 +597,16 @@
         }
       }
     },
+    "Folders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner"
+          }
+        }
+      }
+    },
     "Forget amplifier": {
       "localizations": {
         "de": {

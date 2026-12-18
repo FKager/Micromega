@@ -2,6 +2,8 @@ import Foundation
 
 struct LibraryArtist: Identifiable, Hashable { let id: Int; let name: String }
 struct LibraryAlbum: Identifiable, Hashable { let id: Int; let title: String; let artist: String; let year: Int }
+/// A directory of the server's music folder.
+struct LibraryFolder: Identifiable, Hashable { let id: Int; let name: String }
 /// A genre; tags that differ only in invisible characters ("\u{5}Classical")
 /// are one genre with several server ids.
 struct LibraryGenre: Identifiable, Hashable {
@@ -138,6 +140,29 @@ actor LyrionClient {
             songs += try await tracks(["titles", "0", "5000", "genre_id:\(id)", "tags:altdoJ"])
         }
         return Array(songs.shuffled().prefix(limit))
+    }
+
+    /// The subfolders and songs of a directory, in the order of the file
+    /// names; `nil` is the music folder itself. Playlists and other files are left out.
+    func folder(id: Int?) async throws -> (folders: [LibraryFolder], songs: [PlayItem]) {
+        var params = ["musicfolder", "0", "5000"]
+        if let id { params.append("folder_id:\(id)") }
+        var folders: [LibraryFolder] = []
+        var trackIDs: [Int] = []
+        for entry in try await loop(params, key: "folder_loop") {
+            guard let id = Self.optionalInt(entry["id"]) else { continue }
+            switch entry["type"] as? String {
+            case "folder": folders.append(LibraryFolder(id: id, name: entry["filename"] as? String ?? ""))
+            case "track":  trackIDs.append(id)
+            default:       break
+            }
+        }
+        guard !trackIDs.isEmpty else { return (folders, []) }
+        // One request for the song details; it does not keep the order asked for.
+        let ids = trackIDs.map(String.init).joined(separator: ",")
+        let found = try await tracks(["titles", "0", "\(trackIDs.count)", "track_id:\(ids)", "tags:altdoJ"])
+        let byID = Dictionary(found.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return (folders, trackIDs.compactMap { byID["lms-\($0)"] })
     }
 
     func tracks(albumID: Int) async throws -> [PlayItem] {

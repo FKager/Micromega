@@ -158,6 +158,37 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Album abspielen"].exists)
     }
 
+    func testBrowseFoldersAndPlay() throws {
+        launchDemo()
+        app.buttons["Musiksammlung"].tap()
+        app.buttons["Ordner"].tap()
+        XCTAssertTrue(app.navigationBars["Ordner"].waitForExistence(timeout: 5))
+        app.buttons["Miles Davis"].tap()
+        let album = app.buttons["Kind of Blue"]
+        XCTAssertTrue(album.waitForExistence(timeout: 5))
+        album.tap()
+
+        // The songs in the order of their files, not the server's.
+        let songs = ["So What", "Freddie Freeloader", "Blue in Green"].map {
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", $0)).firstMatch
+        }
+        XCTAssertTrue(songs[0].waitForExistence(timeout: 5))
+        XCTAssertLessThan(songs[0].frame.minY, songs[1].frame.minY)
+        XCTAssertLessThan(songs[1].frame.minY, songs[2].frame.minY)
+        XCTAssertFalse(app.buttons["Kind of Blue.m3u"].exists)
+        XCTAssertTrue(app.buttons["Alle abspielen"].exists)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+
+        songs[1].tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'Freddie Freeloader' AND value ENDSWITH 'Titel 2 von 3'"),
+                    evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 5)
+        // "Back" opens the folder again.
+        app.buttons["Zurück"].tap()
+        XCTAssertTrue(app.navigationBars["Kind of Blue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Alle abspielen"].exists)
+    }
+
     func testShufflePlayGenre() throws {
         launchDemo()
         app.buttons["Musiksammlung"].tap()

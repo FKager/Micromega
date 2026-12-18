@@ -7,9 +7,11 @@ enum LibraryRoute: Hashable {
     case genres
     case genre(LibraryGenre)
     case album(LibraryAlbum)
+    /// A directory of the music folder; `nil` is the music folder itself.
+    case folder(LibraryFolder?)
 }
 
-/// Browses the Lyrion Music Server: artists, albums, genres, songs and search.
+/// Browses the Lyrion Music Server: artists, albums, genres, folders, songs and search.
 /// Choosing a song plays its album from that song on the amplifier.
 struct LibraryView: View {
     @ObservedObject var vm: DeviceViewModel
@@ -51,6 +53,7 @@ struct LibraryView: View {
         case .genres:            GenresView(client: client, play: play)
         case .genre(let genre):  GenreView(client: client, genre: genre, play: play)
         case .album(let album):  AlbumView(client: client, album: album, play: play)
+        case .folder(let folder): FolderView(client: client, folder: folder, play: play)
         }
     }
 
@@ -87,6 +90,9 @@ private struct LibraryHome: View {
                     }
                     NavigationLink(value: LibraryRoute.genres) {
                         Label("Genres", systemImage: "guitars")
+                    }
+                    NavigationLink(value: LibraryRoute.folder(nil)) {
+                        Label("Folders", systemImage: "folder")
                     }
                 }
             } else if isSearching {
@@ -307,6 +313,69 @@ private struct AlbumView: View {
         .navigationTitle(Text(verbatim: album.title))
         .task {
             do { songs = try await client.tracks(albumID: album.id) } catch { self.error = error.localizedDescription }
+        }
+    }
+}
+
+/// A directory: its subfolders, then its songs, as the files are named.
+private struct FolderView: View {
+    let client: LyrionClient
+    let folder: LibraryFolder?
+    let play: PlayAction
+    @State private var content: (folders: [LibraryFolder], songs: [PlayItem])?
+    @State private var error: String?
+
+    var body: some View {
+        List {
+            if let content {
+                if !content.songs.isEmpty {
+                    Section {
+                        Button {
+                            play(content.songs, 0)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "play.fill").accessibilityHidden(true)
+                                Text("Play all").fixedSize(horizontal: false, vertical: true)
+                            }
+                            .foregroundColor(.orange)
+                        }
+                    }
+                }
+                if !content.folders.isEmpty {
+                    Section {
+                        ForEach(content.folders) { sub in
+                            NavigationLink(value: LibraryRoute.folder(sub)) {
+                                Label {
+                                    Text(verbatim: sub.name).foregroundColor(.white)
+                                } icon: {
+                                    Image(systemName: "folder").foregroundColor(.orange)
+                                }
+                            }
+                        }
+                    }
+                }
+                if !content.songs.isEmpty {
+                    Section {
+                        ForEach(Array(content.songs.enumerated()), id: \.element.id) { i, song in
+                            SongRow(song: song, number: nil) { play(content.songs, i) }
+                        }
+                    }
+                }
+                if content.folders.isEmpty && content.songs.isEmpty {
+                    Text("Nothing found.").foregroundColor(.gray)
+                }
+            } else if let error {
+                Text(error).foregroundColor(.gray)
+            } else {
+                ProgressView().frame(maxWidth: .infinity).accessibilityLabel("Loading")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle(folder.map { Text(verbatim: $0.name) } ?? Text("Folders"))
+        .task {
+            do { content = try await client.folder(id: folder?.id) } catch { self.error = error.localizedDescription }
         }
     }
 }
