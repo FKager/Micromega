@@ -37,11 +37,18 @@ struct ArchiveView: View {
     var body: some View {
         List {
             Section {
-                Picker("Day", selection: $day) {
-                    ForEach(ORFArchive.availableDays(), id: \.self) { Text(verbatim: Self.dayLabel($0)).tag($0) }
+                HStack {
+                    dayButton(older: true)
+                    Spacer(minLength: 0)
+                    Picker("Day", selection: $day) {
+                        ForEach(ORFArchive.availableDays(), id: \.self) { Text(verbatim: Self.dayLabel($0)).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .tint(.orange)
+                    Spacer(minLength: 0)
+                    dayButton(older: false)
                 }
-                .pickerStyle(.menu)
-                .tint(.orange)
             }
             Section {
                 if isLoading {
@@ -72,6 +79,30 @@ struct ArchiveView: View {
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $filter, prompt: Text("Search programs"))
         .task(id: day) { await load() }
+    }
+
+    /// The day before (`older`) or after the shown one, if the archive has it.
+    private func neighbourDay(older: Bool) -> Date? {
+        let days = ORFArchive.availableDays()  // newest first
+        guard let i = days.firstIndex(of: day) else { return nil }
+        let j = older ? i + 1 : i - 1
+        return days.indices.contains(j) ? days[j] : nil
+    }
+
+    private func dayButton(older: Bool) -> some View {
+        let target = neighbourDay(older: older)
+        return Button {
+            if let target { day = target }
+        } label: {
+            Image(systemName: older ? "chevron.left" : "chevron.right")
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .tint(.orange)
+        .disabled(target == nil)
+        .accessibilityLabel(older ? Text("Previous Day") : Text("Next Day"))
     }
 
     private func row(_ b: ArchiveBroadcast) -> some View {
