@@ -192,6 +192,40 @@ final class StreamRelayTests: XCTestCase {
         XCTAssertEqual(FakeUpstream.ranges, [nil, "bytes=2999872-2999999"])
     }
 
+    /// After a pause the app asks for the relay address as it is now.
+    func testCurrentAddressOfARelayURL() async throws {
+        let relay = makeRelay()
+        let url = try await relay.relayURL(for: URL(string: "https://archive.test/?id=c.mp3")!)
+        XCTAssertTrue(relay.serves(url))
+        let current = try await relay.currentURL(for: url)
+        XCTAssertEqual(current, url)
+        // An address on an old port (listener restarted) gets the current port.
+        var old = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+        old.port = 1
+        let moved = try await relay.currentURL(for: old.url!)
+        XCTAssertEqual(moved, url)
+        // Addresses the relay does not know.
+        let unknown = URL(string: "http://127.0.0.1:\(url.port!)/r/0000.mp3")!
+        XCTAssertFalse(relay.serves(unknown))
+        let none = try await relay.currentURL(for: unknown)
+        XCTAssertNil(none)
+        XCTAssertFalse(relay.serves(URL(string: "http://orf-live.ors-shoutcast.at/oe1-q2a")!))
+    }
+
+    func testLogsRequests() async throws {
+        RelayLog.shared.clear()
+        let relay = makeRelay()
+        let url = try await relay.relayURL(for: URL(string: "https://archive.test/?id=l.mp3")!)
+        var request = URLRequest(url: url)
+        request.setValue("bytes=10-19", forHTTPHeaderField: "Range")
+        _ = try await URLSession(configuration: .ephemeral).data(for: request)
+        try await Task.sleep(for: .milliseconds(200))
+        let log = RelayLog.shared.text
+        XCTAssertTrue(log.contains("range=bytes=10-19"), log)
+        XCTAssertTrue(log.contains("answers 206 from 10"), log)
+        XCTAssertTrue(log.contains("closed at 20"), log)
+    }
+
     func testUnknownAddressesAreRefused() async throws {
         let relay = makeRelay()
         let known = try await relay.relayURL(for: URL(string: "https://archive.test/?id=z.mp3")!)

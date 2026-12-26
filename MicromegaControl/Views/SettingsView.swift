@@ -83,6 +83,7 @@ struct SettingsView: View {
     private var appSection: some View {
         Section {
             Toggle("Connect automatically", isOn: $autoConnect)
+            NavigationLink("Recording log") { RelayLogView() }
             LabeledContent("Version", value: appVersion)
         } header: {
             Text("App")
@@ -107,5 +108,32 @@ struct SettingsView: View {
             }
         }
         .listRowBackground(Color(white: 0.1))
+    }
+}
+
+/// What the app's relay did while passing recordings to the amplifier, to
+/// share when playback stalls.
+struct RelayLogView: View {
+    @State private var text = RelayLog.shared.text
+
+    var body: some View {
+        ScrollView {
+            Text(verbatim: text.isEmpty ? String(localized: "Nothing logged yet.") : text)
+                .font(.caption.monospaced())
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
+                .padding()
+        }
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle("Recording log")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Refresh") { text = RelayLog.shared.text }
+                ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
+                    .disabled(text.isEmpty)
+            }
+        }
     }
 }

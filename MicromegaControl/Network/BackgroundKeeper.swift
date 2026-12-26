@@ -21,6 +21,13 @@ final class BackgroundKeeper {
     /// How long the app keeps running after the amplifier stopped fetching:
     /// covers seeking, pausing and the step to the next part of a program.
     var grace: Duration = .seconds(600)
+    /// How long a paused program keeps the app running: the amplifier may
+    /// drop its connection while paused and fetch again on continuing.
+    var pauseHold: Duration = .seconds(3600)
+
+    private var relayActive = false
+    private var isHoldingForPause = false
+    private var pauseTask: Task<Void, Never>?
 
     private var player: AVAudioPlayer?
     private var stopTask: Task<Void, Never>?
@@ -45,23 +52,58 @@ final class BackgroundKeeper {
 
     /// The relay is passing on a recording (true) or has no connection left (false).
     func setRelayActive(_ active: Bool) {
+        relayActive = active
         if active {
-            stopTask?.cancel()
-            stopTask = nil
-            guard !isKeeping else { return }
-            isKeeping = true
-            beginBackgroundTask()
-            refreshAudio()
-        } else if isKeeping, stopTask == nil {
-            stopTask = Task { [weak self, grace] in
-                try? await Task.sleep(for: grace)
-                guard !Task.isCancelled else { return }
-                self?.stop()
+            keep()
+        } else {
+            scheduleStop()
+        }
+    }
+
+    /// A program passed on by the relay is paused (true) or goes on or ends
+    /// (false). While paused the app keeps running, up to `pauseHold`, so the
+    /// relay is still there when the amplifier fetches again.
+    func setPaused(_ paused: Bool) {
+        pauseTask?.cancel()
+        pauseTask = nil
+        isHoldingForPause = paused
+        if paused {
+            RelayLog.shared.add("keeping the app running for the pause")
+            keep()
+            pauseTask = Task { [weak self, pauseHold] in
+                try? await Task.sleep(for: pauseHold)
+                guard !Task.isCancelled, let self else { return }
+                RelayLog.shared.add("pause hold over")
+                self.isHoldingForPause = false
+                self.scheduleStop()
             }
+        } else {
+            scheduleStop()
+        }
+    }
+
+    private func keep() {
+        stopTask?.cancel()
+        stopTask = nil
+        guard !isKeeping else { return }
+        RelayLog.shared.add("app keeps running (output \(Self.outputIsAirPlay ? "AirPlay: screen stays on" : "not AirPlay: silence"))")
+        isKeeping = true
+        beginBackgroundTask()
+        refreshAudio()
+    }
+
+    /// Stops keeping after `grace`, once nothing needs the app any more.
+    private func scheduleStop() {
+        guard isKeeping, !relayActive, !isHoldingForPause, stopTask == nil else { return }
+        stopTask = Task { [weak self, grace] in
+            try? await Task.sleep(for: grace)
+            guard !Task.isCancelled else { return }
+            self?.stop()
         }
     }
 
     private func stop() {
+        RelayLog.shared.add("app stops keeping itself running")
         stopTask = nil
         isKeeping = false
         stopAudio()

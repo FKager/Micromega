@@ -199,6 +199,7 @@ final class HLSRelaySource: RelaySource, @unchecked Sendable {
     }
 
     private func fail() {
+        RelayLog.shared.add("HLS failed at segment \(next): \(playlistURL.host ?? "")")
         failed = true
         hasResponse = true
         notify()

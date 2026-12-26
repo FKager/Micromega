@@ -66,6 +66,15 @@ locked or another app in front, and the play queue still moves on. If the phone'
 (e.g. still the M-One after Apple Music) the silence would take over that device, so the app then
 keeps the screen on instead and has to stay in front.
 
+Pausing a recording: the M-One may drop its connection to the relay while paused, and its network
+module can then hang for good (only unplugging helps) when "Play" makes it fetch again from a relay
+that is gone or has moved to another port. So while a relayed recording is paused the app keeps
+running (up to an hour, `BackgroundKeeper.setPaused`), and continuing after more than 30 seconds
+loads the recording again at the relay's current address and jumps back to the paused position
+(`DeviceViewModel.reconnect`). Settings → "Recording log" shows the M-One's requests to the relay,
+connections, listener restarts and the app keeping itself running (`RelayLog`), to share when
+playback stalls.
+
 TV programs to listen to ("Fernsehen nachhören"): the sound of the programs of the last 30 days of
 **3sat**, **ARTE**, **ZDF**, **ORF 1**, **ORF 2** and **ORF III**, with the audio description where
 there is one (switch on the day screen, on by default). Each channel is a `BroadcastArchive`.

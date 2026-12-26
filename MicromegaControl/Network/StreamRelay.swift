@@ -66,6 +66,26 @@ final class StreamRelay: @unchecked Sendable {
         return result
     }
 
+    /// The relay address `url` as it is now: the listener may have been
+    /// restarted on another port (e.g. after iOS suspended the app) or the
+    /// phone may have another Wi-Fi address. Nil for addresses this relay
+    /// does not know (another app session).
+    func currentURL(for url: URL) async throws -> URL? {
+        guard url.path.hasPrefix("/r/") else { return nil }
+        let file = String(url.path.dropFirst(3))
+        let token = file.split(separator: ".").first.map(String.init) ?? ""
+        guard queue.sync(execute: { routes[token] }) != nil else { return nil }
+        guard let host = hostOverride ?? NetworkScanner.localAddress() else { throw RelayError.noWiFi }
+        let port = try await start()
+        return URL(string: "http://\(host):\(port)/r/\(file)")
+    }
+
+    /// True for an address served by this relay.
+    func serves(_ url: URL) -> Bool {
+        guard url.path.hasPrefix("/r/"), let token = url.path.dropFirst(3).split(separator: ".").first else { return false }
+        return queue.sync { routes[String(token)] != nil }
+    }
+
     /// The http address on this phone that serves `upstream`. The same upstream
     /// always gets the same address while the app runs.
     func relayURL(for upstream: URL) async throws -> URL {
@@ -128,8 +148,10 @@ final class StreamRelay: @unchecked Sendable {
                     switch state {
                     case .ready:
                         self.port = listener.port?.rawValue
+                        RelayLog.shared.add("listener ready on port \(self.port.map(String.init) ?? "?")")
                         if !resumed, let port = self.port { resumed = true; continuation.resume(returning: port) }
                     case .failed, .cancelled:
+                        RelayLog.shared.add("listener \(state)")
                         self.listener = nil
                         self.port = nil
                         if !resumed { resumed = true; continuation.resume(throwing: RelayError.cannotListen) }
@@ -339,6 +361,7 @@ final class RelayDownload: NSObject, URLSessionDataDelegate, RelaySource, @unche
     }
 
     private func fail() {
+        RelayLog.shared.add("download failed: \(upstream.host ?? "")")
         failed = true
         hasResponse = true
         notify()
@@ -428,6 +451,12 @@ private final class RelayConnection: @unchecked Sendable {
     private var closed = false
 
     private let chunk = 256 * 1024
+    /// A short name for the log: "c12".
+    private let id: String = {
+        RelayConnection.counter += 1
+        return "c\(RelayConnection.counter)"
+    }()
+    nonisolated(unsafe) private static var counter = 0
     private static let smallRead = 256_000
 
     init(_ connection: NWConnection, relay: StreamRelay, queue: DispatchQueue) {
@@ -437,9 +466,13 @@ private final class RelayConnection: @unchecked Sendable {
     }
 
     func start() {
+        RelayLog.shared.add("\(id) connection from \(connection.endpoint)")
         connection.stateUpdateHandler = { [weak self] state in
             switch state {
-            case .failed, .cancelled: self?.close()
+            case .failed(let error):
+                if let self { RelayLog.shared.add("\(self.id) failed: \(error)") }
+                self?.close()
+            case .cancelled: self?.close()
             default: break
             }
         }
@@ -462,6 +495,9 @@ private final class RelayConnection: @unchecked Sendable {
     }
 
     private func handle(_ head: RelayRequest) {
+        let extra = head.headers.filter { !["host", "range", "connection", "user-agent", "accept"].contains($0.key) }
+        RelayLog.shared.add("\(id) \(head.method) \(head.path) range=\(head.headers["range"] ?? "-")"
+            + (extra.isEmpty ? "" : " \(extra.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: " "))"))
         guard head.method == "GET" || head.method == "HEAD" else { return respond(status: 405) }
         guard let download = relay?.download(forPath: head.path) else { return respond(status: 404) }
         self.download = download
@@ -497,6 +533,7 @@ private final class RelayConnection: @unchecked Sendable {
             lines.append("Accept-Ranges: bytes")
         }
         lines.insert("HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))", at: 0)
+        RelayLog.shared.add("\(id) answers \(status) from \(offset) total=\(download.total.map(String.init) ?? "?")")
         lines.append("Content-Type: \(download.contentType)")
         lines.append("Connection: close")
         let head = Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8)
@@ -550,6 +587,7 @@ private final class RelayConnection: @unchecked Sendable {
     }
 
     private func respond(status: Int, extra: [String] = []) {
+        RelayLog.shared.add("\(id) answers \(status)")
         let lines = ["HTTP/1.1 \(status) \(HTTPURLResponse.localizedString(forStatusCode: status))"]
             + extra + ["Content-Length: 0", "Connection: close"]
         let head = Data((lines.joined(separator: "\r\n") + "\r\n\r\n").utf8)
@@ -565,6 +603,7 @@ private final class RelayConnection: @unchecked Sendable {
     private func close() {
         guard !closed else { return }
         closed = true
+        RelayLog.shared.add("\(id) closed at \(offset)\(download?.failed == true ? ", download failed" : "")")
         download?.readers -= 1
         download?.lastUsed = Date()
         download = nil

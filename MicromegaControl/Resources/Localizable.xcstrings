@@ -1029,6 +1029,16 @@
         }
       }
     },
+    "Nothing logged yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts protokolliert."
+          }
+        }
+      }
+    },
     "Nothing playing": {
       "localizations": {
         "de": {
@@ -1409,6 +1419,26 @@
         }
       }
     },
+    "Recording log": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protokoll der Aufnahmen"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisieren"
+          }
+        }
+      }
+    },
     "Remote control": {
       "localizations": {
         "de": {
@@ -1575,6 +1605,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen"
           }
         }
       }

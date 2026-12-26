@@ -54,6 +54,10 @@ final class DeviceViewModel: ObservableObject {
     /// Set when this app stops or pauses playback, so a stop is not mistaken
     /// for the end of a song.
     private var userStopped = false
+    /// When a program passed on by the relay was paused.
+    private var pausedAt: Date?
+    /// A pause longer than this continues from a fresh connection (`reconnect`).
+    static let reconnectAfterPause: TimeInterval = 30
     private var lastPolledState: TransportState = .stopped
     private var lastPolledTrack = TrackInfo()
 
@@ -219,6 +223,7 @@ final class DeviceViewModel: ObservableObject {
 
     private func startCurrent() async {
         guard let item = currentItem else { return }
+        endPause()
         userStopped = false
         transport = .transitioning
         markEdited("transport")
@@ -248,6 +253,11 @@ final class DeviceViewModel: ObservableObject {
         userStopped = true
         transport = currentItem?.isRadio == true ? .stopped : .paused
         markEdited("transport")
+        if let item = currentItem, !item.isRadio, StreamRelay.shared.serves(item.url) {
+            pausedAt = Date()
+            BackgroundKeeper.shared.setPaused(true)
+            RelayLog.shared.add("paused at \(Int(track.position)) s")
+        }
         Task {
             do {
                 // Live radio cannot be paused on most renderers: stop it instead.
@@ -266,13 +276,65 @@ final class DeviceViewModel: ObservableObject {
         userStopped = false
         transport = .playing
         markEdited("transport")
+        let pause = pausedAt.map { Date().timeIntervalSince($0) }
+        endPause()
+        if let pause, pause > Self.reconnectAfterPause {
+            Task { await reconnect(after: pause) }
+            return
+        }
         Task {
             do { try await renderer.play() } catch { errorMessage = error.localizedDescription }
         }
     }
 
+    private func endPause() {
+        guard pausedAt != nil else { return }
+        pausedAt = nil
+        BackgroundKeeper.shared.setPaused(false)
+    }
+
+    /// Continues a program passed on by the relay after a longer pause: the
+    /// M-One may have dropped its connection meanwhile, and its firmware can
+    /// hang for good when a "Play" makes it fetch again from a relay that has
+    /// moved (another port after iOS suspended the app). So it gets the
+    /// program again, at the relay's current address, and jumps back to where
+    /// it was paused.
+    private func reconnect(after pause: TimeInterval) async {
+        guard let item = currentItem else { return }
+        let position = track.position
+        RelayLog.shared.add("continuing after \(Int(pause)) s pause: loading again at \(Int(position)) s")
+        do {
+            if let fresh = try await StreamRelay.shared.currentURL(for: item.url), fresh != item.url {
+                RelayLog.shared.add("relay moved: \(item.url.port.map(String.init) ?? "?") -> \(fresh.port.map(String.init) ?? "?")")
+                queue[queueIndex].url = fresh
+            }
+            try await renderer.load(queue[queueIndex])
+            try await renderer.play()
+            if hasNext { try? await renderer.loadNext(queue[queueIndex + 1]) }
+            guard position > 3 else { return }
+            track.position = position
+            markEdited("position")
+            // The M-One takes a moment before it accepts a jump in the new recording.
+            for attempt in 1...5 {
+                try? await Task.sleep(for: .seconds(1))
+                do {
+                    try await renderer.seek(to: position)
+                    markEdited("position")
+                    return
+                } catch {
+                    RelayLog.shared.add("jump back, attempt \(attempt): \(error.localizedDescription)")
+                }
+            }
+            errorMessage = String(localized: "The amplifier cannot jump within this recording.")
+        } catch {
+            transport = .stopped
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func stop() {
         if source == .appleMusic { pause(); return }
+        endPause()
         userStopped = true
         transport = .stopped
         markEdited("transport")

@@ -30,6 +30,7 @@
 		83B9D58370BA50E5BB2CE409 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = BC14C2974902461A59CF57A3 /* InfoPlist.strings */; };
 		8817F838AC7273B87D09B4E8 /* Device.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E80E173285432DC6697A92 /* Device.swift */; };
 		902CFAEDDB482C7674BCE4AD /* AppleMusic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2630A08680C53742F6E2A4FA /* AppleMusic.swift */; };
+		9C66A4CC499A7130D1019843 /* RelayLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5D890E10628C8F2AFACBF6 /* RelayLog.swift */; };
 		9D2900F0EDEAAFD4E6DB9739 /* RadioDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */; };
 		9E1DE4635D5E3EB1E7CDC15B /* DreiSatArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FAF92A33F9C5B21897FD1D3 /* DreiSatArchive.swift */; };
 		A3F86222B5FE25EE35B238CD /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */; };
@@ -67,6 +68,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1A5D890E10628C8F2AFACBF6 /* RelayLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayLog.swift; sourceTree = "<group>"; };
 		1B1A7FDE801E7513FB16651A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		22870690084B3839144F4705 /* ORFArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ORFArchive.swift; sourceTree = "<group>"; };
 		2630A08680C53742F6E2A4FA /* AppleMusic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusic.swift; sourceTree = "<group>"; };
@@ -130,6 +132,7 @@
 				22870690084B3839144F4705 /* ORFArchive.swift */,
 				51DFA63324C0877A2C3A3C63 /* ORFOnArchive.swift */,
 				BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */,
+				1A5D890E10628C8F2AFACBF6 /* RelayLog.swift */,
 				8214D0FBE6E007E4B7865A12 /* StreamRelay.swift */,
 				A266CB92CE7386C4AA80CF6D /* UPnPRenderer.swift */,
 				491E70ED6B2E8459437D63F4 /* ZDFArchive.swift */,
@@ -407,6 +410,7 @@
 				6FE4560E84577CAE02BDDE8E /* ORFOnArchive.swift in Sources */,
 				9D2900F0EDEAAFD4E6DB9739 /* RadioDirectory.swift in Sources */,
 				E8B2821472A8B0F4F2001711 /* RadioView.swift in Sources */,
+				9C66A4CC499A7130D1019843 /* RelayLog.swift in Sources */,
 				4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */,
 				539FA08A9131514A058FB7E5 /* StreamRelay.swift in Sources */,
 				5C70236EAC237D8A5C3CC858 /* UPnPRenderer.swift in Sources */,
