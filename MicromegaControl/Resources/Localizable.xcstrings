@@ -1895,6 +1895,16 @@
         }
       }
     },
+    "This program may only be played in other countries.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sendung darf nur in anderen Ländern gespielt werden."
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "de": {

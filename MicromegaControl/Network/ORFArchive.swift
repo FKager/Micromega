@@ -9,6 +9,12 @@ struct ArchiveStation: Identifiable, Hashable {
         case orfRadio(loopstreamHost: String, channel: String)
         /// 3sat's mediathek (`DreiSatArchive`).
         case dreiSat
+        /// ARTE's mediathek (`ArteArchive`).
+        case arte
+        /// A channel of the ZDF Mediathek (`ZDFArchive`), by its name there.
+        case zdf(channel: String)
+        /// One channel of ORF ON (`ORFOnArchive`), by its `main_channel_id`.
+        case orfOn(channelID: Int)
     }
 
     /// Station key in the ORF audio API ("oe1", "stm"), or the TV channel.
@@ -21,8 +27,13 @@ struct ArchiveStation: Identifiable, Hashable {
     static let steiermark = ArchiveStation(id: "stm", name: "Radio Steiermark",
                                            source: .orfRadio(loopstreamHost: "loopstreamoe2st.apa.at", channel: "oe2st"))
     static let dreiSat = ArchiveStation(id: "3sat", name: "3sat", source: .dreiSat)
+    static let arte = ArchiveStation(id: "arte", name: "ARTE", source: .arte)
+    static let zdf = ArchiveStation(id: "zdf", name: "ZDF", source: .zdf(channel: "ZDF"))
+    static let orf1 = ArchiveStation(id: "orf1", name: "ORF 1", source: .orfOn(channelID: 1180))
+    static let orf2 = ArchiveStation(id: "orf2", name: "ORF 2", source: .orfOn(channelID: 1181))
+    static let orf3 = ArchiveStation(id: "orf3", name: "ORF III", source: .orfOn(channelID: 3026625))
     static let radio = [oe1, steiermark]
-    static let tv = [dreiSat]
+    static let tv = [dreiSat, arte, zdf, orf1, orf2, orf3]
 
     var isTV: Bool { if case .orfRadio = source { false } else { true } }
 
@@ -31,6 +42,9 @@ struct ArchiveStation: Identifiable, Hashable {
         switch source {
         case .orfRadio: return ORFArchive(station: self)
         case .dreiSat: return DreiSatArchive()
+        case .arte: return ArteArchive()
+        case .zdf(let channel): return ZDFArchive(channel: channel)
+        case .orfOn(let channelID): return ORFOnArchive(station: self, channelID: channelID)
         }
     }
 
@@ -229,11 +243,13 @@ struct ORFArchive: BroadcastArchive {
 enum ArchiveError: LocalizedError {
     case badResponse
     case noRecording
+    case notInThisCountry
 
     var errorDescription: String? {
         switch self {
         case .badResponse: return String(localized: "The archive sent an unexpected answer.")
         case .noRecording: return String(localized: "This program has no recording.")
+        case .notInThisCountry: return String(localized: "This program may only be played in other countries.")
         }
     }
 }

@@ -162,6 +162,98 @@ final class TVArchiveTests: XCTestCase {
         XCTAssertNil(DreiSatArchive.hlsMaster([:], audioDescription: false))
     }
 
+    // MARK: ARTE
+
+    func testArteGuideKeepsPlayablePrograms() {
+        let now = ORFArchive.parseDate("2026-12-23T20:00:00Z")!
+        let item: (String, String, String, String) -> [String: Any] = { id, title, start, end in
+            ["programId": id, "title": title, "duration": 5055.0, "shortDescription": "Western",
+             "availability": ["type": "VOD", "upcomingDate": start, "start": start, "end": end]]
+        }
+        var later = item("3", "Später", "2026-12-23T21:00:00Z", "2027-01-01T00:00:00Z")
+        later["subtitle"] = "Folge 2"
+        let page: [String: Any] = ["zones": [["content": ["data": [
+            item("2", "Rio Bravo", "2026-12-23T13:00:00Z", "2026-12-23T23:00:00Z"),
+            item("1", "Doku", "2026-12-23T05:00:00Z", "2027-01-01T00:00:00Z"),
+            item("4", "Vorbei", "2026-12-23T06:00:00Z", "2026-12-23T08:00:00Z"),
+            later,
+            ["programId": "5", "title": "Live", "availability": ["type": "LIVESTREAM_TV", "upcomingDate": "2026-12-23T10:00:00Z"]],
+        ]]]]]
+        let list = ArteArchive.parseGuide(page, now: now)
+        XCTAssertEqual(list.map(\.title), ["Doku", "Rio Bravo"])
+        XCTAssertEqual(list[1].href.absoluteString, "https://api.arte.tv/api/player/v2/config/de/2")
+        XCTAssertEqual(list[1].end.timeIntervalSince(list[1].start), 5055)
+    }
+
+    func testArtePicksTheVersion() {
+        func stream(_ code: String) -> [String: Any] {
+            ["url": "https://arte.test/\(code).m3u8", "versions": [["eStat": ["ml5": code]]]]
+        }
+        let attributes: [String: Any] = ["streams": [stream("VOF-STA"), stream("VA-STA"), stream("VA"), stream("VAAUD")]]
+        XCTAssertEqual(ArteArchive.master(attributes, audioDescription: false)?.lastPathComponent, "VA.m3u8")
+        XCTAssertEqual(ArteArchive.master(attributes, audioDescription: true)?.lastPathComponent, "VAAUD.m3u8")
+        let french: [String: Any] = ["streams": [stream("VOF-STA")]]
+        XCTAssertEqual(ArteArchive.master(french, audioDescription: true)?.lastPathComponent, "VOF-STA.m3u8")
+    }
+
+    // MARK: ZDF
+
+    func testZDFMissedKeepsTheChannelForTheRegion() {
+        let now = ZDFArchive.parseAirtime("23.12.2026 20:00")!
+        func teaser(_ id: String, _ channel: String, _ airtime: String, geo: String = "none") -> [String: Any] {
+            ["id": id, "type": "video", "url": "https://zdf-prod-futura.zdf.de/mediathekV2/document/\(id)",
+             "headline": "Terra X", "titel": "Titel \(id)", "beschreibung": "Text", "channel": channel,
+             "hasVideo": true, "length": 2700.0, "geoLocation": geo, "airtime": airtime]
+        }
+        let page: [String: Any] = ["broadcastCluster": [
+            ["teaser": [teaser("a", "ZDF", "23.12.2026 19:15"), teaser("b", "ZDFneo", "23.12.2026 12:00"),
+                        teaser("c", "ZDF", "23.12.2026 09:00", geo: "de")]],
+            ["teaser": [teaser("d", "ZDF", "23.12.2026 05:30", geo: "dach"), teaser("e", "ZDF", "23.12.2026 22:15"),
+                        teaser("a", "ZDF", "23.12.2026 19:15")]],
+        ]]
+        let austria = ZDFArchive.parseMissed(page, channel: "ZDF", region: "AT", now: now)
+        XCTAssertEqual(austria.map(\.title), ["Titel d", "Titel a"])
+        XCTAssertEqual(austria[1].end.timeIntervalSince(austria[1].start), 2700)
+        XCTAssertEqual(austria[1].href.lastPathComponent, "a")
+        XCTAssertEqual(ZDFArchive.parseMissed(page, channel: "ZDF", region: "DE", now: now).count, 3)
+        XCTAssertEqual(ZDFArchive.parseMissed(page, channel: "ZDF", region: "IT", now: now).count, 1)
+    }
+
+    // MARK: ORF ON
+
+    func testORFOnScheduleKeepsTheChannelWithoutDRM() {
+        let now = ORFArchive.parseDate("2026-12-23T20:00:00+01:00")!
+        let list: [[String: Any]] = [
+            ["id": 1, "title": "ZIB 1", "date": "2026-12-23T19:30:00+01:00", "duration_seconds": 1080.0,
+             "main_channel_id": 1181, "is_drm_protected": false, "sub_headline": "Nachrichten"],
+            ["id": 2, "title": "Film", "date": "2026-12-23T12:00:00+01:00", "main_channel_id": 1181, "is_drm_protected": true],
+            ["id": 3, "title": "Soko", "date": "2026-12-23T12:30:00+01:00", "main_channel_id": 1180, "is_drm_protected": false],
+            ["id": 4, "title": "Wetter", "date": "2026-12-23T07:00:00+01:00", "main_channel_id": 1181, "is_drm_protected": false],
+            ["id": 5, "title": "Später", "date": "2026-12-23T22:00:00+01:00", "main_channel_id": 1181, "is_drm_protected": false],
+        ]
+        let found = ORFOnArchive.parseSchedule(list, channelID: 1181, now: now)
+        XCTAssertEqual(found.map(\.title), ["Wetter", "ZIB 1"])
+        XCTAssertEqual(found[1].href.absoluteString, "https://api-tvthek.orf.at/api/v4.3/episode/1")
+        XCTAssertEqual(found[1].plainSubtitle, "Nachrichten")
+        XCTAssertEqual(found[1].end.timeIntervalSince(found[1].start), 1080)
+    }
+
+    func testORFOnEpisodeSourcesOrSegments() {
+        func source(_ q: String, drm: Bool = false) -> [String: Any] {
+            ["quality_key": q, "src": "https://apa.test/\(q)/playlist.m3u8", "is_drm_protected": drm]
+        }
+        let combined: [String: Any] = ["duration_seconds": 2610.0, "sources": ["hls": [source("QXB"), source("Q4A")]]]
+        XCTAssertEqual(ORFOnArchive.masters(combined),
+                       [.init(master: URL(string: "https://apa.test/Q4A/playlist.m3u8")!, duration: 2610)])
+        let parts: [String: Any] = ["sources": [:], "_embedded": ["segments": [
+            ["duration_seconds": 60.0, "sources": ["hls": [source("Q6A")]]],
+            ["duration_seconds": 90.0, "is_drm_protected": true, "sources": ["hls": [source("Q6A")]]],
+            ["duration_seconds": 30.0, "sources": ["hls": [source("Q8C")]]],
+        ]]]
+        XCTAssertEqual(ORFOnArchive.masters(parts).map(\.duration), [60, 30])
+        XCTAssertEqual(ORFOnArchive.masters(["is_drm_protected": true, "sources": ["hls": [source("Q4A")]]]), [])
+    }
+
     func testPlainTextDecodesEntities() {
         XCTAssertEqual(ORFArchive.plainText("Gr&uuml;&szlig;e &#8211; &#x201E;Hallo&#x201C; &amp;lt;"), "Grüße – „Hallo“ &lt;")
     }
@@ -170,5 +262,7 @@ final class TVArchiveTests: XCTestCase {
         XCTAssertTrue(ArchiveStation.dreiSat.isTV)
         XCTAssertFalse(ArchiveStation.oe1.isTV)
         XCTAssertEqual(ArchiveStation.oe1.recordingURL("x.mp3").host, "loopstream01.apa.at")
+        XCTAssertTrue(ArchiveStation.tv.allSatisfy(\.isTV))
+        XCTAssertEqual(Set(ArchiveStation.tv.map(\.id)).count, ArchiveStation.tv.count)
     }
 }
