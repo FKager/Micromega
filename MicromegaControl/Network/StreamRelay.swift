@@ -57,6 +57,10 @@ final class StreamRelay: @unchecked Sendable {
     /// An HLS media playlist: served as one ADTS AAC file (`HLSRelaySource`).
     static func isHLS(_ url: URL) -> Bool { url.pathExtension.lowercased() == "m3u8" }
 
+    /// A live HLS media playlist, marked "#live" (`LiveTV`): served as an
+    /// endless stream (`LiveHLSRelaySource`).
+    static func isLiveHLS(_ url: URL) -> Bool { isHLS(url) && url.fragment == "live" }
+
     /// Replaces https addresses with relay addresses; other items stay as they are.
     func prepare(_ items: [PlayItem]) async throws -> [PlayItem] {
         var result = items
@@ -108,7 +112,10 @@ final class StreamRelay: @unchecked Sendable {
         guard path.hasPrefix("/r/") else { return nil }
         let token = path.dropFirst(3).split(separator: ".").first.map(String.init) ?? ""
         guard let upstream = routes[token] else { return nil }
-        if let download = downloads[token], !(download.failed && download.readers == 0) {
+        // Live: a new connection after the last one closed starts at the live edge again.
+        let live = Self.isLiveHLS(upstream)
+        if let download = downloads[token], live ? download.readers > 0 && !download.failed
+            : !(download.failed && download.readers == 0) {
             download.lastUsed = Date()
             return download
         }
@@ -117,6 +124,8 @@ final class StreamRelay: @unchecked Sendable {
         let download: RelaySource
         if upstream.isFileURL {
             download = LocalFileSource(file: upstream)
+        } else if live {
+            download = LiveHLSRelaySource(playlist: upstream, queue: queue, protocolClasses: protocolClasses)
         } else if Self.isHLS(upstream) {
             download = HLSRelaySource(playlist: upstream, file: file, queue: queue, protocolClasses: protocolClasses)
         } else {

@@ -75,7 +75,17 @@ loads the recording again at the relay's current address and jumps back to the p
 connections, listener restarts and the app keeping itself running (`RelayLog`), to share when
 playback stalls.
 
-TV programs to listen to ("Fernsehen nachhören"): the sound of the programs of the last 30 days of
+TV has its own sheet ("TV" on the main screen, `TVView`): channels live, and programs to listen to again.
+
+Live TV sound (`LiveTV`, `LiveHLSRelaySource`): **3sat** (ZDF live API, PTMD `…/live/ptmd/247onAir-204`,
+geo "dach") and **ORF III** (ORF ON `…/livestreams` → `…/livestream/<id>`, the QXA source without DRM).
+Both deliver packed AAC segments with separate tracks for TV sound and audio description. The relay
+serves a live media playlist (marked `#live`) as an endless ADTS stream like internet radio: the
+playlist is read again every half segment, the sound is kept in memory and trimmed, and each new
+connection starts at the live edge. Not possible from Austria: ZDF, ZDFneo, ZDFinfo, phoenix, KiKA
+and ARTE live are Germany only; ORF 1, ORF 2 and ORF SPORT+ live are DRM protected.
+
+TV programs to listen to again: the sound of the programs of the last 30 days of
 **3sat**, **ARTE**, **ZDF**, **ZDFneo**, **ZDFinfo**, **ORF 1**, **ORF 2** and **ORF III**, with the audio description where
 there is one (switch on the day screen, on by default). Each channel is a `BroadcastArchive`.
 

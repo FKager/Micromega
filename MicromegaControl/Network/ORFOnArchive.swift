@@ -16,6 +16,9 @@ struct ORFOnArchive: BroadcastArchive {
     static let api = URL(string: "https://api-tvthek.orf.at/api/v4.3/")!
     private static let credentials = Data("orf_on_v43:jFRsbNPFiPSxuwnLbYDfCLUN5YNZ28mt".utf8).base64EncodedString()
 
+    /// For requests outside one channel's archive (live TV).
+    static let client = ORFOnArchive(station: .orf3, channelID: 0)
+
     let station: ArchiveStation
     let channelID: Int
     private let session: URLSession
@@ -56,7 +59,7 @@ struct ORFOnArchive: BroadcastArchive {
         return items
     }
 
-    private func json(_ url: URL) async throws -> Any {
+    func json(_ url: URL) async throws -> Any {
         var request = URLRequest(url: url)
         request.setValue("Basic \(Self.credentials)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")

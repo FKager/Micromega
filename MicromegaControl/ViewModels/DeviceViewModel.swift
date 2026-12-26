@@ -35,6 +35,7 @@ final class DeviceViewModel: ObservableObject {
     /// The list the playing item was chosen from, so "Back" can open it again.
     enum PlayOrigin: Equatable {
         case radio([RadioRoute])
+        case tv([TVRoute])
         case library([LibraryRoute])
         case appleMusic
     }

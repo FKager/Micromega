@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		067AF1D4C9D482DB92FAC605 /* TVArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8425F16FBD2C6C68A5E6E979 /* TVArchiveTests.swift */; };
+		0BFDEE9152EE6C7014275E21 /* LiveTV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C304ED4D93CD6738B09A45 /* LiveTV.swift */; };
+		1D8E1BC6D1A202DD784F612F /* LiveTVLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */; };
 		1E16DB089A8B4628C24E086C /* AppleMusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA60C0F083F87F1D7966B7AB /* AppleMusicView.swift */; };
 		209ED8D671BF0E8AB138E3EA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7863D724A7E907F7306B404D /* ContentView.swift */; };
 		268E31D49EA50FA0CF526D7F /* SavedRecordingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08367D64C5C0B8BDA459BE95 /* SavedRecordingsView.swift */; };
@@ -15,6 +17,7 @@
 		2DEA914EA2900B26DED29751 /* ArteArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFAFA1107DA8E7DC264556D6 /* ArteArchive.swift */; };
 		3031D9754B6B05E9FEACCFBA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E0F6CB19B9B4B31D3A5B9A0B /* Assets.xcassets */; };
 		3E4D1EAF20B8504930B2C50B /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E645F3128432B4FD681EB0BE /* LibraryView.swift */; };
+		43E683580E0A7A64B4617DB0 /* TVView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17CD1E5B884F250E8D8CFF05 /* TVView.swift */; };
 		4F6CC36CAA1552AD6CA4BC4E /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */; };
 		4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B1A7FDE801E7513FB16651A /* SettingsView.swift */; };
 		5394EFF9D50FC64A567AF3E9 /* ORFArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22870690084B3839144F4705 /* ORFArchive.swift */; };
@@ -50,6 +53,7 @@
 		E54C90BF491B192F1A4667E2 /* LyrionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */; };
 		E8B2821472A8B0F4F2001711 /* RadioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B997CF4A40FAED491C9B88D4 /* RadioView.swift */; };
 		EB4A0387F5CEBC554DBD0A2F /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */; };
+		F070F4932CC48526D229D7E3 /* LiveHLSRelaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */; };
 		F6AFFABBF010D1BC13128556 /* DemoAmplifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3AE34422E568B083384629 /* DemoAmplifier.swift */; };
 /* End PBXBuildFile section */
 
@@ -72,10 +76,12 @@
 
 /* Begin PBXFileReference section */
 		08367D64C5C0B8BDA459BE95 /* SavedRecordingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedRecordingsView.swift; sourceTree = "<group>"; };
+		17CD1E5B884F250E8D8CFF05 /* TVView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVView.swift; sourceTree = "<group>"; };
 		1A5D890E10628C8F2AFACBF6 /* RelayLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelayLog.swift; sourceTree = "<group>"; };
 		1B1A7FDE801E7513FB16651A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		22870690084B3839144F4705 /* ORFArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ORFArchive.swift; sourceTree = "<group>"; };
 		2630A08680C53742F6E2A4FA /* AppleMusic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusic.swift; sourceTree = "<group>"; };
+		28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTVLiveTests.swift; sourceTree = "<group>"; };
 		29086B940EDF908113C333A4 /* SavedRecordingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedRecordingsTests.swift; sourceTree = "<group>"; };
 		29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRelayTests.swift; sourceTree = "<group>"; };
 		30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessibilityUITests.swift; sourceTree = "<group>"; };
@@ -91,6 +97,7 @@
 		587AA7A3CF97AEB97A2E3449 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5D3AE34422E568B083384629 /* DemoAmplifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoAmplifier.swift; sourceTree = "<group>"; };
 		6697DDEDCAC555EEF6E297C6 /* TVArchiveLiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVArchiveLiveTests.swift; sourceTree = "<group>"; };
+		6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHLSRelaySource.swift; sourceTree = "<group>"; };
 		7863D724A7E907F7306B404D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicromegaControlApp.swift; sourceTree = "<group>"; };
 		809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
@@ -113,6 +120,7 @@
 		DFD54EDCE7FE71DB5F534459 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E0F6CB19B9B4B31D3A5B9A0B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E4B381C45574FCCDA60907E3 /* HLSAudioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HLSAudioTests.swift; sourceTree = "<group>"; };
+		E5C304ED4D93CD6738B09A45 /* LiveTV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTV.swift; sourceTree = "<group>"; };
 		E645F3128432B4FD681EB0BE /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		EA60C0F083F87F1D7966B7AB /* AppleMusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicView.swift; sourceTree = "<group>"; };
 		F37400EE2FC62D0715F3206F /* BackgroundKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundKeeper.swift; sourceTree = "<group>"; };
@@ -133,6 +141,8 @@
 				9FAF92A33F9C5B21897FD1D3 /* DreiSatArchive.swift */,
 				850428682745595CF119C57D /* HLSAudio.swift */,
 				D7E1A63A6AFF80AA39A60441 /* HLSRelaySource.swift */,
+				6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */,
+				E5C304ED4D93CD6738B09A45 /* LiveTV.swift */,
 				C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */,
 				379BD8E9B2174244AE240E8A /* NetworkScanner.swift */,
 				22870690084B3839144F4705 /* ORFArchive.swift */,
@@ -179,6 +189,7 @@
 				B997CF4A40FAED491C9B88D4 /* RadioView.swift */,
 				08367D64C5C0B8BDA459BE95 /* SavedRecordingsView.swift */,
 				1B1A7FDE801E7513FB16651A /* SettingsView.swift */,
+				17CD1E5B884F250E8D8CFF05 /* TVView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -248,6 +259,7 @@
 			children = (
 				A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */,
 				E4B381C45574FCCDA60907E3 /* HLSAudioTests.swift */,
+				28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */,
 				29086B940EDF908113C333A4 /* SavedRecordingsTests.swift */,
 				29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */,
 				6697DDEDCAC555EEF6E297C6 /* TVArchiveLiveTests.swift */,
@@ -383,6 +395,7 @@
 			files = (
 				65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */,
 				D8189A87DA0ABD9A148F12C4 /* HLSAudioTests.swift in Sources */,
+				1D8E1BC6D1A202DD784F612F /* LiveTVLiveTests.swift in Sources */,
 				5D61FBF07726C17496DC8987 /* SavedRecordingsTests.swift in Sources */,
 				D7E15550C5482221587E0B1A /* StreamRelayTests.swift in Sources */,
 				2C65D0B7FC01BAC36C8FA204 /* TVArchiveLiveTests.swift in Sources */,
@@ -412,6 +425,8 @@
 				D7E04EF0C7F78551FF09F2F0 /* HLSAudio.swift in Sources */,
 				B44939DB34C697D5963020CB /* HLSRelaySource.swift in Sources */,
 				3E4D1EAF20B8504930B2C50B /* LibraryView.swift in Sources */,
+				F070F4932CC48526D229D7E3 /* LiveHLSRelaySource.swift in Sources */,
+				0BFDEE9152EE6C7014275E21 /* LiveTV.swift in Sources */,
 				E54C90BF491B192F1A4667E2 /* LyrionClient.swift in Sources */,
 				83054CF2992761F79507D83E /* MicromegaControlApp.swift in Sources */,
 				D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */,
@@ -425,6 +440,7 @@
 				268E31D49EA50FA0CF526D7F /* SavedRecordingsView.swift in Sources */,
 				4FD7CBB338C10F09B85CB2EA /* SettingsView.swift in Sources */,
 				539FA08A9131514A058FB7E5 /* StreamRelay.swift in Sources */,
+				43E683580E0A7A64B4617DB0 /* TVView.swift in Sources */,
 				5C70236EAC237D8A5C3CC858 /* UPnPRenderer.swift in Sources */,
 				CAED63214AFA30CBFE1A1DC7 /* ZDFArchive.swift in Sources */,
 			);

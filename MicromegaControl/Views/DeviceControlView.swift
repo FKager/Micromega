@@ -5,6 +5,8 @@ struct DeviceControlView: View {
     let onDisconnect: () -> Void
 
     @State private var showRadio    = false
+    @State private var showTV       = false
+    @State private var tvPath: [TVRoute] = []
     @State private var showLibrary  = false
     @State private var showAppleMusic = false
     @State private var showSettings = false
@@ -20,7 +22,7 @@ struct DeviceControlView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @AccessibilityFocusState private var focusedTrigger: Trigger?
-    private enum Trigger: Hashable { case radio, library, appleMusic, settings, back }
+    private enum Trigger: Hashable { case radio, tv, library, appleMusic, settings, back }
 
     var body: some View {
         ZStack {
@@ -68,6 +70,9 @@ struct DeviceControlView: View {
         .accessibilityAction(.escape) { if canGoBack { goBack() } }
         .sheet(isPresented: $showRadio, onDismiss: { restoreFocus(.radio) }) {
             RadioView(vm: vm, path: radioPath)
+        }
+        .sheet(isPresented: $showTV, onDismiss: { restoreFocus(.tv) }) {
+            TVView(vm: vm, path: tvPath)
         }
         .sheet(isPresented: $showLibrary, onDismiss: { restoreFocus(.library) }) {
             LibraryView(vm: vm, path: libraryPath)
@@ -121,6 +126,7 @@ struct DeviceControlView: View {
     private func goBack() {
         switch vm.playOrigin {
         case .radio(let path):   radioPath = path; showRadio = true
+        case .tv(let path):      tvPath = path; showTV = true
         case .library(let path): libraryPath = path; showLibrary = true
         case .appleMusic:        showAppleMusic = true
         case nil:                return
@@ -362,6 +368,15 @@ struct DeviceControlView: View {
                 action: { radioPath = []; showRadio = true }
             )
             .accessibilityFocused($focusedTrigger, equals: .radio)
+            ControlTile(
+                icon: "tv",
+                label: "TV",
+                isActive: false,
+                activeColor: .orange,
+                isToggle: false,
+                action: { tvPath = []; showTV = true }
+            )
+            .accessibilityFocused($focusedTrigger, equals: .tv)
             ControlTile(
                 icon: "music.note.list",
                 label: "Music library",

@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ live": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ live"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "de": {
@@ -1119,6 +1129,16 @@
         }
       }
     },
+    "Now: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt: %@"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "de": {
@@ -1195,6 +1215,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oder Adresse eingeben"
+          }
+        }
+      }
+    },
+    "Other channels cannot be heard live from Austria: ZDF and ARTE only in Germany, ORF 1 and ORF 2 are copy protected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Sender sind von Österreich aus nicht live zu hören: ZDF und ARTE nur in Deutschland, ORF 1 und ORF 2 sind kopiergeschützt."
           }
         }
       }
@@ -1319,6 +1349,16 @@
         }
       }
     },
+    "Plays the live sound on the amplifier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt den Live-Ton am Verstärker"
+          }
+        }
+      }
+    },
     "Plays the version for blind people where a program has one": {
       "localizations": {
         "de": {
@@ -1405,6 +1445,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sendungen der letzten 30 Tage. Lass die App beim Hören offen."
+          }
+        }
+      }
+    },
+    "Programs to listen to again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen nachhören"
           }
         }
       }
@@ -1995,6 +2045,16 @@
         }
       }
     },
+    "The sound of the programs of the last 30 days.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ton der Sendungen der letzten 30 Tage."
+          }
+        }
+      }
+    },
     "The sound of the programs of the last 30 days. Keep the app open while listening.": {
       "localizations": {
         "de": {
@@ -2011,6 +2071,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Senderverzeichnis antwortet nicht. Bitte später noch einmal versuchen."
+          }
+        }
+      }
+    },
+    "This channel cannot be played: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Sender kann nicht gespielt werden: %@"
           }
         }
       }
@@ -2101,16 +2171,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneut versuchen"
-          }
-        }
-      }
-    },
-    "TV programs to listen to": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fernsehen nachhören"
           }
         }
       }

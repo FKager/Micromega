@@ -52,6 +52,10 @@ enum HLSAudio {
         let segments: [Segment]
         /// `#EXT-X-ENDLIST`: a recording, not a live stream.
         let isComplete: Bool
+        /// `#EXT-X-MEDIA-SEQUENCE`: the number of the first segment (live streams).
+        var mediaSequence = 0
+        /// `#EXT-X-TARGETDURATION`: the longest segment, in seconds.
+        var targetDuration = 6.0
 
         var duration: Double { segments.reduce(0) { $0 + $1.duration } }
 
@@ -137,8 +141,14 @@ enum HLSAudio {
         var range: Range<Int>?
         var nextOffset = 0  // a byte range without "@offset" follows the previous one
         var complete = false
+        var sequence = 0
+        var target = 6.0
         for line in lines(text) {
-            if line.hasPrefix("#EXT-X-KEY:") {
+            if line.hasPrefix("#EXT-X-MEDIA-SEQUENCE:") {
+                sequence = Int(line.dropFirst("#EXT-X-MEDIA-SEQUENCE:".count).trimmingCharacters(in: .whitespaces)) ?? 0
+            } else if line.hasPrefix("#EXT-X-TARGETDURATION:") {
+                target = Double(line.dropFirst("#EXT-X-TARGETDURATION:".count).trimmingCharacters(in: .whitespaces)) ?? 6
+            } else if line.hasPrefix("#EXT-X-KEY:") {
                 if attributes(line)["METHOD"] != "NONE" { throw Failure.encrypted }
             } else if line.hasPrefix("#EXT-X-MAP:") {
                 let a = attributes(line)
@@ -160,7 +170,8 @@ enum HLSAudio {
                 range = nil
             }
         }
-        return MediaPlaylist(initSegment: initSegment, initByteRange: initRange, segments: segments, isComplete: complete)
+        return MediaPlaylist(initSegment: initSegment, initByteRange: initRange, segments: segments, isComplete: complete,
+                             mediaSequence: sequence, targetDuration: target)
     }
 
     /// "1000@200" → 200..<1200; "1000" → offset..<offset+1000.

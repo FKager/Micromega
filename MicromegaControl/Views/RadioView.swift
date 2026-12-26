@@ -55,11 +55,6 @@ struct RadioView: View {
                     } header: {
                         Text("Listen again")
                     }
-                    Section {
-                        ForEach(ArchiveStation.tv) { archiveLink($0) }
-                    } header: {
-                        Text("TV programs to listen to")
-                    }
                     Section("Austrian stations") {
                         ForEach(RadioDirectory.austria) { stationRow($0) }
                     }
@@ -134,7 +129,7 @@ struct RadioView: View {
             Label {
                 Text(verbatim: station.name).foregroundColor(.white)
             } icon: {
-                Image(systemName: station.isTV ? "tv" : "clock.arrow.circlepath")
+                Image(systemName: "clock.arrow.circlepath")
                     .symbolRenderingMode(.monochrome)
                     .foregroundColor(.orange)
             }

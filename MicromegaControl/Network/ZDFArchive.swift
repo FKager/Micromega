@@ -69,7 +69,7 @@ struct ZDFArchive: BroadcastArchive {
         }
     }
 
-    private func json(_ url: URL) async throws -> [String: Any] {
+    func json(_ url: URL) async throws -> [String: Any] {
         var request = URLRequest(url: url)
         request.setValue(try await TokenStore.shared.token(session: session), forHTTPHeaderField: "Api-Auth")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
