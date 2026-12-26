@@ -1299,6 +1299,16 @@
         }
       }
     },
+    "Play on": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe auf"
+          }
+        }
+      }
+    },
     "Playing": {
       "localizations": {
         "de": {
@@ -1329,12 +1339,32 @@
         }
       }
     },
+    "Plays on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt auf %@"
+          }
+        }
+      }
+    },
     "Plays on the amplifier": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Spielt am Verstärker ab"
+          }
+        }
+      }
+    },
+    "Plays on this iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt auf diesem iPhone"
           }
         }
       }
@@ -1925,6 +1955,26 @@
         }
       }
     },
+    "The iPhone cannot play this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das iPhone kann das nicht abspielen."
+          }
+        }
+      }
+    },
+    "The iPhone cannot play this: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das iPhone kann das nicht abspielen: %@"
+          }
+        }
+      }
+    },
     "The mediathek does not answer. Please try again later.": {
       "localizations": {
         "de": {
@@ -2241,6 +2291,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lautstärke rauf"
+          }
+        }
+      }
+    },
+    "Where radio, TV and the music library play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo Radio, Fernsehen und die Musiksammlung spielen"
           }
         }
       }

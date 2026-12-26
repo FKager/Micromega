@@ -12,7 +12,16 @@ final class DeviceViewModel: ObservableObject {
     }
 
     @Published private(set) var device: Device
-    let renderer: UPnPRenderer
+    /// The amplifier's network player.
+    let amplifier: UPnPRenderer
+
+    /// Where radio, archives, TV and the music library play.
+    enum Destination: String { case amplifier, phone }
+    @Published private(set) var destination: Destination =
+        Destination(rawValue: UserDefaults.standard.string(forKey: "playDestination") ?? "") ?? .amplifier
+
+    /// What playback commands go to.
+    var renderer: any MediaRenderer { destination == .phone ? PhoneRenderer.shared : amplifier }
 
     @Published var connection: ConnectionState = .connecting
     @Published var volume = 0
@@ -23,6 +32,8 @@ final class DeviceViewModel: ObservableObject {
     @Published var track = TrackInfo()
     @Published private(set) var queue: [PlayItem] = []
     @Published private(set) var queueIndex = 0
+    /// The queue as chosen, before relay addresses: to play it again elsewhere.
+    private var chosenItems: [PlayItem] = []
     @Published var errorMessage: String?
 
     /// What the playback controls act on: the amplifier's own network player
@@ -64,7 +75,58 @@ final class DeviceViewModel: ObservableObject {
 
     init(device: Device) {
         self.device = device
-        self.renderer = UPnPRenderer(location: device.location)
+        self.amplifier = UPnPRenderer(location: device.location)
+        let phone = PhoneRenderer.shared
+        phone.onCommand = { [weak self] command in self?.handle(command) }
+        phone.onFailure = { [weak self] message in
+            self?.errorMessage = String(localized: "The iPhone cannot play this: \(message)")
+        }
+    }
+
+    // MARK: - Destination
+
+    /// Plays on the amplifier or on this iPhone from now on. What plays goes
+    /// on at the new place, recordings at the same position.
+    func setDestination(_ new: Destination) {
+        guard new != destination else { return }
+        let old = renderer
+        let wasPlaying = isPlaying && source == .amplifier && currentItem != nil
+        let position = track.position
+        let items = chosenItems, index = queueIndex
+        destination = new
+        UserDefaults.standard.set(new.rawValue, forKey: "playDestination")
+        endPause()
+        announce(new == .phone ? String(localized: "Plays on this iPhone")
+                               : String(localized: "Plays on \(device.name)"))
+        Task {
+            try? await old.stop()
+            await poll()
+            guard wasPlaying, items.indices.contains(index) else {
+                transport = .stopped
+                return
+            }
+            await playNow(items, startAt: index)
+            if !items[index].isRadio, position > 3 {
+                try? await Task.sleep(for: .seconds(1))
+                try? await renderer.seek(to: position)
+                track.position = position
+                markEdited("position")
+            }
+        }
+    }
+
+    /// The lock screen's and headphones' buttons while the iPhone plays.
+    private func handle(_ command: PhoneRenderer.Command) {
+        guard destination == .phone, source == .amplifier else { return }
+        switch command {
+        case .play: resume()
+        case .pause: pause()
+        case .toggle: togglePlayPause()
+        case .next: next()
+        case .previous: previous()
+        case .skip(let seconds): skip(by: seconds)
+        case .seek(let seconds): seek(to: seconds)
+        }
     }
 
     var isConnected: Bool { connection == .connected || connection == .lost }
@@ -74,8 +136,8 @@ final class DeviceViewModel: ObservableObject {
     func connect() async {
         connection = .connecting
         do {
-            try await renderer.load()
-            let name = await renderer.friendlyName
+            try await amplifier.load()
+            let name = await amplifier.friendlyName
             if !name.isEmpty, name != device.name {
                 device.name = name
                 onDeviceUpdated?(device)
@@ -98,7 +160,12 @@ final class DeviceViewModel: ObservableObject {
     /// running for an archive recording: polling starts the next part.
     func setActive(_ active: Bool) {
         guard isConnected else { return }
-        if active { startPolling() } else if !BackgroundKeeper.shared.isKeeping { pollTask?.cancel(); pollTask = nil }
+        // Playing on the iPhone: it runs in the background anyway, and polling moves the queue on.
+        let phonePlays = destination == .phone && isPlaying
+        if active { startPolling() } else if !BackgroundKeeper.shared.isKeeping && !phonePlays {
+            pollTask?.cancel()
+            pollTask = nil
+        }
     }
 
     private func startPolling() {
@@ -199,27 +266,28 @@ final class DeviceViewModel: ObservableObject {
     func play(_ items: [PlayItem], startAt index: Int = 0) {
         guard items.indices.contains(index) else { return }
         leaveAppleMusic()
-        // https recordings (ORF archive) reach the amplifier through the app.
-        if items.contains(where: { StreamRelay.needsRelay($0.url) }) {
-            Task {
-                do {
-                    let relayed = try await StreamRelay.shared.prepare(items)
-                    queue = relayed
-                    queueIndex = index
-                    await startCurrent()
-                    announce(String(localized: "Playing \(items[index].title)"))
-                } catch {
-                    errorMessage = error.localizedDescription
-                }
-            }
-            return
-        }
-        queue = items
-        queueIndex = index
         Task {
-            await startCurrent()
+            await playNow(items, startAt: index)
             announce(String(localized: "Playing \(items[index].title)"))
         }
+    }
+
+    private func playNow(_ items: [PlayItem], startAt index: Int) async {
+        chosenItems = items
+        // https recordings and TV sound reach the amplifier through the app;
+        // the iPhone plays them directly.
+        if destination == .amplifier, items.contains(where: { StreamRelay.needsRelay($0.url) }) {
+            do {
+                queue = try await StreamRelay.shared.prepare(items)
+            } catch {
+                errorMessage = error.localizedDescription
+                return
+            }
+        } else {
+            queue = items
+        }
+        queueIndex = index
+        await startCurrent()
     }
 
     private func startCurrent() async {

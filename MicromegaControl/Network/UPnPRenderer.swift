@@ -35,9 +35,27 @@ struct TrackInfo: Equatable {
     var duration: Double = 0
 }
 
+/// Where the app plays: the amplifier (`UPnPRenderer`) or this iPhone
+/// (`PhoneRenderer`). `DeviceViewModel` drives both the same way: it polls
+/// the state and position, loads an item and preloads the next one.
+protocol MediaRenderer: AnyObject, Sendable {
+    func volume() async throws -> Int
+    func setVolume(_ value: Int) async throws
+    func isMuted() async throws -> Bool
+    func setMuted(_ muted: Bool) async throws
+    func transportState() async throws -> TransportState
+    func trackInfo() async throws -> TrackInfo
+    func load(_ item: PlayItem) async throws
+    func loadNext(_ item: PlayItem?) async throws
+    func play() async throws
+    func pause() async throws
+    func stop() async throws
+    func seek(to seconds: Double) async throws
+}
+
 /// Controls a UPnP/DLNA media renderer through its RenderingControl and
 /// AVTransport services (SOAP over HTTP).
-actor UPnPRenderer {
+actor UPnPRenderer: MediaRenderer {
     let location: URL
     private(set) var friendlyName = ""
     private var controlURLs: [String: URL] = [:]   // service name -> control URL

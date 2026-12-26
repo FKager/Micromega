@@ -36,7 +36,8 @@ targets:
         NSBonjourServices: [_http._tcp, _raop._tcp]
         UIBackgroundModes: [audio]
         NSAppTransportSecurity:
-          NSAllowsLocalNetworking: true
+          # Only this key: next to NSAllowsLocalNetworking (or …ForMedia) iOS ignores it, and the
+          # iPhone's player then refuses http radio streams (error -1022). It covers the local network too.
           NSAllowsArbitraryLoads: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

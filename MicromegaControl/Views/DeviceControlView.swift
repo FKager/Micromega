@@ -42,6 +42,7 @@ struct DeviceControlView: View {
                 if vm.isConnected {
                     ScrollView {
                         VStack(spacing: 20) {
+                            destinationPicker
                             NowPlayingView(vm: vm)
                             volumeSection
                             if vm.canPlay {
@@ -396,6 +397,18 @@ struct DeviceControlView: View {
             )
             .accessibilityFocused($focusedTrigger, equals: .appleMusic)
         }
+    }
+
+    // MARK: - Destination
+
+    /// Plays on the amplifier or on this iPhone.
+    private var destinationPicker: some View {
+        Picker("Play on", selection: Binding(get: { vm.destination }, set: { vm.setDestination($0) })) {
+            Text(verbatim: vm.device.name).tag(DeviceViewModel.Destination.amplifier)
+            Text("This iPhone").tag(DeviceViewModel.Destination.phone)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityHint("Where radio, TV and the music library play")
     }
 
     // MARK: - Playback

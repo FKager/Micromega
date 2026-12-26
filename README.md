@@ -185,6 +185,13 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 - **Radio**: Austrian stations, genres, worldwide search, own favorites ("Meine Sender")
 - **Music library** from the Lyrion Music Server: artists, albums, genres (with shuffle play), songs, search; plays whole albums
 - **Now playing** with play/pause (stop for radio), previous/next
+- **Play on the M-One or on this iPhone** ("Wiedergabe auf", main screen): `DeviceViewModel` drives a
+  `MediaRenderer`, the amplifier (`UPnPRenderer`) or the phone (`PhoneRenderer`, an `AVQueuePlayer`).
+  The iPhone plays everything directly (HLS TV sound, https archives, saved files, no relay), in
+  the background, with lock screen Now Playing and headphone buttons. Switching while something
+  plays goes on at the other place, recordings at the same position. Note: Info.plist has only
+  `NSAllowsArbitraryLoads`: next to `NSAllowsLocalNetworking` iOS ignores it and the player refuses
+  http radio streams (-1022)
 - **Saving programs** of Ö1 and Radio Steiermark: swipe left on a program (or VoiceOver action
   "Save") in the archive. `SavedRecordings` downloads every part in a background URL session (goes
   on while the app is suspended) into the app's Documents folder, which the Files app shows under

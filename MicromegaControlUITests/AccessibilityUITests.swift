@@ -75,6 +75,24 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
     }
 
+    /// "This iPhone": a station plays on the phone itself (real stream, needs the internet).
+    func testPlayRadioOnThisIPhone() {
+        launchDemo()
+        app.segmentedControls.buttons["Dieses iPhone"].tap()
+        app.buttons["Radio"].tap()
+        let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1,'")).firstMatch
+        XCTAssertTrue(station.waitForExistence(timeout: 5))
+        station.tap()
+        let header = app.descendants(matching: .any)["M-One Demo"].firstMatch
+        expectation(for: NSPredicate(format: "value == 'Spielt'"), evaluatedWith: header)
+        waitForExpectations(timeout: 20)
+        app.buttons["Stopp"].tap()
+        expectation(for: NSPredicate(format: "value == 'Gestoppt'"), evaluatedWith: header)
+        waitForExpectations(timeout: 10)
+        // The choice is kept: back to the amplifier for the other tests.
+        app.segmentedControls.buttons["M-One Demo"].tap()
+    }
+
     func testBackButtonIsTopLeadingAndEdgeSwipeGoesBack() {
         launchDemo()
         app.buttons["Radio"].tap()
