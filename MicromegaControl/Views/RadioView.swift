@@ -40,18 +40,14 @@ struct RadioView: View {
                         }
                     }
                     Section {
-                        ForEach(ArchiveStation.all) { station in
-                            NavigationLink(value: RadioRoute.archive(station, day: ORFArchive.availableDays().first!)) {
-                                Label {
-                                    Text(verbatim: station.name).foregroundColor(.white)
-                                } icon: {
-                                    Image(systemName: "clock.arrow.circlepath").foregroundColor(.orange)
-                                }
-                            }
-                            .accessibilityHint("Shows the programs of the last 30 days")
-                        }
+                        ForEach(ArchiveStation.radio) { archiveLink($0) }
                     } header: {
                         Text("Listen again")
+                    }
+                    Section {
+                        ForEach(ArchiveStation.tv) { archiveLink($0) }
+                    } header: {
+                        Text("TV programs to listen to")
                     }
                     Section("Austrian stations") {
                         ForEach(RadioDirectory.austria) { stationRow($0) }
@@ -118,6 +114,19 @@ struct RadioView: View {
         } footer: {
             Text("From radio-browser.info. Only stations the amplifier can play are shown.")
         }
+    }
+
+    private func archiveLink(_ station: ArchiveStation) -> some View {
+        NavigationLink(value: RadioRoute.archive(station, day: ORFArchive.availableDays().first!)) {
+            Label {
+                Text(verbatim: station.name).foregroundColor(.white)
+            } icon: {
+                Image(systemName: station.isTV ? "tv" : "clock.arrow.circlepath")
+                    .symbolRenderingMode(.monochrome)
+                    .foregroundColor(.orange)
+            }
+        }
+        .accessibilityHint("Shows the programs of the last 30 days")
     }
 
     private func stationRow(_ station: PlayItem) -> some View {

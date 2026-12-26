@@ -1,30 +1,59 @@
 import Foundation
 
-/// A station whose past programs can be played again ("Sendungen nachhören").
+/// A station whose past programs can be played again: ORF radio stations
+/// ("Sendungen nachhören") and the sound of TV channels ("Fernsehen nachhören").
 struct ArchiveStation: Identifiable, Hashable {
-    /// Station key in the ORF audio API: "oe1", "stm".
+    enum Source: Hashable {
+        /// Host and channel of the station's recordings. Regional stations have
+        /// their own host, not the shared loopstream01 of Ö1, Ö3 and FM4.
+        case orfRadio(loopstreamHost: String, channel: String)
+        /// 3sat's mediathek (`DreiSatArchive`).
+        case dreiSat
+    }
+
+    /// Station key in the ORF audio API ("oe1", "stm"), or the TV channel.
     let id: String
     let name: String
-    /// Host and channel of the station's recordings. Regional stations have
-    /// their own host, not the shared loopstream01 of Ö1, Ö3 and FM4.
-    let loopstreamHost: String
-    let channel: String
+    let source: Source
 
-    static let oe1 = ArchiveStation(id: "oe1", name: "Ö1", loopstreamHost: "loopstream01.apa.at", channel: "oe1")
+    static let oe1 = ArchiveStation(id: "oe1", name: "Ö1",
+                                    source: .orfRadio(loopstreamHost: "loopstream01.apa.at", channel: "oe1"))
     static let steiermark = ArchiveStation(id: "stm", name: "Radio Steiermark",
-                                           loopstreamHost: "loopstreamoe2st.apa.at", channel: "oe2st")
-    static let all = [oe1, steiermark]
+                                           source: .orfRadio(loopstreamHost: "loopstreamoe2st.apa.at", channel: "oe2st"))
+    static let dreiSat = ArchiveStation(id: "3sat", name: "3sat", source: .dreiSat)
+    static let radio = [oe1, steiermark]
+    static let tv = [dreiSat]
+
+    var isTV: Bool { if case .orfRadio = source { false } else { true } }
+
+    /// Where its programs come from.
+    var archive: any BroadcastArchive {
+        switch source {
+        case .orfRadio: return ORFArchive(station: self)
+        case .dreiSat: return DreiSatArchive()
+        }
+    }
 
     /// The recording, e.g. https://loopstream01.apa.at/?channel=oe1&id=2026-12-03_1405_tl_51_….mp3.
     /// Only served over https; the amplifier gets it through `StreamRelay`.
     func recordingURL(_ loopStreamID: String) -> URL {
+        guard case .orfRadio(let host, let channel) = source else { preconditionFailure("not an ORF radio station") }
         var c = URLComponents()
         c.scheme = "https"
-        c.host = loopstreamHost
+        c.host = host
         c.path = "/"
         c.queryItems = [.init(name: "channel", value: channel), .init(name: "id", value: loopStreamID)]
         return c.url!
     }
+}
+
+/// The programs of a station's past days, and how to play one.
+protocol BroadcastArchive {
+    /// Programs of one day (Vienna time) that can be played, in broadcast order.
+    func broadcasts(on day: Date, now: Date) async throws -> [ArchiveBroadcast]
+    /// What to play for a program. TV channels give the audio description
+    /// when `audioDescription` is set and the program has one.
+    func items(for broadcast: ArchiveBroadcast, audioDescription: Bool) async throws -> [PlayItem]
 }
 
 /// One program in the archive's schedule.
@@ -45,7 +74,7 @@ struct ArchiveBroadcast: Identifiable, Hashable, Decodable {
 /// Reads the ORF's on-demand archive (audioapi.orf.at) for Ö1 and Radio
 /// Steiermark: about 30 days of programs. Recordings are https only, which
 /// the M-One cannot play itself, so they are played through `StreamRelay`.
-struct ORFArchive {
+struct ORFArchive: BroadcastArchive {
     let station: ArchiveStation
     private let apiBase: URL
     private let session: URLSession
@@ -80,7 +109,7 @@ struct ORFArchive {
 
     /// The recordings of a program, ready to play. Most programs have one;
     /// some are split into several parts.
-    func items(for broadcast: ArchiveBroadcast) async throws -> [PlayItem] {
+    func items(for broadcast: ArchiveBroadcast, audioDescription: Bool = false) async throws -> [PlayItem] {
         var url = broadcast.href
         #if DEBUG
         if apiBase.host == DemoAmplifier.host, var c = URLComponents(url: url, resolvingAgainstBaseURL: false) {
@@ -173,10 +202,25 @@ struct ORFArchive {
     /// Removes HTML tags and decodes the common entities of the program texts.
     static func plainText(_ html: String) -> String {
         var s = html.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
-        for (entity, char) in ["&amp;": "&", "&quot;": "\"", "&#39;": "'", "&apos;": "'", "&lt;": "<",
-                               "&gt;": ">", "&nbsp;": " ", "&ndash;": "–", "&mdash;": "—", "&hellip;": "…"] {
+        for (entity, char) in ["&quot;": "\"", "&apos;": "'", "&lt;": "<", "&gt;": ">", "&nbsp;": " ",
+                               "&ndash;": "–", "&mdash;": "—", "&hellip;": "…", "&auml;": "ä", "&ouml;": "ö",
+                               "&uuml;": "ü", "&Auml;": "Ä", "&Ouml;": "Ö", "&Uuml;": "Ü", "&szlig;": "ß",
+                               "&eacute;": "é", "&egrave;": "è", "&agrave;": "à", "&ccedil;": "ç",
+                               "&bdquo;": "„", "&ldquo;": "“", "&rdquo;": "”", "&lsquo;": "‘", "&rsquo;": "’",
+                               "&sbquo;": "‚", "&laquo;": "«", "&raquo;": "»", "&shy;": ""] {
             s = s.replacingOccurrences(of: entity, with: char)
         }
+        // Numeric entities: &#39; &#x2013;
+        if let regex = try? NSRegularExpression(pattern: "&#(x?)([0-9a-fA-F]+);") {
+            for m in regex.matches(in: s, range: NSRange(s.startIndex..., in: s)).reversed() {
+                guard let whole = Range(m.range, in: s), let digits = Range(m.range(at: 2), in: s) else { continue }
+                let hex = m.range(at: 1).length > 0
+                if let code = UInt32(s[digits], radix: hex ? 16 : 10), let scalar = Unicode.Scalar(code) {
+                    s.replaceSubrange(whole, with: String(Character(scalar)))
+                }
+            }
+        }
+        s = s.replacingOccurrences(of: "&amp;", with: "&")
         return s.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -188,7 +232,7 @@ enum ArchiveError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .badResponse: return String(localized: "The ORF archive sent an unexpected answer.")
+        case .badResponse: return String(localized: "The archive sent an unexpected answer.")
         case .noRecording: return String(localized: "This program has no recording.")
         }
     }

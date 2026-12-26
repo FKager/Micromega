@@ -38,7 +38,7 @@ final class StreamRelay: @unchecked Sendable {
     private var port: UInt16?
     private var routes: [String: URL] = [:]
     private var connections: [ObjectIdentifier: RelayConnection] = [:]
-    private var downloads: [String: RelayDownload] = [:]
+    private var downloads: [String: RelaySource] = [:]
     private let directory: URL
 
     /// Downloads kept besides those being played, e.g. to seek back into.
@@ -50,8 +50,12 @@ final class StreamRelay: @unchecked Sendable {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
-    /// True when the amplifier fetches `url` through the relay.
-    static func needsRelay(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" }
+    /// True when the amplifier fetches `url` through the relay: https
+    /// recordings, and HLS playlists (TV sound), which it cannot play at all.
+    static func needsRelay(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" || isHLS(url) }
+
+    /// An HLS media playlist: served as one ADTS AAC file (`HLSRelaySource`).
+    static func isHLS(_ url: URL) -> Bool { url.pathExtension.lowercased() == "m3u8" }
 
     /// Replaces https addresses with relay addresses; other items stay as they are.
     func prepare(_ items: [PlayItem]) async throws -> [PlayItem] {
@@ -73,13 +77,13 @@ final class StreamRelay: @unchecked Sendable {
             routes[token] = upstream
             return token
         }
-        let ext = upstream.pathExtension.isEmpty ? "mp3" : upstream.pathExtension
+        let ext = Self.isHLS(upstream) ? "aac" : upstream.pathExtension.isEmpty ? "mp3" : upstream.pathExtension
         return URL(string: "http://\(host):\(port)/r/\(token).\(ext)")!
     }
 
     /// The download for a request path like "/r/<token>.mp3", started on first
     /// use; nil for addresses the app did not register. Runs on `queue`.
-    fileprivate func download(forPath path: String) -> RelayDownload? {
+    fileprivate func download(forPath path: String) -> RelaySource? {
         dispatchPrecondition(condition: .onQueue(queue))
         guard path.hasPrefix("/r/") else { return nil }
         let token = path.dropFirst(3).split(separator: ".").first.map(String.init) ?? ""
@@ -89,8 +93,10 @@ final class StreamRelay: @unchecked Sendable {
             return download
         }
         downloads[token]?.cancel()
-        let download = RelayDownload(upstream: upstream, file: directory.appendingPathComponent(token),
-                                     lookahead: lookahead, queue: queue, protocolClasses: protocolClasses)
+        let file = directory.appendingPathComponent(token)
+        let download: RelaySource = Self.isHLS(upstream)
+            ? HLSRelaySource(playlist: upstream, file: file, queue: queue, protocolClasses: protocolClasses)
+            : RelayDownload(upstream: upstream, file: file, lookahead: lookahead, queue: queue, protocolClasses: protocolClasses)
         downloads[token] = download
         download.start()
         removeOldDownloads()
@@ -161,6 +167,39 @@ final class StreamRelay: @unchecked Sendable {
     }
 }
 
+/// What `RelayConnection` serves a request from: a recording that is
+/// downloaded into a file, from `base` to `end`, while the amplifier reads it.
+/// All of it is used on the relay's queue.
+protocol RelaySource: AnyObject {
+    /// Connections currently served from this source.
+    var readers: Int { get set }
+    var lastUsed: Date { get set }
+    /// The upstream has answered (or given up): `total` and `failed` are known.
+    var hasResponse: Bool { get }
+    var finished: Bool { get }
+    var failed: Bool { get }
+    /// Bytes in the file so far.
+    var received: Int { get }
+    /// Position just after the last byte in the file.
+    var end: Int { get }
+    /// Length of the whole recording, once known.
+    var total: Int? { get }
+    var contentType: String { get }
+
+    func start()
+    func cancel()
+    /// True when a reader at `offset` gets there by waiting.
+    func reaches(_ offset: Int) -> Bool
+    /// Starts again at `offset`, dropping what the file holds.
+    func restart(at offset: Int)
+    /// Calls `waiter` once, the next time more data arrives or the source ends.
+    func wait(_ waiter: @escaping () -> Void)
+    /// Up to `count` bytes at `offset` from what is in the file.
+    func read(at offset: Int, count: Int) -> Data?
+    /// A few bytes far outside the file, e.g. the end the amplifier reads for tags.
+    func fetch(_ range: ClosedRange<Int>, completion: @escaping (Data?) -> Void)
+}
+
 /// One recording, downloaded into a temporary file as fast as the network
 /// allows. The archive servers drop a connection that stops reading for half
 /// a minute, so the download must never wait for the amplifier, which reads
@@ -169,7 +208,7 @@ final class StreamRelay: @unchecked Sendable {
 /// The file holds one stretch of the recording, from `base` on. A jump far
 /// ahead (Radio Steiermark's recordings run for hours) starts the download
 /// again from there instead of waiting for it to get there.
-final class RelayDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class RelayDownload: NSObject, URLSessionDataDelegate, RelaySource, @unchecked Sendable {
     let upstream: URL
     let file: URL
     /// Position in the recording of the file's first byte.
@@ -377,7 +416,7 @@ private final class RelayConnection: @unchecked Sendable {
     private let connection: NWConnection
     private weak var relay: StreamRelay?
     private let queue: DispatchQueue
-    private var download: RelayDownload?
+    private var download: RelaySource?
     private var request = Data()
     private var isHead = false
     private var rangeHeader: String?

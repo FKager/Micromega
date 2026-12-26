@@ -66,6 +66,20 @@ locked or another app in front, and the play queue still moves on. If the phone'
 (e.g. still the M-One after Apple Music) the silence would take over that device, so the app then
 keeps the screen on instead and has to stay in front.
 
+TV programs to listen to ("Fernsehen nachhören"): the sound of **3sat**'s programs of the last 30
+days, with the audio description where there is one (switch on the day screen, on by default).
+Day list: the schedule page `https://www.3sat.de/programm?airtimeDate=<yyyy-mm-dd>`, articles marked
+`is-video` (the search API `api.3sat.de/search/documents` answers empty). Program: the page's
+`data-zdfplayer-jsb` gives the content address and an API token (`Api-Auth: Bearer …`); content →
+`ptmd-template` (player `android_native_6`) → PTMD → HLS master (`h264_aac_ts_http_m3u8_http`) →
+audio track "Audiodeskription" or "TV Ton" (`HLSAudio.pick`), else the smallest variant. The
+M-One cannot play HLS, so `StreamRelay` serves an `.m3u8` as one ADTS AAC file (`HLSRelaySource`):
+it fetches the segments (MPEG-TS, packed `.aac` or fMP4 with byte ranges, all read by `HLSAudio`)
+about two minutes ahead, converts them and announces a length estimated from the first segment, so
+the amplifier can jump: a Range far ahead starts at the segment of that time, at the next frame.
+Encrypted (DRM) playlists are refused. Live check: `TEST_RUNNER_LIVE=1 xcodebuild test …
+-only-testing:MicromegaControlTests/TVArchiveLiveTests` (from DE, AT or CH).
+
 ---
 
 ## Xcode Setup

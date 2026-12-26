@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Past programs of Ö1 or Radio Steiermark: pick a day, then a program.
+/// Past programs of a radio station (Ö1, Radio Steiermark) or the sound of a
+/// TV channel's programs (3sat): pick a day, then a program.
 struct ArchiveView: View {
     let station: ArchiveStation
     @ObservedObject var vm: DeviceViewModel
@@ -14,6 +15,8 @@ struct ArchiveView: View {
     @State private var opening: ArchiveBroadcast.ID?
     @State private var openError: String?
     @State private var filter = ""
+    /// TV: play the audio description where a program has one.
+    @AppStorage("tvAudioDescription") private var audioDescription = true
 
     /// Opens at `day`, or at today once that day left the archive.
     init(station: ArchiveStation, day: Date, vm: DeviceViewModel, close: @escaping (Date) -> Void) {
@@ -24,7 +27,7 @@ struct ArchiveView: View {
         _day = State(initialValue: days.contains(day) ? day : days.first!)
     }
 
-    private var archive: ORFArchive { ORFArchive(station: station) }
+    private var archive: any BroadcastArchive { station.archive }
 
     private var shown: [ArchiveBroadcast] {
         let text = filter.trimmingCharacters(in: .whitespaces)
@@ -49,6 +52,11 @@ struct ArchiveView: View {
                     Spacer(minLength: 0)
                     dayButton(older: false)
                 }
+                if station.isTV {
+                    Toggle("Audio description", isOn: $audioDescription)
+                        .tint(.orange)
+                        .accessibilityHint("Plays the version for blind people where a program has one")
+                }
             }
             Section {
                 if isLoading {
@@ -69,7 +77,11 @@ struct ArchiveView: View {
                     ForEach(shown) { row($0) }
                 }
             } footer: {
-                Text("Programs of the last 30 days. Keep the app open while listening.")
+                if station.isTV {
+                    Text("The sound of the programs of the last 30 days. Keep the app open while listening.")
+                } else {
+                    Text("Programs of the last 30 days. Keep the app open while listening.")
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -135,13 +147,15 @@ struct ArchiveView: View {
         isLoading = true
         loadError = nil
         do {
-            let found = try await archive.broadcasts(on: day)
+            let found = try await archive.broadcasts(on: day, now: Date())
             guard !Task.isCancelled else { return }
             broadcasts = found
         } catch {
             guard !Task.isCancelled else { return }
             broadcasts = []
-            loadError = String(localized: "The ORF archive does not answer. Please try again later.")
+            loadError = station.isTV
+                ? String(localized: "The mediathek does not answer. Please try again later.")
+                : String(localized: "The ORF archive does not answer. Please try again later.")
         }
         isLoading = false
     }
@@ -152,7 +166,7 @@ struct ArchiveView: View {
         Task {
             defer { opening = nil }
             do {
-                let items = try await archive.items(for: b)
+                let items = try await archive.items(for: b, audioDescription: audioDescription)
                 vm.play(items)
                 close(day)
             } catch {

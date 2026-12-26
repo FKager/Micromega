@@ -277,6 +277,16 @@
         }
       }
     },
+    "Audio description": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiodeskription"
+          }
+        }
+      }
+    },
     "Austrian stations": {
       "localizations": {
         "de": {
@@ -1239,6 +1249,16 @@
         }
       }
     },
+    "Plays the version for blind people where a program has one": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielt die Fassung für blinde Menschen, wo eine Sendung eine hat"
+          }
+        }
+      }
+    },
     "Plays this program on the amplifier": {
       "localizations": {
         "de": {
@@ -1675,6 +1695,26 @@
         }
       }
     },
+    "The app cannot read the sound of this program.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App kann den Ton dieser Sendung nicht lesen."
+          }
+        }
+      }
+    },
+    "The mediathek does not answer. Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mediathek antwortet nicht. Bitte später noch einmal versuchen."
+          }
+        }
+      }
+    },
     "The ORF archive does not answer. Please try again later.": {
       "localizations": {
         "de": {
@@ -1685,12 +1725,12 @@
         }
       }
     },
-    "The ORF archive sent an unexpected answer.": {
+    "The archive sent an unexpected answer.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ORF-Archiv hat eine unerwartete Antwort geschickt."
+            "value": "Das Archiv hat eine unerwartete Antwort geschickt."
           }
         }
       }
@@ -1785,6 +1825,16 @@
         }
       }
     },
+    "The sound of the programs of the last 30 days. Keep the app open while listening.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ton der Sendungen der letzten 30 Tage. Lass die App beim Hören offen."
+          }
+        }
+      }
+    },
     "The station directory does not answer. Please try again later.": {
       "localizations": {
         "de": {
@@ -1835,6 +1885,16 @@
         }
       }
     },
+    "This program is copy protected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sendung ist kopiergeschützt."
+          }
+        }
+      }
+    },
     "Today": {
       "localizations": {
         "de": {
@@ -1851,6 +1911,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "TV programs to listen to": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fernsehen nachhören"
           }
         }
       }
