@@ -29,11 +29,13 @@ struct ArchiveStation: Identifiable, Hashable {
     static let dreiSat = ArchiveStation(id: "3sat", name: "3sat", source: .dreiSat)
     static let arte = ArchiveStation(id: "arte", name: "ARTE", source: .arte)
     static let zdf = ArchiveStation(id: "zdf", name: "ZDF", source: .zdf(channel: "ZDF"))
+    static let zdfneo = ArchiveStation(id: "zdfneo", name: "ZDFneo", source: .zdf(channel: "ZDFneo"))
+    static let zdfinfo = ArchiveStation(id: "zdfinfo", name: "ZDFinfo", source: .zdf(channel: "ZDFinfo"))
     static let orf1 = ArchiveStation(id: "orf1", name: "ORF 1", source: .orfOn(channelID: 1180))
     static let orf2 = ArchiveStation(id: "orf2", name: "ORF 2", source: .orfOn(channelID: 1181))
     static let orf3 = ArchiveStation(id: "orf3", name: "ORF III", source: .orfOn(channelID: 3026625))
     static let radio = [oe1, steiermark]
-    static let tv = [dreiSat, arte, zdf, orf1, orf2, orf3]
+    static let tv = [dreiSat, arte, zdf, zdfneo, zdfinfo, orf1, orf2, orf3]
 
     var isTV: Bool { if case .orfRadio = source { false } else { true } }
 

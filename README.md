@@ -76,7 +76,7 @@ connections, listener restarts and the app keeping itself running (`RelayLog`), 
 playback stalls.
 
 TV programs to listen to ("Fernsehen nachhören"): the sound of the programs of the last 30 days of
-**3sat**, **ARTE**, **ZDF**, **ORF 1**, **ORF 2** and **ORF III**, with the audio description where
+**3sat**, **ARTE**, **ZDF**, **ZDFneo**, **ZDFinfo**, **ORF 1**, **ORF 2** and **ORF III**, with the audio description where
 there is one (switch on the day screen, on by default). Each channel is a `BroadcastArchive`.
 
 - **ARTE** (`ArteArchive`): day `https://api.arte.tv/api/emac/v4/de/web/pages/TV_GUIDE/?day=<date>`
@@ -85,7 +85,7 @@ there is one (switch on the day screen, on by default). Each channel is a `Broad
   "AUD" audio description, "STA" subtitles). Programs for Germany and France only answer
   `ERROR_GEOLOCATION` (about one in ten from Austria). CMAF: fMP4 with byte ranges.
 - **ZDF** (`ZDFArchive`): token `https://zdf-prod-futura.zdf.de/mediathekV2/token` (`Api-Auth`), day
-  `…/mediathekV2/broadcast-missed/<date>` (channel "ZDF"), `geoLocation` none/dach/de: programs not for
+  `…/mediathekV2/broadcast-missed/<date>` (channels "ZDF", "ZDFneo", "ZDFinfo"), `geoLocation` none/dach/de: programs not for
   the phone's region are left out (from Austria about one in five is Germany only); document →
   `streamApiUrlAndroid` → PTMD → HLS as for 3sat.
 - **ORF ON** (`ORFOnArchive`): day `https://api-tvthek.orf.at/api/v4.3/schedule/<date>` (Basic auth with

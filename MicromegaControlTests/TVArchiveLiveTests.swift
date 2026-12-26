@@ -11,6 +11,7 @@ final class TVArchiveLiveTests: XCTestCase {
     func testDreiSat() async throws { try await playsYesterday(.dreiSat) }
     func testArte() async throws { try await playsYesterday(.arte) }
     func testZDF() async throws { try await playsYesterday(.zdf) }
+    func testZDFinfo() async throws { try await playsYesterday(.zdfinfo) }
     func testORF2() async throws { try await playsYesterday(.orf2) }
 
     /// Yesterday has programs; one of them resolves and its sound comes
