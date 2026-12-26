@@ -265,6 +265,17 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
+    /// A radio program offers "Save" when swiped.
+    func testSaveAction() throws {
+        launchDemo()
+        app.buttons["Radio"].tap()
+        app.buttons["Radio Steiermark"].firstMatch.tap()
+        let program = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Morgenjournal'")).firstMatch
+        XCTAssertTrue(program.waitForExistence(timeout: 5))
+        program.swipeLeft()
+        XCTAssertTrue(app.buttons["Sichern"].waitForExistence(timeout: 5))
+    }
+
     /// Without access yet (the simulator has none), the screen explains and asks first.
     func testAuditAppleMusicSheet() throws {
         launchDemo()

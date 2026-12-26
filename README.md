@@ -175,6 +175,13 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 - **Radio**: Austrian stations, genres, worldwide search, own favorites ("Meine Sender")
 - **Music library** from the Lyrion Music Server: artists, albums, genres (with shuffle play), songs, search; plays whole albums
 - **Now playing** with play/pause (stop for radio), previous/next
+- **Saving programs** of Ö1 and Radio Steiermark: swipe left on a program (or VoiceOver action
+  "Save") in the archive. `SavedRecordings` downloads every part in a background URL session (goes
+  on while the app is suspended) into the app's Documents folder, which the Files app shows under
+  "On My iPhone › Micromega Control"; an index in Application Support keeps title, station and
+  date. "Saved programs" in the radio sheet (shown once something is saved) plays them on the
+  M-One through `StreamRelay` (`LocalFileSource`), shares or deletes them. Kept beyond the
+  archive's 30 days
 - **Recent devices**, **auto-connect** to the last amplifier at launch
 - **VoiceOver first**: volume adjustable by swiping, states and track changes spoken, Dynamic
   Type up to the largest sizes; German and English

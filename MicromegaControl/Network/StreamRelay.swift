@@ -52,7 +52,7 @@ final class StreamRelay: @unchecked Sendable {
 
     /// True when the amplifier fetches `url` through the relay: https
     /// recordings, and HLS playlists (TV sound), which it cannot play at all.
-    static func needsRelay(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" || isHLS(url) }
+    static func needsRelay(_ url: URL) -> Bool { url.scheme?.lowercased() == "https" || isHLS(url) || url.isFileURL }
 
     /// An HLS media playlist: served as one ADTS AAC file (`HLSRelaySource`).
     static func isHLS(_ url: URL) -> Bool { url.pathExtension.lowercased() == "m3u8" }
@@ -114,9 +114,15 @@ final class StreamRelay: @unchecked Sendable {
         }
         downloads[token]?.cancel()
         let file = directory.appendingPathComponent(token)
-        let download: RelaySource = Self.isHLS(upstream)
-            ? HLSRelaySource(playlist: upstream, file: file, queue: queue, protocolClasses: protocolClasses)
-            : RelayDownload(upstream: upstream, file: file, lookahead: lookahead, queue: queue, protocolClasses: protocolClasses)
+        let download: RelaySource
+        if upstream.isFileURL {
+            download = LocalFileSource(file: upstream)
+        } else if Self.isHLS(upstream) {
+            download = HLSRelaySource(playlist: upstream, file: file, queue: queue, protocolClasses: protocolClasses)
+        } else {
+            download = RelayDownload(upstream: upstream, file: file, lookahead: lookahead, queue: queue,
+                                     protocolClasses: protocolClasses)
+        }
         downloads[token] = download
         download.start()
         removeOldDownloads()
@@ -220,6 +226,50 @@ protocol RelaySource: AnyObject {
     func read(at offset: Int, count: Int) -> Data?
     /// A few bytes far outside the file, e.g. the end the amplifier reads for tags.
     func fetch(_ range: ClosedRange<Int>, completion: @escaping (Data?) -> Void)
+}
+
+/// A recording saved on the phone (`SavedRecordings`), served as it is.
+final class LocalFileSource: RelaySource {
+    let file: URL
+    var readers = 0
+    var lastUsed = Date()
+    let hasResponse = true
+    let finished = true
+    let failed: Bool
+    let total: Int?
+    var received: Int { total ?? 0 }
+    var end: Int { received }
+    var contentType: String {
+        switch file.pathExtension.lowercased() {
+        case "aac": "audio/aac"
+        case "m4a": "audio/mp4"
+        default: "audio/mpeg"
+        }
+    }
+
+    init(file: URL) {
+        self.file = file
+        let size = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? Int
+        total = size
+        failed = size == nil
+    }
+
+    func start() {}
+    func cancel() {}
+    func reaches(_ offset: Int) -> Bool { true }
+    func restart(at offset: Int) {}
+    func wait(_ waiter: @escaping () -> Void) { waiter() }
+
+    func read(at offset: Int, count: Int) -> Data? {
+        guard offset >= 0, offset < end, let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        defer { try? handle.close() }
+        try? handle.seek(toOffset: UInt64(offset))
+        return try? handle.read(upToCount: count)
+    }
+
+    func fetch(_ range: ClosedRange<Int>, completion: @escaping (Data?) -> Void) {
+        completion(read(at: range.lowerBound, count: range.count))
+    }
 }
 
 /// One recording, downloaded into a temporary file as fast as the network

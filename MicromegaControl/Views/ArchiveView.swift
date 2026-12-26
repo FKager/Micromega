@@ -5,6 +5,7 @@ import SwiftUI
 struct ArchiveView: View {
     let station: ArchiveStation
     @ObservedObject var vm: DeviceViewModel
+    @ObservedObject private var saved = SavedRecordings.shared
     /// Closes the whole radio sheet once a program of the day plays.
     let close: (Date) -> Void
 
@@ -71,8 +72,8 @@ struct ArchiveView: View {
                 } else if shown.isEmpty {
                     Text("No program matches the search.").foregroundColor(.gray)
                 } else {
-                    if let openError {
-                        Text(openError).foregroundColor(.orange)
+                    if let message = openError ?? (station.isTV ? nil : saved.failure) {
+                        Text(message).foregroundColor(.orange)
                     }
                     ForEach(shown) { row($0) }
                 }
@@ -135,12 +136,49 @@ struct ArchiveView: View {
                 Spacer(minLength: 0)
                 if opening == b.id {
                     ProgressView().accessibilityHidden(true)
+                } else if let done = saved.progress[b.id] {
+                    Text(done, format: .percent.precision(.fractionLength(0)))
+                        .font(.caption.monospacedDigit())
+                        .foregroundColor(.orange)
+                        .accessibilityLabel(Text("Saving, \(Int(done * 100)) percent"))
+                } else if saved.isSaved(b) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .foregroundColor(.orange)
+                        .accessibilityLabel(Text("Saved"))
                 }
             }
         }
         .disabled(opening != nil)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Plays this program on the amplifier")
+        .modifier(SaveActions(enabled: !station.isTV && b.isOnDemand, title: saveTitle(b)) { toggleSave(b) })
+    }
+
+    /// "Save", "Stop saving", or nil once saved.
+    private func saveTitle(_ b: ArchiveBroadcast) -> LocalizedStringKey? {
+        if saved.isSaving(b) { return "Stop saving" }
+        return saved.isSaved(b) ? nil : "Save"
+    }
+
+    private func toggleSave(_ b: ArchiveBroadcast) {
+        if saved.isSaving(b) {
+            saved.cancel(b)
+            AccessibilityNotification.Announcement(String(localized: "Saving stopped")).post()
+            return
+        }
+        guard !saved.isSaved(b) else { return }
+        openError = nil
+        Task {
+            do {
+                let items = try await archive.items(for: b, audioDescription: false)
+                saved.save(b, station: station, items: items)
+                AccessibilityNotification.Announcement(String(localized: "Saving \(b.title)")).post()
+            } catch {
+                let message = String(localized: "This program cannot be saved: \(error.localizedDescription)")
+                openError = message
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
     }
 
     private func load() async {
@@ -194,5 +232,28 @@ struct ArchiveView: View {
         f.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
         f.unitsStyle = .short
         return f.string(from: seconds) ?? ""
+    }
+}
+
+/// "Save" / "Stop saving" on an archive row: swipe, long press and a
+/// VoiceOver action.
+private struct SaveActions: ViewModifier {
+    let enabled: Bool
+    let title: LocalizedStringKey?
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if enabled, let title {
+            content
+                .swipeActions(edge: .trailing) {
+                    Button(action: action) { Label(title, systemImage: "arrow.down.circle") }.tint(.orange)
+                }
+                .contextMenu {
+                    Button(action: action) { Label(title, systemImage: "arrow.down.circle") }
+                }
+                .accessibilityAction(named: Text(title), action)
+        } else {
+            content
+        }
     }
 }

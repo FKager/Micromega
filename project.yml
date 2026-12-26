@@ -20,6 +20,8 @@ targets:
       path: MicromegaControl/Resources/Info.plist
       properties:
         CFBundleDisplayName: Micromega Control
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, de]
         CFBundleAllowMixedLocalizations: true

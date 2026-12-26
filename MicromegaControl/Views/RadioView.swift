@@ -4,12 +4,14 @@ import SwiftUI
 enum RadioRoute: Hashable {
     case archive(ArchiveStation, day: Date)
     case genre(id: String)
+    case saved
 }
 
 /// Station list: own favorites, past programs, Austrian stations, genres
 /// and a directory search.
 struct RadioView: View {
     @ObservedObject var vm: DeviceViewModel
+    @ObservedObject private var saved = SavedRecordings.shared
     @Environment(\.dismiss) private var dismiss
 
     @State private var path: [RadioRoute]
@@ -41,6 +43,15 @@ struct RadioView: View {
                     }
                     Section {
                         ForEach(ArchiveStation.radio) { archiveLink($0) }
+                        if !saved.recordings.isEmpty {
+                            NavigationLink(value: RadioRoute.saved) {
+                                Label {
+                                    Text("Saved programs").foregroundColor(.white)
+                                } icon: {
+                                    Image(systemName: "arrow.down.circle").foregroundColor(.orange)
+                                }
+                            }
+                        }
                     } header: {
                         Text("Listen again")
                     }
@@ -72,6 +83,8 @@ struct RadioView: View {
                 switch route {
                 case .archive(let station, let day):
                     ArchiveView(station: station, day: day, vm: vm, close: { finish(archiveDay: $0) })
+                case .saved:
+                    SavedRecordingsView(vm: vm, close: { finish() })
                 case .genre(let id):
                     if let genre = RadioDirectory.genres.first(where: { $0.id == id }) {
                         GenreStationsView(genre: genre, vm: vm, favorites: $favorites, close: { finish() })

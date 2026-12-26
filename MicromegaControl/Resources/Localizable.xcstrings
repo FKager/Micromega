@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    " (%lld of %lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (%lld von %lld)"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "de": {
@@ -183,6 +193,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zugriff auf Apple Music erlauben"
+          }
+        }
+      }
+    },
+    "Also in the Files app: On My iPhone › Micromega Control.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch in der App „Dateien“: Auf meinem iPhone › Micromega Control."
           }
         }
       }
@@ -537,6 +557,26 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
+          }
+        }
+      }
+    },
+    "Deleted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gelöscht"
+          }
+        }
+      }
+    },
     "Disconnect": {
       "localizations": {
         "de": {
@@ -643,6 +683,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "30 Sekunden vor"
+          }
+        }
+      }
+    },
+    "Free on this iPhone: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frei auf diesem iPhone: %@"
           }
         }
       }
@@ -975,6 +1025,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "An diesem Tag gibt es keine Sendungen zum Nachhören."
+          }
+        }
+      }
+    },
+    "No saved programs yet. In Ö1 or Radio Steiermark, swipe left on a program and choose Save.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine gesicherten Sendungen. Bei Ö1 oder Radio Steiermark auf einer Sendung nach links wischen und „Sichern“ wählen."
           }
         }
       }
@@ -1499,6 +1559,66 @@
         }
       }
     },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesichert"
+          }
+        }
+      }
+    },
+    "Saved programs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesicherte Sendungen"
+          }
+        }
+      }
+    },
+    "Saving %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wird gesichert"
+          }
+        }
+      }
+    },
+    "Saving stopped": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern abgebrochen"
+          }
+        }
+      }
+    },
+    "Saving, %lld percent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird gesichert, %lld Prozent"
+          }
+        }
+      }
+    },
     "Search again": {
       "localizations": {
         "de": {
@@ -1715,6 +1835,16 @@
         }
       }
     },
+    "Stop saving": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern abbrechen"
+          }
+        }
+      }
+    },
     "Stopped": {
       "localizations": {
         "de": {
@@ -1915,6 +2045,16 @@
         }
       }
     },
+    "This program cannot be saved: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sendung kann nicht gesichert werden: %@"
+          }
+        }
+      }
+    },
     "This program has no recording.": {
       "localizations": {
         "de": {
@@ -2051,6 +2191,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gestern"
+          }
+        }
+      }
+    },
+    "“%@” could not be saved: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ konnte nicht gesichert werden: %@"
           }
         }
       }
