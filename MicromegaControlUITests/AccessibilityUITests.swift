@@ -19,12 +19,26 @@ final class AccessibilityUITests: XCTestCase {
 
     private var volume: XCUIElement { app.descendants(matching: .any)["Lautstärke"].firstMatch }
 
+    /// A tab of the tab bar.
+    private func tab(_ label: String) -> XCUIElement { app.tabBars.buttons[label] }
+
+    /// Chooses in the "Play on" menu.
+    private func playOn(_ name: String) {
+        app.buttons["Wiedergabe auf"].tap()
+        let item = app.buttons[name]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+        waitForValue(name, of: app.buttons["Wiedergabe auf"])
+    }
+
     func testControlScreenSpeaksStateInGerman() {
         launchDemo()
         waitForValue("30 von 100", of: volume)
-        XCTAssertEqual(app.switches["Stumm"].value as? String, "Aus")
-        XCTAssertTrue(app.buttons["Radio"].exists)
-        XCTAssertTrue(app.buttons["Musiksammlung"].exists)
+        for label in ["Jetzt läuft", "Radio", "TV", "Musiksammlung", "Apple Music"] {
+            XCTAssertTrue(tab(label).exists, label)
+        }
+        XCTAssertTrue(tab("Jetzt läuft").isSelected)
+        XCTAssertEqual(app.buttons["Wiedergabe auf"].value as? String, "M-One Demo")
         XCTAssertTrue(app.buttons["Lauter"].exists)
         XCTAssertTrue(app.buttons["Leiser"].exists)
         XCTAssertTrue(app.buttons["Einstellungen"].exists)
@@ -48,18 +62,17 @@ final class AccessibilityUITests: XCTestCase {
 
     private var nowPlaying: XCUIElement { app.descendants(matching: .any)["nowPlaying"].firstMatch }
 
-    func testMuteIsSpokenInVolumeValue() {
+    /// Muting is a VoiceOver action of the volume, not a button.
+    func testNoMuteButton() {
         launchDemo()
-        app.switches["Stumm"].tap()
-        let muted = NSPredicate(format: "value BEGINSWITH 'Stumm'")
-        expectation(for: muted, evaluatedWith: volume)
-        waitForExpectations(timeout: 5)
-        XCTAssertEqual(app.switches["Stumm"].value as? String, "Ein")
+        waitForValue("30 von 100", of: volume)
+        XCTAssertFalse(app.switches["Stumm"].exists)
+        XCTAssertFalse(app.buttons["Stumm"].exists)
     }
 
     func testPlayRadioStation() {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         // "Ö1, ORF": the live station, not the "Ö1" archive above it.
         let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1,'")).firstMatch
         XCTAssertTrue(station.waitForExistence(timeout: 5))
@@ -70,16 +83,17 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Vorheriger Titel"].exists)
         XCTAssertFalse(app.buttons["Nächster Titel"].exists)
-        // "Back" opens the station list again.
-        app.buttons["Zurück"].tap()
+        // Playing shows the player; the Radio tab still has the station list.
+        XCTAssertTrue(tab("Jetzt läuft").isSelected)
+        tab("Radio").tap()
         XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
     }
 
     /// "This iPhone": a station plays on the phone itself (real stream, needs the internet).
     func testPlayRadioOnThisIPhone() {
         launchDemo()
-        app.segmentedControls.buttons["Dieses iPhone"].tap()
-        app.buttons["Radio"].tap()
+        playOn("Dieses iPhone")
+        tab("Radio").tap()
         let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1,'")).firstMatch
         XCTAssertTrue(station.waitForExistence(timeout: 5))
         station.tap()
@@ -90,31 +104,32 @@ final class AccessibilityUITests: XCTestCase {
         expectation(for: NSPredicate(format: "value == 'Gestoppt'"), evaluatedWith: header)
         waitForExpectations(timeout: 10)
         // The choice is kept: back to the amplifier for the other tests.
-        app.segmentedControls.buttons["M-One Demo"].tap()
+        playOn("M-One Demo")
     }
 
-    func testBackButtonIsTopLeadingAndEdgeSwipeGoesBack() {
+    /// Stopped on the amplifier, then "This iPhone": Play plays it on the phone (needs the internet).
+    func testPlayAfterSwitchingWhileStopped() {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         let station = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ö1,'")).firstMatch
         XCTAssertTrue(station.waitForExistence(timeout: 5))
         station.tap()
-        let back = app.buttons["Zurück"]
-        XCTAssertTrue(back.waitForExistence(timeout: 5))
-        // Where a navigation bar's back button is: top leading, above the settings button's row.
-        let window = app.windows.firstMatch.frame
-        XCTAssertLessThan(back.frame.minX, window.width / 4)
-        XCTAssertEqual(back.frame.midY, app.buttons["Einstellungen"].frame.midY, accuracy: 4)
-
-        // Swiping right from the leading edge goes back too.
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 2, dy: 0))
-        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 220, dy: 0)))
-        XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
+        app.buttons["Stopp"].tap()
+        let header = app.descendants(matching: .any)["M-One Demo"].firstMatch
+        expectation(for: NSPredicate(format: "value == 'Gestoppt'"), evaluatedWith: header)
+        waitForExpectations(timeout: 10)
+        playOn("Dieses iPhone")
+        app.buttons["Wiedergabe"].tap()
+        expectation(for: NSPredicate(format: "value == 'Spielt'"), evaluatedWith: header)
+        waitForExpectations(timeout: 20)
+        app.buttons["Stopp"].tap()
+        playOn("M-One Demo")
     }
 
     func testPlayProgramFromArchive() throws {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         let archive = app.buttons["Ö1"]
         XCTAssertTrue(archive.waitForExistence(timeout: 5))
         archive.tap()
@@ -137,9 +152,9 @@ final class AccessibilityUITests: XCTestCase {
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
-    func testBackOpensTheArchiveDayPlayedFrom() {
+    func testRadioTabKeepsTheArchiveDayPlayedFrom() {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         app.buttons["Ö1"].tap()
         let dayPicker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tag'")).firstMatch
         XCTAssertTrue(dayPicker.waitForExistence(timeout: 5))
@@ -151,14 +166,14 @@ final class AccessibilityUITests: XCTestCase {
         expectation(for: NSPredicate(format: "value BEGINSWITH 'Pasticcio'"), evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 10)
 
-        app.buttons["Zurück"].tap()
+        tab("Radio").tap()
         XCTAssertTrue(app.navigationBars["Ö1"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Gestern'")).firstMatch.exists)
     }
 
     func testPlayAlbumFromLibraryAndSkip() {
         launchDemo()
-        app.buttons["Musiksammlung"].tap()
+        tab("Musiksammlung").tap()
         app.buttons["Alben"].tap()
         app.buttons["Kind of Blue, Miles Davis"].tap()
         let playAlbum = app.buttons["Album abspielen"]
@@ -170,15 +185,15 @@ final class AccessibilityUITests: XCTestCase {
         app.buttons["Nächster Titel"].tap()
         expectation(for: NSPredicate(format: "value BEGINSWITH 'Freddie Freeloader'"), evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 5)
-        // "Back" opens the album again.
-        app.buttons["Zurück"].tap()
+        // The library tab still shows the album.
+        tab("Musiksammlung").tap()
         XCTAssertTrue(app.navigationBars["Kind of Blue"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Album abspielen"].exists)
     }
 
     func testBrowseFoldersAndPlay() throws {
         launchDemo()
-        app.buttons["Musiksammlung"].tap()
+        tab("Musiksammlung").tap()
         app.buttons["Ordner"].tap()
         XCTAssertTrue(app.navigationBars["Ordner"].waitForExistence(timeout: 5))
         app.buttons["Miles Davis"].tap()
@@ -201,15 +216,15 @@ final class AccessibilityUITests: XCTestCase {
         expectation(for: NSPredicate(format: "value BEGINSWITH 'Freddie Freeloader' AND value ENDSWITH 'Titel 2 von 3'"),
                     evaluatedWith: nowPlaying)
         waitForExpectations(timeout: 5)
-        // "Back" opens the folder again.
-        app.buttons["Zurück"].tap()
+        // The library tab still shows the folder.
+        tab("Musiksammlung").tap()
         XCTAssertTrue(app.navigationBars["Kind of Blue"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Alle abspielen"].exists)
     }
 
     func testShufflePlayGenre() throws {
         launchDemo()
-        app.buttons["Musiksammlung"].tap()
+        tab("Musiksammlung").tap()
         app.buttons["Genres"].tap()
         let jazz = app.buttons["Jazz"]
         XCTAssertTrue(jazz.waitForExistence(timeout: 5))
@@ -247,16 +262,16 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Zurück zum iPhone"].exists)
     }
 
-    func testAuditRadioSheet() throws {
+    func testAuditRadioTab() throws {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
     func testRadioSectionsAndGenre() throws {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         XCTAssertTrue(app.staticTexts["Sendungen nachhören"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Österreichische Sender"].exists)
         let classical = app.buttons["Klassik"]
@@ -267,26 +282,26 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(station.exists)
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
 
-        // A station of a genre: "Back" opens the genre again.
+        // A station of a genre: the Radio tab still shows the genre.
         station.tap()
-        XCTAssertTrue(app.buttons["Zurück"].waitForExistence(timeout: 5))
-        app.buttons["Zurück"].tap()
+        XCTAssertTrue(app.buttons["Stopp"].waitForExistence(timeout: 5))
+        tab("Radio").tap()
         XCTAssertTrue(app.navigationBars["Klassik"].waitForExistence(timeout: 5))
     }
 
     func testAuditArchiveScreen() throws {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         app.buttons["Radio Steiermark"].firstMatch.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Morgenjournal'")).firstMatch
             .waitForExistence(timeout: 5))
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
-    /// TV has its own sheet: live channels and the archives.
-    func testAuditTVSheet() throws {
+    /// TV has its own tab: live channels and the archives.
+    func testAuditTVTab() throws {
         launchDemo()
-        app.buttons["TV"].tap()
+        tab("TV").tap()
         XCTAssertTrue(app.navigationBars["TV"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '3sat'")).firstMatch.exists)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'ORF III'")).firstMatch.exists)
@@ -301,9 +316,8 @@ final class AccessibilityUITests: XCTestCase {
             if issue.auditType == .textClipped, issue.element?.label.hasPrefix("Jetzt:") == true { return true }
             return self.ignoringSystemToolbarGlass(issue)
         }
-        // The radio sheet no longer lists TV channels.
-        app.buttons["Fertig"].tap()
-        app.buttons["Radio"].tap()
+        // The radio tab does not list TV channels.
+        tab("Radio").tap()
         XCTAssertTrue(app.navigationBars["Radio"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH '3sat'")).firstMatch.exists)
     }
@@ -311,7 +325,7 @@ final class AccessibilityUITests: XCTestCase {
     /// A radio program offers "Save" when swiped.
     func testSaveAction() throws {
         launchDemo()
-        app.buttons["Radio"].tap()
+        tab("Radio").tap()
         app.buttons["Radio Steiermark"].firstMatch.tap()
         let program = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Morgenjournal'")).firstMatch
         XCTAssertTrue(program.waitForExistence(timeout: 5))
@@ -320,16 +334,16 @@ final class AccessibilityUITests: XCTestCase {
     }
 
     /// Without access yet (the simulator has none), the screen explains and asks first.
-    func testAuditAppleMusicSheet() throws {
+    func testAuditAppleMusicTab() throws {
         launchDemo()
-        app.buttons["Apple Music"].tap()
+        tab("Apple Music").tap()
         XCTAssertTrue(app.navigationBars["Apple Music"].waitForExistence(timeout: 5))
         try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
     }
 
     func testAuditAlbumScreen() throws {
         launchDemo()
-        app.buttons["Musiksammlung"].tap()
+        tab("Musiksammlung").tap()
         app.buttons["Alben"].tap()
         app.buttons["Kind of Blue, Miles Davis"].tap()
         XCTAssertTrue(app.buttons["Album abspielen"].waitForExistence(timeout: 5))
@@ -369,6 +383,11 @@ final class AccessibilityUITests: XCTestCase {
         // The same row, measured for contrast where the bottom edge cuts it off
         // or the system's glass fades it (seen with the longer radio list).
         if issue.auditType == .contrast, issue.element == nil { return true }
+        // A list row behind the tab bar's glass, or in the fade just above it.
+        if issue.auditType == .contrast, let frame = issue.element?.frame, app.tabBars.firstMatch.exists {
+            let bar = app.tabBars.firstMatch.frame
+            if frame.intersects(bar.insetBy(dx: 0, dy: -80).offsetBy(dx: 0, dy: -40)) { return true }
+        }
         // Reported as clipped although it is shown whole at every size (checked with
         // screenshots at the default size and at Accessibility XXXL).
         if issue.auditType == .textClipped,

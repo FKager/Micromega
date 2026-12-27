@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A screen inside the radio sheet, so "Back" can open it again.
+/// A screen inside the Radio tab.
 enum RadioRoute: Hashable {
     case archive(ArchiveStation, day: Date)
     case genre(id: String)
@@ -12,9 +12,10 @@ enum RadioRoute: Hashable {
 struct RadioView: View {
     @ObservedObject var vm: DeviceViewModel
     @ObservedObject private var saved = SavedRecordings.shared
-    @Environment(\.dismiss) private var dismiss
+    /// Something started playing.
+    let played: () -> Void
 
-    @State private var path: [RadioRoute]
+    @State private var path: [RadioRoute] = []
 
     @State private var favorites = UserDefaults.standard.favoriteStations
     @State private var query = ""
@@ -22,12 +23,6 @@ struct RadioView: View {
     @State private var isSearching = false
     @State private var searchError: String?
     @State private var searchTask: Task<Void, Never>?
-
-    /// `path` opens the sheet at a station's archive day or a genre.
-    init(vm: DeviceViewModel, path: [RadioRoute] = []) {
-        self.vm = vm
-        _path = State(initialValue: path)
-    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -77,12 +72,12 @@ struct RadioView: View {
             .navigationDestination(for: RadioRoute.self) { route in
                 switch route {
                 case .archive(let station, let day):
-                    ArchiveView(station: station, day: day, vm: vm, close: { finish(archiveDay: $0) })
+                    ArchiveView(station: station, day: day, vm: vm, close: played)
                 case .saved:
-                    SavedRecordingsView(vm: vm, close: { finish() })
+                    SavedRecordingsView(vm: vm, close: played)
                 case .genre(let id):
                     if let genre = RadioDirectory.genres.first(where: { $0.id == id }) {
-                        GenreStationsView(genre: genre, vm: vm, favorites: $favorites, close: { finish() })
+                        GenreStationsView(genre: genre, vm: vm, favorites: $favorites, close: played)
                     }
                 }
             }
@@ -93,11 +88,6 @@ struct RadioView: View {
             .onSubmit(of: .search) { search() }
             .onChange(of: query) { _, text in
                 if text.isEmpty { searchTask?.cancel(); results = []; searchError = nil }
-            }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.tint(.white)
-                }
             }
         }
     }
@@ -138,18 +128,7 @@ struct RadioView: View {
     }
 
     private func stationRow(_ station: PlayItem) -> some View {
-        StationRow(station: station, vm: vm, favorites: $favorites, close: { finish() })
-    }
-
-    /// Something plays: remember this screen (and the archive's day) for
-    /// "Back", then close.
-    private func finish(archiveDay: Date? = nil) {
-        var origin = path
-        if let archiveDay, case .archive(let station, _)? = origin.last {
-            origin[origin.count - 1] = .archive(station, day: archiveDay)
-        }
-        vm.playOrigin = .radio(origin)
-        dismiss()
+        StationRow(station: station, vm: vm, favorites: $favorites, close: played)
     }
 
     private func saveFavorites() { UserDefaults.standard.favoriteStations = favorites }

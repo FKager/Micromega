@@ -7,7 +7,7 @@ struct ArchiveView: View {
     @ObservedObject var vm: DeviceViewModel
     @ObservedObject private var saved = SavedRecordings.shared
     /// Closes the whole radio sheet once a program of the day plays.
-    let close: (Date) -> Void
+    let close: () -> Void
 
     @State private var day: Date
     @State private var broadcasts: [ArchiveBroadcast] = []
@@ -20,7 +20,7 @@ struct ArchiveView: View {
     @AppStorage("tvAudioDescription") private var audioDescription = true
 
     /// Opens at `day`, or at today once that day left the archive.
-    init(station: ArchiveStation, day: Date, vm: DeviceViewModel, close: @escaping (Date) -> Void) {
+    init(station: ArchiveStation, day: Date, vm: DeviceViewModel, close: @escaping () -> Void) {
         self.station = station
         self.vm = vm
         self.close = close
@@ -182,6 +182,8 @@ struct ArchiveView: View {
     }
 
     private func load() async {
+        // An error belongs to the day it happened on.
+        openError = nil
         isLoading = true
         loadError = nil
         do {
@@ -206,7 +208,7 @@ struct ArchiveView: View {
             do {
                 let items = try await archive.items(for: b, audioDescription: audioDescription)
                 vm.play(items)
-                close(day)
+                close()
             } catch {
                 let message = String(localized: "This program cannot be played: \(error.localizedDescription)")
                 openError = message

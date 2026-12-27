@@ -6,7 +6,8 @@ import SwiftUI
 /// plays, and the M-One is chosen as AirPlay output.
 struct AppleMusicView: View {
     @ObservedObject var vm: DeviceViewModel
-    @Environment(\.dismiss) private var dismiss
+    /// Something started playing.
+    let played: () -> Void
     @State private var status = MusicAuthorization.currentStatus
 
     var body: some View {
@@ -26,11 +27,6 @@ struct AppleMusicView: View {
             .background(Color.black.ignoresSafeArea())
             .navigationTitle(Text(verbatim: "Apple Music"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.tint(.white)
-                }
-            }
         }
     }
 
@@ -66,8 +62,7 @@ struct AppleMusicView: View {
             do {
                 try await action()
                 await vm.startedAppleMusic()
-                vm.playOrigin = .appleMusic
-                dismiss()
+                played()
             } catch {
                 vm.errorMessage = String(localized: "Apple Music cannot play this: \(error.localizedDescription)")
             }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A screen inside the TV sheet, so "Back" can open it again.
+/// A screen inside the TV tab.
 enum TVRoute: Hashable {
     case archive(ArchiveStation, day: Date)
 }
@@ -8,20 +8,15 @@ enum TVRoute: Hashable {
 /// The sound of TV: channels live, and programs of the last 30 days.
 struct TVView: View {
     @ObservedObject var vm: DeviceViewModel
-    @Environment(\.dismiss) private var dismiss
+    /// Something started playing.
+    let played: () -> Void
 
-    @State private var path: [TVRoute]
+    @State private var path: [TVRoute] = []
     @State private var showing: [LiveChannel.ID: String] = [:]
     @State private var opening: LiveChannel.ID?
     @State private var openError: String?
     /// Play the audio description where there is one (also in the archives).
     @AppStorage("tvAudioDescription") private var audioDescription = true
-
-    /// `path` opens the sheet at a channel's archive day.
-    init(vm: DeviceViewModel, path: [TVRoute] = []) {
-        self.vm = vm
-        _path = State(initialValue: path)
-    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -53,16 +48,11 @@ struct TVView: View {
             .navigationDestination(for: TVRoute.self) { route in
                 switch route {
                 case .archive(let station, let day):
-                    ArchiveView(station: station, day: day, vm: vm, close: { finish(archiveDay: $0) })
+                    ArchiveView(station: station, day: day, vm: vm, close: played)
                 }
             }
             .navigationTitle("TV")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.tint(.white)
-                }
-            }
             .task { await loadShowing() }
         }
     }
@@ -124,22 +114,12 @@ struct TVView: View {
             do {
                 let item = try await LiveTV.item(channel, audioDescription: audioDescription)
                 vm.play([item])
-                finish()
+                played()
             } catch {
                 let message = String(localized: "This channel cannot be played: \(error.localizedDescription)")
                 openError = message
                 AccessibilityNotification.Announcement(message).post()
             }
         }
-    }
-
-    /// Something plays: remember this screen (and the archive's day) for "Back", then close.
-    private func finish(archiveDay: Date? = nil) {
-        var origin = path
-        if let archiveDay, case .archive(let station, _)? = origin.last {
-            origin[origin.count - 1] = .archive(station, day: archiveDay)
-        }
-        vm.playOrigin = .tv(origin)
-        dismiss()
     }
 }

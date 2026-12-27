@@ -39,7 +39,8 @@ final class PhoneRenderer: MediaRenderer {
     func volume() async throws -> Int { Int((player.volume * 100).rounded()) }
 
     func setVolume(_ value: Int) async throws {
-        player.volume = Float(min(100, max(0, value))) / 100
+        let value = min(100, max(0, value))
+        player.volume = Float(value) / 100
         UserDefaults.standard.set(value, forKey: "phoneVolume")
     }
 
@@ -115,6 +116,8 @@ final class PhoneRenderer: MediaRenderer {
     }
 
     func stop() async throws {
+        // Play again starts what was playing, not the first of the queue.
+        if let item = player.currentItem, let playing = items[ObjectIdentifier(item)] { current = playing }
         player.pause()
         player.removeAllItems()
         items = [:]

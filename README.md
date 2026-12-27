@@ -75,7 +75,7 @@ loads the recording again at the relay's current address and jumps back to the p
 connections, listener restarts and the app keeping itself running (`RelayLog`), to share when
 playback stalls.
 
-TV has its own sheet ("TV" on the main screen, `TVView`): channels live, and programs to listen to again.
+TV has its own tab (`TVView`): channels live, and programs to listen to again.
 
 Live TV sound (`LiveTV`, `LiveHLSRelaySource`): **3sat** (ZDF live API, PTMD `…/live/ptmd/247onAir-204`,
 geo "dach") and **ORF III** (ORF ON `…/livestreams` → `…/livestream/<id>`, the QXA source without DRM).
@@ -180,12 +180,16 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
 ## Features
 
 - **Finds the M-One** on the network, or by typed-in IP address
-- **Volume** (0–100, steps of 2) and **mute** over UPnP. Note: the M-One stores this network
-  volume but does not change its loudness
+- **Tabs** (standard `TabView`): Jetzt läuft (player), Radio, TV, Musiksammlung, Apple Music. Each
+  tab keeps its own navigation, so choosing something to play switches to the player and the
+  section tab still shows the list it came from (this replaced the "Back" button of the sheets)
+- **Volume** (0–100, steps of 2) over UPnP; mute is a VoiceOver action of the volume (no button),
+  and tapping "STUMM" ends it. Note: the M-One stores this network volume but does not change its
+  loudness
 - **Radio**: Austrian stations, genres, worldwide search, own favorites ("Meine Sender")
 - **Music library** from the Lyrion Music Server: artists, albums, genres (with shuffle play), songs, search; plays whole albums
 - **Now playing** with play/pause (stop for radio), previous/next
-- **Play on the M-One or on this iPhone** ("Wiedergabe auf", main screen): `DeviceViewModel` drives a
+- **Play on the M-One or on this iPhone** ("Wiedergabe auf", a menu on the player tab): `DeviceViewModel` drives a
   `MediaRenderer`, the amplifier (`UPnPRenderer`) or the phone (`PhoneRenderer`, an `AVQueuePlayer`).
   The iPhone plays everything directly (HLS TV sound, https archives, saved files, no relay), in
   the background, with lock screen Now Playing and headphone buttons. Switching while something
@@ -196,7 +200,7 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
   "Save") in the archive. `SavedRecordings` downloads every part in a background URL session (goes
   on while the app is suspended) into the app's Documents folder, which the Files app shows under
   "On My iPhone › Micromega Control"; an index in Application Support keeps title, station and
-  date. "Saved programs" in the radio sheet (shown once something is saved) plays them on the
+  date. "Saved programs" in the Radio tab (shown once something is saved) plays them on the
   M-One through `StreamRelay` (`LocalFileSource`), shares or deletes them. Kept beyond the
   archive's 30 days
 - **Saving to iCloud Drive** (Settings → "Sendungen in iCloud Drive sichern"): new saves go to the

@@ -113,9 +113,15 @@ final class SavedRecordings: NSObject, ObservableObject {
         (recording.isInCloud ? cloudDirectory ?? directory : directory).appendingPathComponent(recording.file)
     }
 
-    /// The file is on this iPhone (an iCloud file may be only in iCloud for now).
+    /// The file is on this iPhone (an iCloud file may be only in iCloud for now:
+    /// iOS keeps an empty placeholder under its name, or a ".Name.mp3.icloud" one).
     func isLocal(_ recording: SavedRecording) -> Bool {
-        FileManager.default.fileExists(atPath: fileURL(recording).path)
+        let url = fileURL(recording)
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+        guard recording.isInCloud,
+              let status = (try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?
+                .ubiquitousItemDownloadingStatus else { return true }
+        return status == .current || status == .downloaded
     }
 
     /// Fetches an iCloud file that is not on this iPhone; waits up to two minutes.

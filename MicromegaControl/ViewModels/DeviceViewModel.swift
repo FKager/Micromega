@@ -43,15 +43,6 @@ final class DeviceViewModel: ObservableObject {
     @Published private(set) var source: Source = .amplifier
     @Published private(set) var appleMusicArtwork: Artwork?
 
-    /// The list the playing item was chosen from, so "Back" can open it again.
-    enum PlayOrigin: Equatable {
-        case radio([RadioRoute])
-        case tv([TVRoute])
-        case library([LibraryRoute])
-        case appleMusic
-    }
-    @Published var playOrigin: PlayOrigin?
-
     /// Called when the device reports its real name so it can be persisted.
     var onDeviceUpdated: ((Device) -> Void)?
 
@@ -66,6 +57,9 @@ final class DeviceViewModel: ObservableObject {
     /// Set when this app stops or pauses playback, so a stop is not mistaken
     /// for the end of a song.
     private var userStopped = false
+    /// Paused or stopped when the destination changed: "Play" starts this
+    /// item of `chosenItems` at the new place, at this position.
+    private var restartAfterSwitch: (index: Int, position: Double)?
     /// When a program passed on by the relay was paused.
     private var pausedAt: Date?
     /// A pause longer than this continues from a fresh connection (`reconnect`).
@@ -103,6 +97,10 @@ final class DeviceViewModel: ObservableObject {
             await poll()
             guard wasPlaying, items.indices.contains(index) else {
                 transport = .stopped
+                // Paused: the queue belongs to the old place; Play starts it here.
+                if source == .amplifier, items.indices.contains(index) {
+                    restartAfterSwitch = (index, items[index].isRadio ? 0 : position)
+                }
                 return
             }
             await playNow(items, startAt: index)
@@ -273,6 +271,7 @@ final class DeviceViewModel: ObservableObject {
     }
 
     private func playNow(_ items: [PlayItem], startAt index: Int) async {
+        restartAfterSwitch = nil
         chosenItems = items
         // https recordings and TV sound reach the amplifier through the app;
         // the iPhone plays them directly.
@@ -340,6 +339,18 @@ final class DeviceViewModel: ObservableObject {
             transport = .playing
             markEdited("transport")
             Task { do { try await AppleMusic.player.play() } catch { errorMessage = error.localizedDescription } }
+            return
+        }
+        if let restart = restartAfterSwitch {
+            let items = chosenItems
+            Task {
+                await playNow(items, startAt: restart.index)
+                guard restart.position > 3 else { return }
+                try? await Task.sleep(for: .seconds(1))
+                try? await renderer.seek(to: restart.position)
+                track.position = restart.position
+                markEdited("position")
+            }
             return
         }
         userStopped = false
@@ -496,6 +507,7 @@ final class DeviceViewModel: ObservableObject {
     /// the controls follow Apple Music.
     func startedAppleMusic() async {
         source = .appleMusic
+        restartAfterSwitch = nil
         queue = []
         queueIndex = 0
         userStopped = true

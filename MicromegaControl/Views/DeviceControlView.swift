@@ -4,16 +4,12 @@ struct DeviceControlView: View {
     @ObservedObject var vm: DeviceViewModel
     let onDisconnect: () -> Void
 
-    @State private var showRadio    = false
-    @State private var showTV       = false
-    @State private var tvPath: [TVRoute] = []
-    @State private var showLibrary  = false
-    @State private var showAppleMusic = false
+    /// The sections of the app, as tabs.
+    enum Section: String, Hashable { case player, radio, tv, library, appleMusic }
+
+    /// Always starts on the player: volume first.
+    @State private var section: Section = .player
     @State private var showSettings = false
-    @State private var radioPath: [RadioRoute] = []
-    @State private var libraryPath: [LibraryRoute] = []
-    /// The sheet was opened by "Back", so focus returns there.
-    @State private var openedByBack = false
     @State private var localVolume: Double = 0
     @State private var isDragging = false
     @StateObject private var output = AudioOutput()
@@ -21,65 +17,16 @@ struct DeviceControlView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var volumeFontSize: CGFloat = 48
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    @AccessibilityFocusState private var focusedTrigger: Trigger?
-    private enum Trigger: Hashable { case radio, tv, library, appleMusic, settings, back }
+    @AccessibilityFocusState private var focus: Focus?
+    private enum Focus: Hashable { case nowPlaying, settings }
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(white: 0.08), Color.black],
-                startPoint: .top, endPoint: .bottom
-            )
-            .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                headerBar
-
-                if vm.connection == .lost {
-                    lostBanner
-                }
-
-                if vm.isConnected {
-                    ScrollView {
-                        VStack(spacing: 20) {
-                            destinationPicker
-                            NowPlayingView(vm: vm)
-                            volumeSection
-                            if vm.canPlay {
-                                playbackControls
-                            }
-                            controlButtons
-                            if output.isAirPlay && !(vm.source == .appleMusic && vm.isPlaying) {
-                                AirPlayOutputBanner(deviceName: output.name)
-                            }
-                        }
-                        .padding(.horizontal)
-                        .padding(.vertical, 20)
-                        .frame(maxWidth: 560)
-                        .frame(maxWidth: .infinity)
-                    }
-                } else if case .failed(let message) = vm.connection {
-                    failedView(message)
-                } else {
-                    connectingView
-                }
+        Group {
+            if vm.isConnected {
+                tabs
+            } else {
+                playerScreen
             }
-        }
-        .simultaneousGesture(edgeSwipeBack, including: canGoBack ? .all : .subviews)
-        // VoiceOver's two-finger scrub goes back too.
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(.escape) { if canGoBack { goBack() } }
-        .sheet(isPresented: $showRadio, onDismiss: { restoreFocus(.radio) }) {
-            RadioView(vm: vm, path: radioPath)
-        }
-        .sheet(isPresented: $showTV, onDismiss: { restoreFocus(.tv) }) {
-            TVView(vm: vm, path: tvPath)
-        }
-        .sheet(isPresented: $showLibrary, onDismiss: { restoreFocus(.library) }) {
-            LibraryView(vm: vm, path: libraryPath)
-        }
-        .sheet(isPresented: $showAppleMusic, onDismiss: { restoreFocus(.appleMusic) }) {
-            AppleMusicView(vm: vm)
         }
         .sheet(isPresented: $showSettings, onDismiss: { restoreFocus(.settings) }) {
             SettingsView(vm: vm, onDisconnect: onDisconnect)
@@ -101,48 +48,86 @@ struct DeviceControlView: View {
         }
     }
 
-    private func restoreFocus(_ trigger: Trigger) {
-        let target = openedByBack && vm.playOrigin != nil ? .back : trigger
-        openedByBack = false
+    /// Each tab keeps its own screen; choosing something to play shows the player.
+    private var tabs: some View {
+        TabView(selection: $section) {
+            playerScreen
+                .tabItem { Label("Now Playing", systemImage: "play.circle") }
+                .tag(Section.player)
+            RadioView(vm: vm, played: showPlayer)
+                .tabItem { Label("Radio", systemImage: "radio") }
+                .tag(Section.radio)
+            TVView(vm: vm, played: showPlayer)
+                .tabItem { Label("TV", systemImage: "tv") }
+                .tag(Section.tv)
+            LibraryView(vm: vm, played: showPlayer)
+                .tabItem { Label("Music library", systemImage: "music.note.list") }
+                .tag(Section.library)
+            AppleMusicView(vm: vm, played: showPlayer)
+                .tabItem { Label(title: { Text(verbatim: "Apple Music") }, icon: { Image(systemName: "applelogo") }) }
+                .tag(Section.appleMusic)
+        }
+    }
+
+    private func showPlayer() {
+        section = .player
+        restoreFocus(.nowPlaying)
+    }
+
+    private func restoreFocus(_ target: Focus) {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(150))
-            focusedTrigger = target
+            focus = target
         }
     }
 
-    private var canGoBack: Bool { vm.isConnected && vm.playOrigin != nil }
+    private var playerScreen: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color(white: 0.08), Color.black],
+                startPoint: .top, endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
-    /// Swipe right from the leading edge, as on a navigation stack.
-    private var edgeSwipeBack: some Gesture {
-        DragGesture(minimumDistance: 20, coordinateSpace: .global)
-            .onEnded { drag in
-                let fromEdge = drag.startLocation.x < 24
-                let horizontal = drag.translation.width > 80
-                    && abs(drag.translation.height) < drag.translation.width / 2
-                if canGoBack && fromEdge && horizontal { goBack() }
+            VStack(spacing: 0) {
+                headerBar
+
+                if vm.connection == .lost {
+                    lostBanner
+                }
+
+                if vm.isConnected {
+                    ScrollView {
+                        VStack(spacing: 20) {
+                            destinationMenu
+                            NowPlayingView(vm: vm)
+                                .accessibilityFocused($focus, equals: .nowPlaying)
+                            volumeSection
+                            if vm.canPlay {
+                                playbackControls
+                            }
+                            if output.isAirPlay && !(vm.source == .appleMusic && vm.isPlaying) {
+                                AirPlayOutputBanner(deviceName: output.name)
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.vertical, 20)
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
+                    }
+                } else if case .failed(let message) = vm.connection {
+                    failedView(message)
+                } else {
+                    connectingView
+                }
             }
-    }
-
-    /// Opens the list the playing item was chosen from, at the same screen.
-    private func goBack() {
-        switch vm.playOrigin {
-        case .radio(let path):   radioPath = path; showRadio = true
-        case .tv(let path):      tvPath = path; showTV = true
-        case .library(let path): libraryPath = path; showLibrary = true
-        case .appleMusic:        showAppleMusic = true
-        case nil:                return
         }
-        openedByBack = true
     }
 
     // MARK: - Header
 
     private var headerBar: some View {
         HStack(spacing: 4) {
-            if canGoBack {
-                backButton
-            }
-
             VStack(alignment: .leading, spacing: 3) {
                 Text(vm.device.name)
                     .font(.headline)
@@ -172,30 +157,13 @@ struct DeviceControlView: View {
                     .frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel("Settings")
-            .accessibilityFocused($focusedTrigger, equals: .settings)
+            .accessibilityFocused($focus, equals: .settings)
             .foregroundColor(.white)
         }
-        .padding(.leading, canGoBack ? 4 : 20)
+        .padding(.leading, 20)
         .padding(.trailing, 10)
         .padding(.vertical, 8)
         .background(Color(white: 0.08))
-    }
-
-    /// Like a navigation bar's back button: top leading, chevron and "Back".
-    private var backButton: some View {
-        Button(action: goBack) {
-            HStack(spacing: 3) {
-                Image(systemName: "chevron.backward")
-                    .font(.body.weight(.semibold))
-                Text("Back")
-            }
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .foregroundColor(.orange)
-        .keyboardShortcut("[", modifiers: .command)
-        .accessibilityHint("Opens the list you chose this from")
-        .accessibilityFocused($focusedTrigger, equals: .back)
     }
 
     private var headerStatus: String {
@@ -289,6 +257,8 @@ struct DeviceControlView: View {
                     .foregroundColor(vm.isMuted ? .orange : .white)
                     .contentTransition(.numericText())
                     .animation(.easeInOut(duration: 0.1), value: vm.volume)
+                    // There is no mute button: muted elsewhere, a tap ends it.
+                    .onTapGesture { if vm.isMuted { vm.toggleMute() } }
                     Text(verbatim: "/ \(vm.maxVolume)")
                         .font(.callout)
                         .foregroundColor(Color(white: 0.7))
@@ -348,67 +318,46 @@ struct DeviceControlView: View {
         .buttonRepeatBehavior(.enabled)
     }
 
-    // MARK: - Control Buttons
-
-    private var controlButtons: some View {
-        HStack(spacing: 12) {
-            ControlTile(
-                icon: vm.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-                label: "Mute",
-                stateText: vm.isMuted ? "On" : "Off",
-                isActive: vm.isMuted,
-                activeColor: .orange,
-                action: { vm.toggleMute() }
-            )
-            ControlTile(
-                icon: "radio",
-                label: "Radio",
-                isActive: false,
-                activeColor: .orange,
-                isToggle: false,
-                action: { radioPath = []; showRadio = true }
-            )
-            .accessibilityFocused($focusedTrigger, equals: .radio)
-            ControlTile(
-                icon: "tv",
-                label: "TV",
-                isActive: false,
-                activeColor: .orange,
-                isToggle: false,
-                action: { tvPath = []; showTV = true }
-            )
-            .accessibilityFocused($focusedTrigger, equals: .tv)
-            ControlTile(
-                icon: "music.note.list",
-                label: "Music library",
-                isActive: false,
-                activeColor: .orange,
-                isToggle: false,
-                action: { libraryPath = []; showLibrary = true }
-            )
-            .accessibilityFocused($focusedTrigger, equals: .library)
-            ControlTile(
-                icon: "applelogo",
-                label: "Apple Music",
-                isActive: vm.source == .appleMusic,
-                activeColor: .orange,
-                isToggle: false,
-                action: { showAppleMusic = true }
-            )
-            .accessibilityFocused($focusedTrigger, equals: .appleMusic)
-        }
-    }
-
     // MARK: - Destination
 
-    /// Plays on the amplifier or on this iPhone.
-    private var destinationPicker: some View {
-        Picker("Play on", selection: Binding(get: { vm.destination }, set: { vm.setDestination($0) })) {
-            Text(verbatim: vm.device.name).tag(DeviceViewModel.Destination.amplifier)
-            Text("This iPhone").tag(DeviceViewModel.Destination.phone)
+    /// Plays on the amplifier or on this iPhone: a menu, like the output
+    /// choice in Music and Podcasts.
+    private var destinationMenu: some View {
+        Menu {
+            Picker("Play on", selection: Binding(get: { vm.destination }, set: { vm.setDestination($0) })) {
+                Label { Text(verbatim: vm.device.name) } icon: { Image(systemName: "hifispeaker") }
+                    .tag(DeviceViewModel.Destination.amplifier)
+                Label("This iPhone", systemImage: "iphone")
+                    .tag(DeviceViewModel.Destination.phone)
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: vm.destination == .phone ? "iphone" : "hifispeaker")
+                    .foregroundColor(.orange)
+                Text("Play on")
+                    .foregroundColor(Color(white: 0.7))
+                Text(verbatim: destinationName)
+                    .foregroundColor(.white)
+                    .fontWeight(.semibold)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(Color(white: 0.6))
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(Color(white: 0.1))
+            .cornerRadius(12)
+            .contentShape(Rectangle())
         }
-        .pickerStyle(.segmented)
+        .accessibilityLabel("Play on")
+        .accessibilityValue(Text(verbatim: destinationName))
         .accessibilityHint("Where radio, TV and the music library play")
+    }
+
+    private var destinationName: String {
+        vm.destination == .phone ? String(localized: "This iPhone") : vm.device.name
     }
 
     // MARK: - Playback
@@ -498,44 +447,5 @@ struct PositionBar: View {
             @unknown default: break
             }
         }
-    }
-}
-
-// MARK: - Control Tile
-
-struct ControlTile: View {
-    let icon: String
-    let label: LocalizedStringKey
-    var stateText: LocalizedStringKey? = nil
-    let isActive: Bool
-    let activeColor: Color
-    var isToggle = true
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundColor(isActive ? activeColor : Color(white: 0.7))
-                Text(label)
-                    .font(.caption)
-                    .foregroundColor(Color(white: 0.7))
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 76)
-            .padding(.vertical, 4)
-            .background(Color(white: 0.1))
-            .cornerRadius(14)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(isActive ? activeColor.opacity(0.5) : Color.clear, lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityValue(stateText.map { Text($0) } ?? Text(verbatim: ""))
-        .accessibilityAddTraits(isToggle ? [.isButton, .isToggle] : .isButton)
     }
 }

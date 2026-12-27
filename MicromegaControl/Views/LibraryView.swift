@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A screen inside the music library, so "Back" can open it again.
+/// A screen inside the Music library tab.
 enum LibraryRoute: Hashable {
     case artists
     case albums(LibraryArtist?)
@@ -15,15 +15,10 @@ enum LibraryRoute: Hashable {
 /// Choosing a song plays its album from that song on the amplifier.
 struct LibraryView: View {
     @ObservedObject var vm: DeviceViewModel
-    @Environment(\.dismiss) private var dismiss
+    /// Something started playing.
+    let played: () -> Void
     @AppStorage(MusicServerSetting.key) private var serverAddress = ""
-    @State private var path: [LibraryRoute]
-
-    /// `path` opens the sheet at an album, genre or artist.
-    init(vm: DeviceViewModel, path: [LibraryRoute] = []) {
-        self.vm = vm
-        _path = State(initialValue: path)
-    }
+    @State private var path: [LibraryRoute] = []
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -37,11 +32,6 @@ struct LibraryView: View {
             }
             .navigationTitle("Music library")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.tint(.white)
-                }
-            }
         }
     }
 
@@ -57,11 +47,9 @@ struct LibraryView: View {
         }
     }
 
-    /// Plays and remembers the screen it was chosen on for "Back".
     private func play(_ items: [PlayItem], _ index: Int) {
         vm.play(items, startAt: index)
-        vm.playOrigin = .library(path)
-        dismiss()
+        played()
     }
 }
 
