@@ -7,6 +7,9 @@ import Foundation
 final class DemoAmplifier: URLProtocol {
     static let host = "demo.invalid"
     static let location = URL(string: "http://\(host):49152/amr.xml")!
+    /// A UPnP media server with one album, at the same made-up host.
+    static let mediaServer = MediaServer(name: "Demo NAS", location: URL(string: "http://\(host):8200/rootDesc.xml")!,
+                                         control: URL(string: "http://\(host):8200/ctl/ContentDir")!)
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var volume = 30
@@ -24,8 +27,12 @@ final class DemoAmplifier: URLProtocol {
         let url = request.url!
         let body = Self.readBody(request)
         let (type, text): (String, String)
-        if url.path.hasSuffix(".xml") {
+        if url.path == "/rootDesc.xml" {
+            (type, text) = ("text/xml", Self.serverDescription)
+        } else if url.path.hasSuffix(".xml") {
             (type, text) = ("text/xml", Self.description)
+        } else if url.path == "/ctl/ContentDir" {
+            (type, text) = ("text/xml", Self.browse(body))
         } else if url.path.hasPrefix("/jsonrpc") {
             (type, text) = ("application/json", Self.lyrion(body))
         } else if url.path.contains("/api/json/") {
@@ -96,6 +103,49 @@ final class DemoAmplifier: URLProtocol {
         let fields = out.map { "<\($0.key)>\($0.value)</\($0.key)>" }.joined()
         return "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body>"
             + "<u:\(action)Response>\(fields)</u:\(action)Response></s:Body></s:Envelope>"
+    }
+
+    // MARK: - Media server
+
+    private static let serverDescription = """
+    <?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>\
+    <deviceType>urn:schemas-upnp-org:device:MediaServer:1</deviceType><friendlyName>Demo NAS</friendlyName>\
+    <serviceList><service><serviceType>urn:schemas-upnp-org:service:ContentDirectory:1</serviceType>\
+    <controlURL>/ctl/ContentDir</controlURL></service></serviceList></device></root>
+    """
+
+    /// Music / Albums / Kind of Blue (three songs); Pictures at the top is hidden by the app.
+    private static func browse(_ body: String) -> String {
+        let id = LeafXMLParser.parse(Data(body.utf8))["ObjectID"] ?? "0"
+        func container(_ id: String, _ title: String, _ cls: String = "object.container.storageFolder") -> String {
+            "<container id=\"\(id)\" parentID=\"0\" restricted=\"1\"><dc:title>\(title)</dc:title>"
+                + "<upnp:artist>Miles Davis</upnp:artist><upnp:class>\(cls)</upnp:class></container>"
+        }
+        let objects: [String]
+        switch id {
+        case "0": objects = [container("1", "Music"), container("2", "Pictures")]
+        case "1": objects = [container("11", "Albums")]
+        case "11": objects = [container("111", "Kind of Blue", "object.container.album.musicAlbum")]
+        case "111":
+            objects = ["So What", "Freddie Freeloader", "Blue in Green"].enumerated().map { i, title in
+                "<item id=\"111-\(i)\" parentID=\"111\" restricted=\"1\"><dc:title>\(title)</dc:title>"
+                    + "<dc:creator>Miles Davis</dc:creator><upnp:album>Kind of Blue</upnp:album>"
+                    + "<upnp:originalTrackNumber>\(i + 1)</upnp:originalTrackNumber>"
+                    + "<upnp:class>object.item.audioItem.musicTrack</upnp:class>"
+                    + "<res protocolInfo=\"http-get:*:audio/L16;rate=44100:*\">http://\(host):8200/MediaItems/\(i).wav</res>"
+                    + "<res protocolInfo=\"http-get:*:audio/x-flac:*\" duration=\"0:05:00.000\">"
+                    + "http://\(host):8200/MediaItems/\(i).flac</res></item>"
+            }
+        default: objects = []
+        }
+        let didl = "<DIDL-Lite xmlns=\"urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/\" "
+            + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:upnp=\"urn:schemas-upnp-org:metadata-1-0/upnp/\">"
+            + objects.joined() + "</DIDL-Lite>"
+        return "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body>"
+            + "<u:BrowseResponse xmlns:u=\"urn:schemas-upnp-org:service:ContentDirectory:1\">"
+            + "<Result>\(XMLEscape.escape(didl))</Result><NumberReturned>\(objects.count)</NumberReturned>"
+            + "<TotalMatches>\(objects.count)</TotalMatches><UpdateID>1</UpdateID>"
+            + "</u:BrowseResponse></s:Body></s:Envelope>"
     }
 
     // MARK: - ORF archive

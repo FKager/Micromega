@@ -9,10 +9,13 @@ enum LibraryRoute: Hashable {
     case album(LibraryAlbum)
     /// A directory of the music folder; `nil` is the music folder itself.
     case folder(LibraryFolder?)
+    /// A folder of a UPnP/DLNA server; "0" is its top.
+    case mediaServer(MediaServer, objectID: String, title: String)
 }
 
-/// Browses the Lyrion Music Server: artists, albums, genres, folders, songs and search.
-/// Choosing a song plays its album from that song on the amplifier.
+/// Browses the Lyrion Music Server (artists, albums, genres, folders, songs
+/// and search) and the UPnP/DLNA servers on the network.
+/// Choosing a song plays its album or folder from that song.
 struct LibraryView: View {
     @ObservedObject var vm: DeviceViewModel
     /// Something started playing.
@@ -25,18 +28,27 @@ struct LibraryView: View {
             Group {
                 if let client = LyrionClient(address: serverAddress) {
                     LibraryHome(client: client, play: play)
-                        .navigationDestination(for: LibraryRoute.self) { destination($0, client: client) }
                 } else {
-                    MusicServerSetupView(onDone: {})
+                    LibraryStart()
                 }
             }
+            .navigationDestination(for: LibraryRoute.self) { destination($0) }
             .navigationTitle("Music library")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
 
     @ViewBuilder
-    private func destination(_ route: LibraryRoute, client: LyrionClient) -> some View {
+    private func destination(_ route: LibraryRoute) -> some View {
+        if case .mediaServer(let server, let objectID, let title) = route {
+            MediaServerFolderView(server: server, objectID: objectID, title: title, play: play)
+        } else if let client = LyrionClient(address: serverAddress) {
+            lyrionDestination(route, client: client)
+        }
+    }
+
+    @ViewBuilder
+    private func lyrionDestination(_ route: LibraryRoute, client: LyrionClient) -> some View {
         switch route {
         case .artists:           ArtistsView(client: client, play: play)
         case .albums(let artist): AlbumsView(client: client, artist: artist, play: play)
@@ -44,6 +56,7 @@ struct LibraryView: View {
         case .genre(let genre):  GenreView(client: client, genre: genre, play: play)
         case .album(let album):  AlbumView(client: client, album: album, play: play)
         case .folder(let folder): FolderView(client: client, folder: folder, play: play)
+        case .mediaServer:       EmptyView()
         }
     }
 
@@ -56,6 +69,28 @@ struct LibraryView: View {
 private typealias PlayAction = ([PlayItem], Int) -> Void
 
 // MARK: - Home
+
+/// Without a Lyrion Music Server: the UPnP/DLNA servers, and setting one up.
+private struct LibraryStart: View {
+    var body: some View {
+        List {
+            MediaServersSection()
+            Section {
+                NavigationLink {
+                    MusicServerSetupView(onDone: {})
+                        .navigationTitle("Music server")
+                } label: {
+                    Text("Set up Lyrion Music Server").foregroundColor(.white)
+                }
+            } footer: {
+                Text("Lyrion Music Server (formerly Logitech Media Server) adds artists, albums, genres and search.")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+    }
+}
 
 private struct LibraryHome: View {
     let client: LyrionClient
@@ -82,7 +117,10 @@ private struct LibraryHome: View {
                     NavigationLink(value: LibraryRoute.folder(nil)) {
                         Label("Folders", systemImage: "folder")
                     }
+                } header: {
+                    Text(verbatim: "Lyrion Music Server")
                 }
+                MediaServersSection()
             } else if isSearching {
                 HStack(spacing: 10) {
                     ProgressView().accessibilityHidden(true)
@@ -406,7 +444,7 @@ private struct AlbumRow: View {
     }
 }
 
-private struct SongRow: View {
+struct SongRow: View {
     let song: PlayItem
     let number: Int?
     var showArtist = true

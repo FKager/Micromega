@@ -188,6 +188,20 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
   loudness
 - **Radio**: Austrian stations, genres, worldwide search, own favorites ("Meine Sender")
 - **Music library** from the Lyrion Music Server: artists, albums, genres (with shuffle play), songs, search; plays whole albums
+- **UPnP/DLNA media servers** (Twonky, MiniDLNA/ReadyMedia, Plex, Synology, FRITZ!Box, Gerbera …) in the
+  Musiksammlung tab, below Lyrion (or alone when no Lyrion server is set): `MediaServerDirectory` finds
+  them, `ContentDirectory` browses them (SOAP `Browse`, DIDL-Lite in `DIDLBrowse`, pages of 500 with
+  "Show more"), `MediaServerFolderView` shows folders, then songs (track numbers on albums); a song
+  plays its folder from there, directly from the server (plain http, no relay), on the M-One or the
+  iPhone. Of several `res` the first in a format both play (FLAC, MP3, AAC/M4A, WAV, AIFF) is taken.
+  Photo and video folders at the top are hidden. Finding servers: a search sent to every address of
+  the subnet (as for the M-One), the SSDP multicast group (only works with the restricted entitlement
+  `com.apple.developer.networking.multicast`, which the app does not have yet: without it the send
+  fails quietly; the simulator has no such limit), then the description addresses of common servers
+  (`MediaServer.knownDescriptions`, 1.2 s each, 320 at a time, about 10 s). Twonky, for one, only
+  answers multicast. Found servers are kept and checked first at the next launch; "Add server by
+  address" takes an address with or without port or a description URL. Live test:
+  `TEST_RUNNER_LIVE=1 … -only-testing:MicromegaControlTests/MediaServerLiveTests`
 - **Now playing** with play/pause (stop for radio), previous/next
 - **Play on the M-One or on this iPhone** ("Wiedergabe auf", a menu on the player tab): `DeviceViewModel` drives a
   `MediaRenderer`, the amplifier (`UPnPRenderer`) or the phone (`PhoneRenderer`, an `AVQueuePlayer`).

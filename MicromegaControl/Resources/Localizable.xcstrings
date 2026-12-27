@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ added": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hinzugefügt"
+          }
+        }
+      }
+    },
     "%@ live": {
       "localizations": {
         "de": {
@@ -143,6 +153,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Add server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server hinzufügen"
+          }
+        }
+      }
+    },
+    "Add server by address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server per Adresse hinzufügen"
           }
         }
       }
@@ -893,6 +923,26 @@
         }
       }
     },
+    "Lyrion Music Server (formerly Logitech Media Server) adds artists, albums, genres and search.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrion Music Server (früher Logitech Media Server) bietet Interpreten, Alben, Genres und Suche."
+          }
+        }
+      }
+    },
+    "Media servers on your network, e.g. Twonky, MiniDLNA, Plex, a NAS or a FRITZ!Box. A song plays its folder from there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medienserver in deinem Netzwerk, z. B. Twonky, MiniDLNA, Plex, ein NAS oder eine FRITZ!Box. Ein Titel spielt seinen Ordner ab dort."
+          }
+        }
+      }
+    },
     "MUTED": {
       "localizations": {
         "de": {
@@ -1025,6 +1075,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kein Verstärker in diesem Netzwerk gefunden."
+          }
+        }
+      }
+    },
+    "No media server answers at this address.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter dieser Adresse antwortet kein Medienserver."
+          }
+        }
+      }
+    },
+    "No media server found.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Medienserver gefunden."
+          }
+        }
+      }
+    },
+    "No music in this folder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Musik in diesem Ordner."
           }
         }
       }
@@ -1649,6 +1729,16 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
+          }
+        }
+      }
+    },
     "Remove from my stations": {
       "localizations": {
         "de": {
@@ -1859,6 +1949,16 @@
         }
       }
     },
+    "Set up Lyrion Music Server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lyrion Music Server einrichten"
+          }
+        }
+      }
+    },
     "Set up music server": {
       "localizations": {
         "de": {
@@ -1885,6 +1985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teilen"
+          }
+        }
+      }
+    },
+    "Show more (%lld of %lld)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr anzeigen (%1$lld von %2$lld)"
           }
         }
       }
@@ -2045,6 +2155,26 @@
         }
       }
     },
+    "The media server does not answer: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Medienserver antwortet nicht: %@"
+          }
+        }
+      }
+    },
+    "The media server sent an unexpected answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Medienserver hat unerwartet geantwortet."
+          }
+        }
+      }
+    },
     "The mediathek does not answer. Please try again later.": {
       "localizations": {
         "de": {
@@ -2171,6 +2301,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Sendung konnte nicht aus iCloud geladen werden: %@"
+          }
+        }
+      }
+    },
+    "The server's address, with its port if you know it (192.168.1.20:8200), or the address of its description.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse des Servers, mit Port, wenn du ihn kennst (192.168.1.20:8200), oder die Adresse seiner Beschreibung."
           }
         }
       }
@@ -2311,6 +2451,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ton ein"
+          }
+        }
+      }
+    },
+    "UPnP/DLNA servers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UPnP-/DLNA-Server"
           }
         }
       }

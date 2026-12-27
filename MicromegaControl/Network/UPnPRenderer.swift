@@ -160,29 +160,11 @@ actor UPnPRenderer: MediaRenderer {
     private func call(_ service: String, _ action: String, _ args: [String: String]) async throws -> [String: String] {
         if controlURLs.isEmpty { try await load() }
         guard let url = controlURLs[service] else { throw UPnPError.notARenderer }
-        let type = "urn:schemas-upnp-org:service:\(service):1"
         let order = ["InstanceID", "Channel", "CurrentURI", "CurrentURIMetaData", "NextURI", "NextURIMetaData",
                      "DesiredVolume", "DesiredMute", "Speed", "Unit", "Target"]
-        let body = args.sorted { (order.firstIndex(of: $0.key) ?? 99) < (order.firstIndex(of: $1.key) ?? 99) }
-            .map { "<\($0.key)>\(XMLEscape.escape($0.value))</\($0.key)>" }.joined()
-        let envelope = """
-        <?xml version="1.0" encoding="utf-8"?>
-        <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" \
-        s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body>\
-        <u:\(action) xmlns:u="\(type)">\(body)</u:\(action)></s:Body></s:Envelope>
-        """
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.httpBody = Data(envelope.utf8)
-        request.setValue("text/xml; charset=\"utf-8\"", forHTTPHeaderField: "Content-Type")
-        request.setValue("\"\(type)#\(action)\"", forHTTPHeaderField: "SOAPACTION")
-        let (data, response) = try await session.data(for: request)
-        let values = LeafXMLParser.parse(data)
-        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-            if let description = values["errorDescription"] { throw UPnPError.fault(description) }
-            throw UPnPError.http(http.statusCode)
-        }
-        return values
+        let sorted = args.sorted { (order.firstIndex(of: $0.key) ?? 99) < (order.firstIndex(of: $1.key) ?? 99) }
+        return try await SOAP.call(session: session, url: url, serviceType: "urn:schemas-upnp-org:service:\(service):1",
+                                   action: action, args: sorted.map { ($0.key, $0.value) })
     }
 
     private static func check(_ response: URLResponse) throws {

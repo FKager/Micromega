@@ -25,6 +25,7 @@
 		553CA5E1393EFC8549DCFC69 /* ArchiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */; };
 		5A3D659A23C3B819A137E3E1 /* BackgroundKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F37400EE2FC62D0715F3206F /* BackgroundKeeper.swift */; };
 		5C70236EAC237D8A5C3CC858 /* UPnPRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A266CB92CE7386C4AA80CF6D /* UPnPRenderer.swift */; };
+		5CF84520ED378AE315BA803A /* MediaServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93C79C9ADDC187F4CD8EA93 /* MediaServer.swift */; };
 		5D335EB48117B77DB47EB7CB /* DeviceControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */; };
 		5D61FBF07726C17496DC8987 /* SavedRecordingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29086B940EDF908113C333A4 /* SavedRecordingsTests.swift */; };
 		65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */; };
@@ -40,6 +41,7 @@
 		9D2900F0EDEAAFD4E6DB9739 /* RadioDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */; };
 		9E1DE4635D5E3EB1E7CDC15B /* DreiSatArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FAF92A33F9C5B21897FD1D3 /* DreiSatArchive.swift */; };
 		A3F86222B5FE25EE35B238CD /* AccessibilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30804E0CA39DE15568ACD23B /* AccessibilityUITests.swift */; };
+		B0E83C25C99E0574E8ECAA61 /* MediaServerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D611AC410864A9C23C2932E5 /* MediaServerViews.swift */; };
 		B44939DB34C697D5963020CB /* HLSRelaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E1A63A6AFF80AA39A60441 /* HLSRelaySource.swift */; };
 		C0E59477C68D98F3482C0CA1 /* UPnPTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52320CB01D9584F611F178F1 /* UPnPTests.swift */; };
 		C30754EEF696AD76C10F0409 /* AirPlayOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5F4051EBDBF2E4EE776F2E /* AirPlayOutput.swift */; };
@@ -54,6 +56,7 @@
 		E54C90BF491B192F1A4667E2 /* LyrionClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */; };
 		E6BEBCD83038BF2F7D6B269F /* PhoneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D94EE6CFF501A979BE0468 /* PhoneRenderer.swift */; };
 		E8B2821472A8B0F4F2001711 /* RadioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B997CF4A40FAED491C9B88D4 /* RadioView.swift */; };
+		E8F130BDA1D8535E4DD36683 /* MediaServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A838E938790F5DCCB646B4C /* MediaServerTests.swift */; };
 		EB4A0387F5CEBC554DBD0A2F /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */; };
 		F070F4932CC48526D229D7E3 /* LiveHLSRelaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */; };
 		F6AFFABBF010D1BC13128556 /* DemoAmplifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3AE34422E568B083384629 /* DemoAmplifier.swift */; };
@@ -90,6 +93,7 @@
 		379BD8E9B2174244AE240E8A /* NetworkScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkScanner.swift; sourceTree = "<group>"; };
 		45F5746A8E0D04191A6038C3 /* MicromegaControl.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MicromegaControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		491E70ED6B2E8459437D63F4 /* ZDFArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZDFArchive.swift; sourceTree = "<group>"; };
+		4A838E938790F5DCCB646B4C /* MediaServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServerTests.swift; sourceTree = "<group>"; };
 		4B46366310B60AF672C143EB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4C44F78C70CE3932DF601967 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryView.swift; sourceTree = "<group>"; };
@@ -116,6 +120,7 @@
 		BB64311DF691F39F8DBB0A82 /* MicromegaControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MicromegaControl.entitlements; sourceTree = "<group>"; };
 		BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioDirectory.swift; sourceTree = "<group>"; };
 		C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyrionClient.swift; sourceTree = "<group>"; };
+		D611AC410864A9C23C2932E5 /* MediaServerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServerViews.swift; sourceTree = "<group>"; };
 		D7E1A63A6AFF80AA39A60441 /* HLSRelaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HLSRelaySource.swift; sourceTree = "<group>"; };
 		D9E80E173285432DC6697A92 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
 		DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceControlView.swift; sourceTree = "<group>"; };
@@ -131,6 +136,7 @@
 		F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 		F64C56668275B8EB8B09DDEE /* PhoneRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneRendererTests.swift; sourceTree = "<group>"; };
 		F7389B0016B4220E1041F425 /* DeviceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceViewModel.swift; sourceTree = "<group>"; };
+		F93C79C9ADDC187F4CD8EA93 /* MediaServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaServer.swift; sourceTree = "<group>"; };
 		FB7B1853E783F49FEB774050 /* MicromegaControlTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FC5F4051EBDBF2E4EE776F2E /* AirPlayOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirPlayOutput.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -149,6 +155,7 @@
 				6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */,
 				E5C304ED4D93CD6738B09A45 /* LiveTV.swift */,
 				C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */,
+				F93C79C9ADDC187F4CD8EA93 /* MediaServer.swift */,
 				379BD8E9B2174244AE240E8A /* NetworkScanner.swift */,
 				22870690084B3839144F4705 /* ORFArchive.swift */,
 				51DFA63324C0877A2C3A3C63 /* ORFOnArchive.swift */,
@@ -191,6 +198,7 @@
 				DAC9DC269F7EDC5383A7A98F /* DeviceControlView.swift */,
 				4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */,
 				E645F3128432B4FD681EB0BE /* LibraryView.swift */,
+				D611AC410864A9C23C2932E5 /* MediaServerViews.swift */,
 				F501CB87CE87E368EB96C6D8 /* NowPlayingView.swift */,
 				B997CF4A40FAED491C9B88D4 /* RadioView.swift */,
 				08367D64C5C0B8BDA459BE95 /* SavedRecordingsView.swift */,
@@ -267,6 +275,7 @@
 				A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */,
 				E4B381C45574FCCDA60907E3 /* HLSAudioTests.swift */,
 				28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */,
+				4A838E938790F5DCCB646B4C /* MediaServerTests.swift */,
 				F64C56668275B8EB8B09DDEE /* PhoneRendererTests.swift */,
 				29086B940EDF908113C333A4 /* SavedRecordingsTests.swift */,
 				29F2AA0FCB839044958ACCDB /* StreamRelayTests.swift */,
@@ -404,6 +413,7 @@
 				65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */,
 				D8189A87DA0ABD9A148F12C4 /* HLSAudioTests.swift in Sources */,
 				1D8E1BC6D1A202DD784F612F /* LiveTVLiveTests.swift in Sources */,
+				E8F130BDA1D8535E4DD36683 /* MediaServerTests.swift in Sources */,
 				E4C56A2E35CDC0A18D94F2E6 /* PhoneRendererTests.swift in Sources */,
 				5D61FBF07726C17496DC8987 /* SavedRecordingsTests.swift in Sources */,
 				D7E15550C5482221587E0B1A /* StreamRelayTests.swift in Sources */,
@@ -437,6 +447,8 @@
 				F070F4932CC48526D229D7E3 /* LiveHLSRelaySource.swift in Sources */,
 				0BFDEE9152EE6C7014275E21 /* LiveTV.swift in Sources */,
 				E54C90BF491B192F1A4667E2 /* LyrionClient.swift in Sources */,
+				5CF84520ED378AE315BA803A /* MediaServer.swift in Sources */,
+				B0E83C25C99E0574E8ECAA61 /* MediaServerViews.swift in Sources */,
 				83054CF2992761F79507D83E /* MicromegaControlApp.swift in Sources */,
 				D3BD5568D776BE2FF550EEBC /* NetworkScanner.swift in Sources */,
 				4F6CC36CAA1552AD6CA4BC4E /* NowPlayingView.swift in Sources */,

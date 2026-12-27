@@ -48,9 +48,15 @@ enum NetworkScanner {
         return nil
     }
 
+    static let rendererType = "urn:schemas-upnp-org:device:MediaRenderer:1"
+    static let serverType = "urn:schemas-upnp-org:device:MediaServer:1"
+
     /// Sends M-SEARCH to each host and collects the LOCATION headers of
-    /// media renderers. Blocking; run off the main actor.
-    private static func ssdpUnicast(hosts: [String], timeout: TimeInterval) -> [URL] {
+    /// devices of `searchTarget`. With `multicast`, also asks the SSDP group
+    /// (needs the multicast entitlement on a device; fails quietly without).
+    /// Blocking; run off the main actor.
+    private static func ssdpUnicast(hosts: [String], timeout: TimeInterval, searchTarget: String = rendererType,
+                                    multicast: Bool = false) -> [URL] {
         let fd = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP)
         guard fd >= 0 else { return [] }
         defer { close(fd) }
@@ -58,9 +64,9 @@ enum NetworkScanner {
         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
 
         let message = "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\n"
-            + "MX: 1\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n\r\n"
+            + "MX: 1\r\nST: \(searchTarget)\r\n\r\n"
         let bytes = Array(message.utf8)
-        for host in hosts {
+        for host in hosts + (multicast ? ["239.255.255.250"] : []) {
             var addr = sockaddr_in()
             addr.sin_family = sa_family_t(AF_INET)
             addr.sin_port = in_port_t(1900).bigEndian
@@ -86,6 +92,50 @@ enum NetworkScanner {
             }
         }
         return Array(found)
+    }
+
+    // MARK: - UPnP/DLNA media servers
+
+    /// Media servers on the subnet, each as soon as it is found: those that
+    /// answer a search, then those at the addresses common servers use.
+    static func findMediaServers(subnet: String? = nil, multicast: Bool = true) -> AsyncStream<MediaServer> {
+        AsyncStream { continuation in
+            let task = Task {
+                let prefix = subnet ?? localSubnet() ?? "192.168.1"
+                let hosts = (1...254).map { "\(prefix).\($0)" }
+                var seen = Set<String>()
+                func report(_ server: MediaServer?) {
+                    guard let server, seen.insert(server.id).inserted else { return }
+                    continuation.yield(server)
+                }
+                let answered = await Task.detached {
+                    ssdpUnicast(hosts: hosts, timeout: 3, searchTarget: serverType, multicast: multicast)
+                }.value
+                await withTaskGroup(of: MediaServer?.self) { group in
+                    for location in answered { group.addTask { await MediaServer.load(location) } }
+                    for await server in group { report(server) }
+                }
+                // Probe the usual description addresses, a bounded number at a time.
+                let urls = hosts.flatMap { host in
+                    MediaServer.knownDescriptions.compactMap { URL(string: "http://\(host):\($0.0)\($0.1)") }
+                }
+                await withTaskGroup(of: MediaServer?.self) { group in
+                    var iterator = urls.makeIterator()
+                    func addNext() -> Bool {
+                        guard let url = iterator.next() else { return false }
+                        group.addTask { Task.isCancelled ? nil : await MediaServer.load(url, session: MediaServer.probeSession) }
+                        return true
+                    }
+                    for _ in 0..<320 { if !addNext() { break } }
+                    for await server in group {
+                        report(server)
+                        _ = addNext()
+                    }
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
     }
 
     // MARK: - Music servers

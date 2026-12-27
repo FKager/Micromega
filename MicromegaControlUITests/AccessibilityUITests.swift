@@ -222,6 +222,35 @@ final class AccessibilityUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Alle abspielen"].exists)
     }
 
+    /// A UPnP/DLNA server: its folders down to an album, and a song plays the album from there.
+    func testBrowseMediaServerAndPlay() throws {
+        launchDemo()
+        tab("Musiksammlung").tap()
+        XCTAssertTrue(app.staticTexts["UPnP-/DLNA-Server"].waitForExistence(timeout: 5))
+        let server = app.buttons["Demo NAS"]
+        for _ in 0..<4 where !server.isHittable { app.swipeUp() }
+        server.tap()
+        XCTAssertTrue(app.navigationBars["Demo NAS"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Pictures"].exists, "no photo folders")
+        app.buttons["Music"].tap()
+        app.buttons["Albums"].tap()
+        let album = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Kind of Blue'")).firstMatch
+        XCTAssertTrue(album.waitForExistence(timeout: 5))
+        album.tap()
+        // An album: songs with their track numbers.
+        let song = app.buttons["2. Freddie Freeloader Miles Davis"]
+        XCTAssertTrue(song.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Alle abspielen"].exists)
+        try app.performAccessibilityAudit(for: auditTypes, ignoringSystemToolbarGlass)
+        song.tap()
+        expectation(for: NSPredicate(format: "value BEGINSWITH 'Freddie Freeloader' AND value ENDSWITH 'Titel 2 von 3'"),
+                    evaluatedWith: nowPlaying)
+        waitForExpectations(timeout: 5)
+        // The library tab still shows the album.
+        tab("Musiksammlung").tap()
+        XCTAssertTrue(app.navigationBars["Kind of Blue"].waitForExistence(timeout: 5))
+    }
+
     func testShufflePlayGenre() throws {
         launchDemo()
         tab("Musiksammlung").tap()
