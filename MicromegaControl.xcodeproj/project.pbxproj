@@ -113,6 +113,7 @@
 		A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveTests.swift; sourceTree = "<group>"; };
 		B997CF4A40FAED491C9B88D4 /* RadioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioView.swift; sourceTree = "<group>"; };
 		BADA90EC92A75E15F9F2CF40 /* MicromegaControlUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB64311DF691F39F8DBB0A82 /* MicromegaControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MicromegaControl.entitlements; sourceTree = "<group>"; };
 		BFDD04594DEDAD0115052E59 /* RadioDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioDirectory.swift; sourceTree = "<group>"; };
 		C05CB42A3D70AE8B4B34B30E /* LyrionClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyrionClient.swift; sourceTree = "<group>"; };
 		D7E1A63A6AFF80AA39A60441 /* HLSRelaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HLSRelaySource.swift; sourceTree = "<group>"; };
@@ -253,6 +254,7 @@
 				E0F6CB19B9B4B31D3A5B9A0B /* Assets.xcassets */,
 				4B46366310B60AF672C143EB /* Info.plist */,
 				53B013115C86B76C59831A0E /* Localizable.xcstrings */,
+				BB64311DF691F39F8DBB0A82 /* MicromegaControl.entitlements */,
 				DFD54EDCE7FE71DB5F534459 /* PrivacyInfo.xcprivacy */,
 				BC14C2974902461A59CF57A3 /* InfoPlist.strings */,
 			);
@@ -552,6 +554,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MicromegaControl/Resources/MicromegaControl.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 5Q57Y9YT8J;
@@ -684,6 +687,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MicromegaControl/Resources/MicromegaControl.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 5Q57Y9YT8J;

@@ -6,6 +6,8 @@ struct SettingsView: View {
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("autoConnect") private var autoConnect = true
+    @AppStorage(SavedRecordings.cloudKey) private var saveToICloud = false
+    @ObservedObject private var saved = SavedRecordings.shared
     @AppStorage(MusicServerSetting.key) private var serverAddress = ""
     @State private var serverStatus: String?
 
@@ -83,12 +85,21 @@ struct SettingsView: View {
     private var appSection: some View {
         Section {
             Toggle("Connect automatically", isOn: $autoConnect)
+            Toggle("Save programs in iCloud Drive", isOn: $saveToICloud)
+                .disabled(saved.cloudDirectory == nil)
             NavigationLink("Recording log") { RelayLogView() }
             LabeledContent("Version", value: appVersion)
         } header: {
             Text("App")
         } footer: {
-            Text("Connects to the last used amplifier when the app starts.")
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Connects to the last used amplifier when the app starts.")
+                if saved.cloudDirectory == nil {
+                    Text("iCloud Drive is not available: sign in to iCloud and turn on iCloud Drive in the iPhone's settings.")
+                } else {
+                    Text("Saved programs then go to iCloud Drive › Micromega Control and are on your other devices too. Programs saved before stay on this iPhone.")
+                }
+            }
         }
         .listRowBackground(Color(white: 0.1))
     }

@@ -199,6 +199,13 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
   date. "Saved programs" in the radio sheet (shown once something is saved) plays them on the
   M-One through `StreamRelay` (`LocalFileSource`), shares or deletes them. Kept beyond the
   archive's 30 days
+- **Saving to iCloud Drive** (Settings → "Sendungen in iCloud Drive sichern"): new saves go to the
+  app's iCloud container `iCloud.it.a11y.MicroController` (`Documents`, shown in iCloud Drive as
+  "Micromega Control", `NSUbiquitousContainers`). Files from other devices, also ones not
+  downloaded yet (`.name.mp3.icloud`), show in "Saved programs" and are fetched before playing.
+  Needs the iCloud capability with that container on the app ID and a renewed App Store profile:
+  `asc web auth login`, `asc web icloud-containers create`, capability ICLOUD, then
+  `asc profiles` (see the release script)
 - **Recent devices**, **auto-connect** to the last amplifier at launch
 - **VoiceOver first**: volume adjustable by swiping, states and track changes spoken, Dynamic
   Type up to the largest sizes; German and English

@@ -20,6 +20,11 @@ targets:
       path: MicromegaControl/Resources/Info.plist
       properties:
         CFBundleDisplayName: Micromega Control
+        NSUbiquitousContainers:
+          iCloud.it.a11y.MicroController:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: Micromega Control
+            NSUbiquitousContainerSupportedFolderLevels: Any
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         CFBundleDevelopmentRegion: en
@@ -41,6 +46,13 @@ targets:
           NSAllowsArbitraryLoads: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+    entitlements:
+      path: MicromegaControl/Resources/MicromegaControl.entitlements
+      properties:
+        # iCloud Drive: "Save in iCloud Drive" (SavedRecordings).
+        com.apple.developer.icloud-container-identifiers: [iCloud.it.a11y.MicroController]
+        com.apple.developer.icloud-services: [CloudDocuments]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.it.a11y.MicroController]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: it.a11y.MicroController

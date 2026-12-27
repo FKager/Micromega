@@ -15,8 +15,11 @@ struct SavedRecording: Identifiable, Hashable, Codable {
     var duration: Double
     var start: Date
     var part: Int = 0
+    /// In iCloud Drive (the app's folder there) rather than on this iPhone.
+    var inCloud: Bool? = nil
 
     var id: String { file }
+    var isInCloud: Bool { inCloud == true }
 }
 
 /// Saves archive programs (Ö1, Radio Steiermark) on the phone, to keep them
@@ -37,6 +40,13 @@ final class SavedRecordings: NSObject, ObservableObject {
     @Published var failure: String?
 
     let directory: URL
+    /// The app's folder in iCloud Drive ("Micromega Control"); nil while
+    /// iCloud is off, not signed in, or not looked up yet.
+    @Published private(set) var cloudDirectory: URL?
+    /// The setting "Save in iCloud Drive".
+    static let cloudKey = "saveToICloud"
+    /// New programs go to iCloud Drive: the setting is on and iCloud is there.
+    var savesToCloud: Bool { UserDefaults.standard.bool(forKey: Self.cloudKey) && cloudDirectory != nil }
     private let indexFile: URL
     private var session: URLSession!
     /// Bytes written and expected per download task, by task id.
@@ -51,7 +61,8 @@ final class SavedRecordings: NSObject, ObservableObject {
         var recording: SavedRecording
     }
 
-    init(directory: URL? = nil, configuration: URLSessionConfiguration? = nil) {
+    /// `cloudDirectory` stands in for iCloud Drive in tests; the app looks it up.
+    init(directory: URL? = nil, configuration: URLSessionConfiguration? = nil, cloudDirectory: URL? = nil) {
         let fm = FileManager.default
         self.directory = directory ?? fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let support = directory?.appendingPathComponent(".index", isDirectory: true)
@@ -67,8 +78,26 @@ final class SavedRecordings: NSObject, ObservableObject {
             return c
         }()
         session = URLSession(configuration: config, delegate: self, delegateQueue: .main)
+        if let cloudDirectory {
+            try? fm.createDirectory(at: cloudDirectory, withIntermediateDirectories: true)
+            self.cloudDirectory = cloudDirectory
+        }
         reload()
         resumeRunningTasks()
+        if directory == nil { lookUpCloud() }
+    }
+
+    /// Finds the app's iCloud Drive folder (slow the first time: off the main thread).
+    func lookUpCloud() {
+        Task.detached(priority: .utility) {
+            let container = FileManager.default.url(forUbiquityContainerIdentifier: nil)
+            let documents = container?.appendingPathComponent("Documents", isDirectory: true)
+            if let documents { try? FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true) }
+            await MainActor.run {
+                self.cloudDirectory = documents
+                self.reload()
+            }
+        }
     }
 
     // MARK: - Asking
@@ -80,7 +109,26 @@ final class SavedRecordings: NSObject, ObservableObject {
     func isSaving(_ broadcast: ArchiveBroadcast) -> Bool { progress[broadcast.id] != nil }
 
     /// The address to play a saved part from (served by `StreamRelay`).
-    func fileURL(_ recording: SavedRecording) -> URL { directory.appendingPathComponent(recording.file) }
+    func fileURL(_ recording: SavedRecording) -> URL {
+        (recording.isInCloud ? cloudDirectory ?? directory : directory).appendingPathComponent(recording.file)
+    }
+
+    /// The file is on this iPhone (an iCloud file may be only in iCloud for now).
+    func isLocal(_ recording: SavedRecording) -> Bool {
+        FileManager.default.fileExists(atPath: fileURL(recording).path)
+    }
+
+    /// Fetches an iCloud file that is not on this iPhone; waits up to two minutes.
+    func fetchFromCloud(_ recording: SavedRecording) async throws {
+        let url = fileURL(recording)
+        guard !isLocal(recording) else { return }
+        try FileManager.default.startDownloadingUbiquitousItem(at: url)
+        for _ in 0..<240 {
+            try await Task.sleep(for: .milliseconds(500))
+            if isLocal(recording) { return }
+        }
+        throw CocoaError(.ubiquitousFileUnavailable)
+    }
 
     /// All parts of the program `recording` belongs to, in order, as play items.
     func playItems(for recording: SavedRecording) -> (items: [PlayItem], index: Int) {
@@ -111,16 +159,18 @@ final class SavedRecordings: NSObject, ObservableObject {
         progress[broadcast.id] = 0
         pending[broadcast.id] = items.count
         pendingTotal[broadcast.id] = items.count
+        let toCloud = savesToCloud
         var taken = Set(recordings.map(\.file))
         for (i, item) in items.enumerated() {
             let name = Self.fileName(station: station, start: broadcast.start, title: broadcast.title,
                                      part: items.count > 1 ? i + 1 : nil, of: items.count,
                                      ext: item.url.pathExtension.isEmpty ? "mp3" : item.url.pathExtension,
-                                     taken: taken.union(existingFiles()))
+                                     taken: taken.union(existingFiles(in: directory)).union(existingFiles(in: cloudDirectory)))
             taken.insert(name)
             let recording = SavedRecording(file: name, broadcastID: broadcast.id, title: item.title,
                                            artist: item.artist, artworkURL: item.artworkURL,
-                                           duration: item.duration, start: broadcast.start, part: i)
+                                           duration: item.duration, start: broadcast.start, part: i,
+                                           inCloud: toCloud ? true : nil)
             let task = session.downloadTask(with: item.url)
             task.taskDescription = (try? JSONEncoder().encode(Job(recording: recording)))
                 .flatMap { String(data: $0, encoding: .utf8) }
@@ -179,17 +229,44 @@ final class SavedRecordings: NSObject, ObservableObject {
 
     // MARK: - Index
 
-    private func existingFiles() -> Set<String> {
-        Set((try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? [])
+    /// File names in `folder`; an iCloud file not on this iPhone yet
+    /// (".Name.mp3.icloud") counts under its own name.
+    func existingFiles(in folder: URL?) -> Set<String> {
+        guard let folder else { return [] }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return Set(names.map { name in
+            guard name.hasPrefix("."), name.hasSuffix(".icloud") else { return name }
+            return String(name.dropFirst().dropLast(".icloud".count))
+        })
     }
 
-    /// Reads the index and drops parts whose file is gone (deleted in Files).
+    static let audioExtensions: Set<String> = ["mp3", "aac", "m4a"]
+
+    /// Reads the index, drops parts whose file is gone (deleted in Files) and
+    /// adds audio files that came by other ways (another device's iCloud
+    /// saves, files copied into the folder), titled by their name.
     func reload() {
         let stored = (try? Data(contentsOf: indexFile)).flatMap { try? JSONDecoder().decode([SavedRecording].self, from: $0) } ?? []
-        let files = existingFiles()
-        let kept = stored.filter { files.contains($0.file) }
-        recordings = kept.sorted { ($0.start, -$0.part) > ($1.start, -$1.part) }
-        if kept.count != stored.count { writeIndex() }
+        let local = existingFiles(in: directory)
+        let cloud = existingFiles(in: cloudDirectory)
+        // Keep iCloud entries while iCloud is not looked up yet.
+        var kept = stored.filter { $0.isInCloud ? (cloudDirectory == nil || cloud.contains($0.file)) : local.contains($0.file) }
+        let known = Set(kept.map { "\($0.isInCloud)/\($0.file)" })
+        for (names, folder, inCloud) in [(local, directory, false), (cloud, cloudDirectory, true)] {
+            guard let folder else { continue }
+            for name in names.sorted() where Self.audioExtensions.contains((name as NSString).pathExtension.lowercased())
+                && !known.contains("\(inCloud)/\(name)") {
+                let url = folder.appendingPathComponent(name)
+                let date = (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? Date()
+                kept.append(SavedRecording(file: name, broadcastID: "file:\(inCloud ? "cloud" : "local")/\(name)",
+                                           title: (name as NSString).deletingPathExtension, artist: "",
+                                           duration: 0, start: date, inCloud: inCloud ? true : nil))
+            }
+        }
+        let sorted = kept.sorted { ($0.start, -$0.part) > ($1.start, -$1.part) }
+        let changed = sorted != recordings
+        recordings = sorted
+        if changed || kept.count != stored.count { writeIndex() }
     }
 
     private func writeIndex() {
@@ -277,12 +354,21 @@ extension SavedRecordings: URLSessionDownloadDelegate {
                 RelayLog.shared.add("saving failed: HTTP \(status) for \(job.recording.file)")
                 return
             }
-            let target = fileURL(job.recording)
+            if job.recording.isInCloud, cloudDirectory == nil {
+                // Woken for a finished download before iCloud was looked up: look it up now.
+                cloudDirectory = FileManager.default.url(forUbiquityContainerIdentifier: nil)?
+                    .appendingPathComponent("Documents", isDirectory: true)
+            }
+            var recording = job.recording
+            if recording.isInCloud, cloudDirectory == nil { recording.inCloud = nil }  // iCloud gone: keep it here
+            let target = fileURL(recording)
             do {
+                try FileManager.default.createDirectory(at: target.deletingLastPathComponent(),
+                                                        withIntermediateDirectories: true)
                 try? FileManager.default.removeItem(at: target)
                 try FileManager.default.moveItem(at: location, to: target)
-                add(job.recording)
-                RelayLog.shared.add("saved \(job.recording.file)")
+                add(recording)
+                RelayLog.shared.add("saved \(recording.file)\(recording.isInCloud ? " in iCloud" : "")")
             } catch {
                 RelayLog.shared.add("saving failed: \(error.localizedDescription)")
             }

@@ -92,6 +92,41 @@ final class SavedRecordingsTests: XCTestCase {
         XCTAssertFalse(store.isSaved(broadcast))
     }
 
+    /// With "Save in iCloud Drive" on, new programs go to the iCloud folder.
+    func testSavesToICloudWhenSet() async throws {
+        let cloud = directory.appendingPathComponent("cloud")
+        UserDefaults.standard.set(true, forKey: SavedRecordings.cloudKey)
+        defer { UserDefaults.standard.removeObject(forKey: SavedRecordings.cloudKey) }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [FakeUpstream.self]
+        let store = SavedRecordings(directory: directory, configuration: config, cloudDirectory: cloud)
+        XCTAssertTrue(store.savesToCloud)
+        store.save(broadcast, station: .oe1, items: items(1))
+        try await waitUntilSaved(store)
+        let r = try XCTUnwrap(store.recordings.first)
+        XCTAssertTrue(r.isInCloud)
+        XCTAssertEqual(store.fileURL(r).deletingLastPathComponent().lastPathComponent, "cloud")
+        XCTAssertTrue(store.isLocal(r))
+        XCTAssertEqual(try Data(contentsOf: store.fileURL(r)), FakeUpstream.body)
+        store.delete(r)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.fileURL(r).path))
+    }
+
+    /// Files saved on another device (and not downloaded yet) or copied in show up.
+    func testListsFilesFromOtherDevices() throws {
+        let cloud = directory.appendingPathComponent("cloud")
+        try FileManager.default.createDirectory(at: cloud, withIntermediateDirectories: true)
+        try Data([1, 2, 3]).write(to: cloud.appendingPathComponent("Ö1 2026-12-20 08.00 Morgenjournal.mp3"))
+        try Data([1]).write(to: cloud.appendingPathComponent(".Ö1 2026-12-21 08.00 Morgenjournal.mp3.icloud"))
+        try Data([1]).write(to: cloud.appendingPathComponent("notes.txt"))
+        let store = SavedRecordings(directory: directory, configuration: .ephemeral, cloudDirectory: cloud)
+        XCTAssertEqual(Set(store.recordings.map(\.title)),
+                       ["Ö1 2026-12-20 08.00 Morgenjournal", "Ö1 2026-12-21 08.00 Morgenjournal"])
+        XCTAssertTrue(store.recordings.allSatisfy(\.isInCloud))
+        let pending = try XCTUnwrap(store.recordings.first { $0.title.contains("12-21") })
+        XCTAssertFalse(store.isLocal(pending), "only a placeholder on this iPhone")
+    }
+
     /// A saved file reaches the amplifier through the relay, with ranges.
     func testRelayServesASavedFile() async throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

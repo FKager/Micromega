@@ -47,6 +47,18 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Micromega Control needs access to your local network to find and control your Micromega M-One and your music server.</string>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.it.a11y.MicroController</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>Micromega Control</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>Any</string>
+		</dict>
+	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

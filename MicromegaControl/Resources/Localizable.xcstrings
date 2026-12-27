@@ -727,6 +727,36 @@
         }
       }
     },
+    "iCloud Drive is not available: sign in to iCloud and turn on iCloud Drive in the iPhone's settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Drive ist nicht verfügbar: in den Einstellungen des iPhone bei iCloud anmelden und iCloud Drive einschalten."
+          }
+        }
+      }
+    },
+    "In iCloud Drive": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In iCloud Drive"
+          }
+        }
+      }
+    },
+    "In iCloud Drive, not on this iPhone yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In iCloud Drive, noch nicht auf diesem iPhone"
+          }
+        }
+      }
+    },
     "IP address": {
       "localizations": {
         "de": {
@@ -793,6 +823,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lädt"
+          }
+        }
+      }
+    },
+    "Loading from iCloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird aus iCloud geladen"
           }
         }
       }
@@ -1489,6 +1529,16 @@
         }
       }
     },
+    "Programs with the cloud symbol are in iCloud Drive › Micromega Control.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen mit Wolke sind in iCloud Drive › Micromega Control."
+          }
+        }
+      }
+    },
     "Quieter": {
       "localizations": {
         "de": {
@@ -1649,6 +1699,16 @@
         }
       }
     },
+    "Save programs in iCloud Drive": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendungen in iCloud Drive sichern"
+          }
+        }
+      }
+    },
     "Saved": {
       "localizations": {
         "de": {
@@ -1665,6 +1725,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gesicherte Sendungen"
+          }
+        }
+      }
+    },
+    "Saved programs then go to iCloud Drive › Micromega Control and are on your other devices too. Programs saved before stay on this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesicherte Sendungen kommen dann nach iCloud Drive › Micromega Control und sind auch auf deinen anderen Geräten. Bisher gesicherte bleiben auf diesem iPhone."
           }
         }
       }
@@ -2091,6 +2161,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das Telefon ist nicht mit dem WLAN verbunden."
+          }
+        }
+      }
+    },
+    "The program could not be loaded from iCloud: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sendung konnte nicht aus iCloud geladen werden: %@"
           }
         }
       }
