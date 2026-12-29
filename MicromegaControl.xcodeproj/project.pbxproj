@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		067AF1D4C9D482DB92FAC605 /* TVArchiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8425F16FBD2C6C68A5E6E979 /* TVArchiveTests.swift */; };
+		0BF25C5925F3E7D437B4C20D /* GoBackGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1613C6EB598B0128AB6AC3 /* GoBackGestureTests.swift */; };
 		0BFDEE9152EE6C7014275E21 /* LiveTV.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C304ED4D93CD6738B09A45 /* LiveTV.swift */; };
 		1D8E1BC6D1A202DD784F612F /* LiveTVLiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */; };
 		1E16DB089A8B4628C24E086C /* AppleMusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA60C0F083F87F1D7966B7AB /* AppleMusicView.swift */; };
@@ -107,6 +108,7 @@
 		6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHLSRelaySource.swift; sourceTree = "<group>"; };
 		7863D724A7E907F7306B404D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		79CED680F8095A7D88E63C0D /* MicromegaControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicromegaControlApp.swift; sourceTree = "<group>"; };
+		7D1613C6EB598B0128AB6AC3 /* GoBackGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoBackGestureTests.swift; sourceTree = "<group>"; };
 		809BAABA7ABCB0B32EF596EE /* ArchiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveView.swift; sourceTree = "<group>"; };
 		8214D0FBE6E007E4B7865A12 /* StreamRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamRelay.swift; sourceTree = "<group>"; };
 		821CFDF7C5CEE9EDCFCF2D38 /* DiscoveryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveryViewModel.swift; sourceTree = "<group>"; };
@@ -275,6 +277,7 @@
 			isa = PBXGroup;
 			children = (
 				A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */,
+				7D1613C6EB598B0128AB6AC3 /* GoBackGestureTests.swift */,
 				E4B381C45574FCCDA60907E3 /* HLSAudioTests.swift */,
 				28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */,
 				B432F3D699FAD53C8804BCA0 /* MagicTapTests.swift */,
@@ -414,6 +417,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */,
+				0BF25C5925F3E7D437B4C20D /* GoBackGestureTests.swift in Sources */,
 				D8189A87DA0ABD9A148F12C4 /* HLSAudioTests.swift in Sources */,
 				1D8E1BC6D1A202DD784F612F /* LiveTVLiveTests.swift in Sources */,
 				F7AD939293F8B9DA8A44179E /* MagicTapTests.swift in Sources */,

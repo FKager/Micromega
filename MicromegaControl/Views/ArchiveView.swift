@@ -9,6 +9,7 @@ struct ArchiveView: View {
     /// Closes the whole radio sheet once a program of the day plays.
     let close: () -> Void
 
+    @Environment(\.dismiss) private var dismiss
     @State private var day: Date
     @State private var broadcasts: [ArchiveBroadcast] = []
     @State private var isLoading = false
@@ -40,50 +41,57 @@ struct ArchiveView: View {
 
     var body: some View {
         List {
-            Section {
-                HStack {
-                    dayButton(older: true)
-                    Spacer(minLength: 0)
-                    Picker("Day", selection: $day) {
-                        ForEach(ORFArchive.availableDays(), id: \.self) { Text(verbatim: Self.dayLabel($0)).tag($0) }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .tint(.orange)
-                    Spacer(minLength: 0)
-                    dayButton(older: false)
-                }
-                if station.isTV {
-                    Toggle("Audio description", isOn: $audioDescription)
+            Group {
+                Section {
+                    HStack {
+                        dayButton(older: true)
+                        Spacer(minLength: 0)
+                        Picker("Day", selection: $day) {
+                            ForEach(ORFArchive.availableDays(), id: \.self) { Text(verbatim: Self.dayLabel($0)).tag($0) }
+                        }
+                        .pickerStyle(.menu)
+                        .labelsHidden()
                         .tint(.orange)
-                        .accessibilityHint("Plays the version for blind people where a program has one")
+                        Spacer(minLength: 0)
+                        dayButton(older: false)
+                            // Of several controls in a row only the first gets the action below.
+                            .accessibilityAction(.escape) { dismiss() }
+                    }
+                    if station.isTV {
+                        Toggle("Audio description", isOn: $audioDescription)
+                            .tint(.orange)
+                            .accessibilityHint("Plays the version for blind people where a program has one")
+                    }
+                }
+                Section {
+                    if isLoading {
+                        HStack(spacing: 10) {
+                            ProgressView().accessibilityHidden(true)
+                            Text("Loading programs…")
+                        }
+                    } else if let loadError {
+                        Text(loadError).foregroundColor(.gray)
+                    } else if broadcasts.isEmpty {
+                        Text("No programs to play again on this day.").foregroundColor(.gray)
+                    } else if shown.isEmpty {
+                        Text("No program matches the search.").foregroundColor(.gray)
+                    } else {
+                        if let message = openError ?? (station.isTV ? nil : saved.failure) {
+                            Text(message).foregroundColor(.orange)
+                        }
+                        ForEach(shown) { row($0) }
+                    }
+                } footer: {
+                    if station.isTV {
+                        Text("The sound of the programs of the last 30 days. Keep the app open while listening.")
+                    } else {
+                        Text("Programs of the last 30 days. Keep the app open while listening.")
+                    }
                 }
             }
-            Section {
-                if isLoading {
-                    HStack(spacing: 10) {
-                        ProgressView().accessibilityHidden(true)
-                        Text("Loading programs…")
-                    }
-                } else if let loadError {
-                    Text(loadError).foregroundColor(.gray)
-                } else if broadcasts.isEmpty {
-                    Text("No programs to play again on this day.").foregroundColor(.gray)
-                } else if shown.isEmpty {
-                    Text("No program matches the search.").foregroundColor(.gray)
-                } else {
-                    if let message = openError ?? (station.isTV ? nil : saved.failure) {
-                        Text(message).foregroundColor(.orange)
-                    }
-                    ForEach(shown) { row($0) }
-                }
-            } footer: {
-                if station.isTV {
-                    Text("The sound of the programs of the last 30 days. Keep the app open while listening.")
-                } else {
-                    Text("Programs of the last 30 days. Keep the app open while listening.")
-                }
-            }
+            // VoiceOver's "back" (a Z with two fingers). On the rows: on the
+            // list or the navigation stack it never reaches them.
+            .accessibilityAction(.escape) { dismiss() }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
