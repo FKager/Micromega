@@ -203,6 +203,8 @@ back to probing the Wi-Fi subnet (`en0`, ports 80 and 2244, 64 probes in paralle
   address" takes an address with or without port or a description URL. Live test:
   `TEST_RUNNER_LIVE=1 … -only-testing:MicromegaControlTests/MediaServerLiveTests`
 - **Now playing** with play/pause (stop for radio), previous/next
+- **Magic Tap** (VoiceOver, double tap with two fingers) plays and pauses from every tab and the
+  settings, whether the M-One, the iPhone or Apple Music plays; live radio stops and starts again
 - **Play on the M-One or on this iPhone** ("Wiedergabe auf", a menu on the player tab): `DeviceViewModel` drives a
   `MediaRenderer`, the amplifier (`UPnPRenderer`) or the phone (`PhoneRenderer`, an `AVQueuePlayer`).
   The iPhone plays everything directly (HLS TV sound, https archives, saved files, no relay), in

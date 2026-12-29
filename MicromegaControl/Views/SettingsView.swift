@@ -30,6 +30,8 @@ struct SettingsView: View {
             }
             .task(id: serverAddress) { await checkServer() }
         }
+        // A sheet is outside the control screen, which handles it elsewhere.
+        .accessibilityAction(.magicTap) { vm.magicTap() }
     }
 
     // MARK: - Sections

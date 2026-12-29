@@ -311,6 +311,12 @@ final class DeviceViewModel: ObservableObject {
         if isPlaying { pause() } else { resume() }
     }
 
+    /// VoiceOver's Magic Tap (double tap with two fingers): play or pause from
+    /// anywhere in the app. Says so when there is nothing to play.
+    func magicTap() {
+        if canPlay { togglePlayPause() } else { announce(String(localized: "Nothing playing")) }
+    }
+
     func pause() {
         if source == .appleMusic {
             AppleMusic.player.pause()

@@ -60,6 +60,7 @@
 		EB4A0387F5CEBC554DBD0A2F /* DiscoveryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB9DEAC572820EC0AE6CE76 /* DiscoveryView.swift */; };
 		F070F4932CC48526D229D7E3 /* LiveHLSRelaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F281EC5697F8F41D160C61E /* LiveHLSRelaySource.swift */; };
 		F6AFFABBF010D1BC13128556 /* DemoAmplifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D3AE34422E568B083384629 /* DemoAmplifier.swift */; };
+		F7AD939293F8B9DA8A44179E /* MagicTapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B432F3D699FAD53C8804BCA0 /* MagicTapTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -115,6 +116,7 @@
 		9FAF92A33F9C5B21897FD1D3 /* DreiSatArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DreiSatArchive.swift; sourceTree = "<group>"; };
 		A266CB92CE7386C4AA80CF6D /* UPnPRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UPnPRenderer.swift; sourceTree = "<group>"; };
 		A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveTests.swift; sourceTree = "<group>"; };
+		B432F3D699FAD53C8804BCA0 /* MagicTapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MagicTapTests.swift; sourceTree = "<group>"; };
 		B997CF4A40FAED491C9B88D4 /* RadioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioView.swift; sourceTree = "<group>"; };
 		BADA90EC92A75E15F9F2CF40 /* MicromegaControlUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MicromegaControlUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB64311DF691F39F8DBB0A82 /* MicromegaControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MicromegaControl.entitlements; sourceTree = "<group>"; };
@@ -275,6 +277,7 @@
 				A637F4E3D7E5C6B815BBC10F /* ArchiveTests.swift */,
 				E4B381C45574FCCDA60907E3 /* HLSAudioTests.swift */,
 				28D678E7EE2F9B24901795E2 /* LiveTVLiveTests.swift */,
+				B432F3D699FAD53C8804BCA0 /* MagicTapTests.swift */,
 				4A838E938790F5DCCB646B4C /* MediaServerTests.swift */,
 				F64C56668275B8EB8B09DDEE /* PhoneRendererTests.swift */,
 				29086B940EDF908113C333A4 /* SavedRecordingsTests.swift */,
@@ -413,6 +416,7 @@
 				65ABE82BAD515BF3191D7331 /* ArchiveTests.swift in Sources */,
 				D8189A87DA0ABD9A148F12C4 /* HLSAudioTests.swift in Sources */,
 				1D8E1BC6D1A202DD784F612F /* LiveTVLiveTests.swift in Sources */,
+				F7AD939293F8B9DA8A44179E /* MagicTapTests.swift in Sources */,
 				E8F130BDA1D8535E4DD36683 /* MediaServerTests.swift in Sources */,
 				E4C56A2E35CDC0A18D94F2E6 /* PhoneRendererTests.swift in Sources */,
 				5D61FBF07726C17496DC8987 /* SavedRecordingsTests.swift in Sources */,

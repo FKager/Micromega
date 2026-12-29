@@ -28,6 +28,7 @@ struct DeviceControlView: View {
                 playerScreen
             }
         }
+        .accessibilityAction(.magicTap) { vm.magicTap() }
         .sheet(isPresented: $showSettings, onDismiss: { restoreFocus(.settings) }) {
             SettingsView(vm: vm, onDisconnect: onDisconnect)
         }
